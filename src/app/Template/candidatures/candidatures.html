@@ -1,0 +1,116 @@
+<h2 class="gs-titre-page">Mes candidatures</h2>
+<div class="gs-trait"></div>
+<p class="gs-sous-titre">Suivez chaque candidature : consultation par l'entreprise, entretien, décision.</p>
+
+<!-- Rappel des entretiens à venir -->
+@for (c of prochainsEntretiens(); track c.id) {
+<div class="rappel-entretien mb-3" role="status">
+  <i class="ri-calendar-event-line"></i>
+  <div>
+    <strong>Entretien {{ c.date_entretien | date: "EEEE d MMMM 'à' HH:mm" }}</strong> — {{ c.offre?.titre }}
+    <div class="meta">{{ c.offre?.entreprise?.nom_entreprise }} · {{ c.lieu_entretien }}</div>
+  </div>
+</div>
+}
+
+<!-- Filtres par statut -->
+<div class="gs-filtres mb-3" role="tablist" aria-label="Filtrer par statut">
+  @for (f of filtres; track f.valeur) {
+  <button type="button" role="tab" [class.actif]="filtre() === f.valeur" [attr.aria-selected]="filtre() === f.valeur"
+    (click)="filtre.set(f.valeur)">
+    {{ f.libelle }} <span class="compteur">{{ compter(f.valeur) }}</span>
+  </button>
+  }
+</div>
+
+@if (chargement()) {
+<div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+} @else if (erreur()) {
+<div class="gs-carte gs-vide">
+  <i class="ri-wifi-off-line" style="color: var(--gs-danger)"></i>
+  <p class="mb-3">Impossible de charger vos candidatures.</p>
+  <button type="button" class="btn btn-primary" (click)="charger()">Réessayer</button>
+</div>
+} @else if (affichees().length === 0) {
+<div class="gs-carte gs-vide">
+  <i class="ri-inbox-line"></i>
+  @if (filtre()) {
+  <p class="mb-0">Aucune candidature dans cette catégorie.</p>
+  } @else {
+  <p class="mb-3">Vous n'avez encore postulé à aucune offre.</p>
+  <a routerLink="/" fragment="stages" class="btn btn-success">Découvrir les offres</a>
+  }
+</div>
+} @else {
+<div class="d-grid gap-3">
+  @for (c of affichees(); track c.id) {
+  <article class="gs-carte carte-candidature">
+    <header class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+      <div class="overflow-hidden">
+        @if (c.offre) {
+        <a [routerLink]="['/offres', c.offre.id]" class="titre">{{ c.offre.titre }}</a>
+        } @else { <span class="titre">Offre supprimée</span> }
+        <div class="meta">
+          <i class="ri-building-line"></i> {{ c.offre?.entreprise?.nom_entreprise ?? '—' }}
+          @if (c.offre?.location) { · <i class="ri-map-pin-line"></i> {{ c.offre?.location }} }
+          · Postulé le {{ c.created_at | date: 'dd/MM/yyyy' }}
+        </div>
+      </div>
+      <span [class]="infoStatut(c.status).badge"><i [class]="infoStatut(c.status).icone"></i>{{ infoStatut(c.status).libelleCandidat }}</span>
+    </header>
+
+    <!-- Frise du suivi -->
+    <ol class="frise" aria-label="Avancement de la candidature">
+      @for (e of etapesSuivi(c.status, !!c.date_entretien); track e.libelle) {
+      <li [class]="e.etat"><span class="point"><i [class]="e.icone"></i></span><span class="libelle">{{ e.libelle }}</span></li>
+      }
+    </ol>
+
+    @if (c.status === 'entretien' && c.date_entretien) {
+    <div class="encart">
+      <i class="ri-calendar-event-line"></i>
+      <div>
+        <strong>Entretien le {{ c.date_entretien | date: "EEEE d MMMM yyyy 'à' HH:mm" }}</strong>
+        <div>{{ c.lieu_entretien }}</div>
+        @if (c.message_entreprise) { <div class="meta mt-1">{{ c.message_entreprise }}</div> }
+      </div>
+    </div>
+    } @else if (c.message_entreprise) {
+    <div class="encart" [class.refus]="c.status === 'refusee'">
+      <i class="ri-chat-quote-line"></i>
+      <div><strong>Message de l'entreprise</strong><div>{{ c.message_entreprise }}</div></div>
+    </div>
+    }
+
+    <footer class="d-flex flex-wrap gap-2 justify-content-end mt-3">
+      @if (c.cv_est_fichier) {
+      <button type="button" class="btn btn-sm btn-light border" [disabled]="actionEnCours() === 'cv-' + c.id" (click)="telechargerCv(c)">
+        <i class="ri-file-download-line me-1"></i> Mon CV envoyé
+      </button>
+      }
+      @if (peutRetirer(c)) {
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="aRetirer.set(c)">
+        <i class="ri-delete-bin-6-line me-1"></i> Retirer
+      </button>
+      }
+    </footer>
+  </article>
+  }
+</div>
+}
+
+<!-- Confirmation de retrait (remplace le confirm() natif du navigateur) -->
+@if (aRetirer(); as c) {
+<div class="gs-modale-fond" (click)="aRetirer.set(null)"></div>
+<div class="gs-modale gs-carte p-4" role="dialog" aria-modal="true" aria-labelledby="titre-retrait">
+  <h5 id="titre-retrait" class="text-primary fw-semibold">Retirer cette candidature ?</h5>
+  <p class="mb-4" style="color: var(--gs-texte-doux)">« {{ c.offre?.titre }} » — l'entreprise ne la verra plus. Vous pourrez postuler à nouveau ensuite.</p>
+  <div class="d-flex justify-content-end gap-2">
+    <button type="button" class="btn btn-light border" (click)="aRetirer.set(null)">Annuler</button>
+    <button type="button" class="btn btn-danger" [disabled]="actionEnCours() !== null" (click)="confirmerRetrait()">
+      @if (actionEnCours()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+      Retirer
+    </button>
+  </div>
+</div>
+}

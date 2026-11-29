@@ -1,0 +1,108 @@
+<a routerLink="/entreprisedashboard/offre" class="d-inline-flex align-items-center gap-1 mb-3 small fw-semibold text-primary text-decoration-none">
+  <i class="ri-arrow-left-line"></i> Mes offres
+</a>
+<h2 class="gs-titre-page">{{ modeEdition ? "Modifier l'offre" : 'Publier une offre' }}</h2>
+<div class="gs-trait"></div>
+<p class="gs-sous-titre">
+  {{ modeEdition ? 'Les modifications sont visibles immédiatement sur l’accueil.' : 'Stage, emploi, alternance ou mission : les candidats pourront postuler dès la publication.' }}
+</p>
+
+@if (chargement()) {
+<div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+} @else {
+<form class="gs-carte p-3 p-md-4" [formGroup]="formajoutoffre" (ngSubmit)="onsubmit()" novalidate>
+  <div class="row g-3">
+    <!-- Priorité 2 : type d'offre -->
+    <div class="col-12">
+      <span class="form-label fw-semibold d-block" id="libelle-type">Type d'offre <span class="text-danger">*</span></span>
+      <div class="gs-choix" role="radiogroup" aria-labelledby="libelle-type">
+        @for (t of TYPES_OFFRE; track t.valeur) {
+        <input type="radio" [id]="'type-' + t.valeur" formControlName="type" [value]="t.valeur">
+        <label [for]="'type-' + t.valeur"><i [class]="t.icone"></i>{{ t.libelle }}</label>
+        }
+      </div>
+    </div>
+
+    <div class="col-md-8">
+      <label for="titre" class="form-label fw-semibold">Titre de l'offre <span class="text-danger">*</span></label>
+      <input id="titre" type="text" class="form-control" formControlName="titre" [class.is-invalid]="invalide('titre')"
+        placeholder="Ex : Développeur web junior, Comptable, Chargé de clientèle…">
+      <div class="invalid-feedback">Le titre est obligatoire.</div>
+    </div>
+    <div class="col-md-4">
+      <label for="location" class="form-label fw-semibold">Lieu <span class="text-danger">*</span></label>
+      <input id="location" type="text" class="form-control" formControlName="location" [class.is-invalid]="invalide('location')"
+        placeholder="Ex : Kipé, Conakry">
+      <div class="invalid-feedback">Le lieu est obligatoire.</div>
+    </div>
+
+    <div class="col-md-6">
+      <label for="domaine" class="form-label fw-semibold">Domaine</label>
+      <input id="domaine" type="text" class="form-control" formControlName="domaine" list="liste-domaines"
+        maxlength="100" placeholder="Ex : Informatique, Finance…">
+      <datalist id="liste-domaines">
+        @for (d of DOMAINES; track d) { <option [value]="d"></option> }
+      </datalist>
+      <small style="color: var(--gs-texte-doux)">Aide les candidats à trouver votre offre.</small>
+    </div>
+    <div class="col-md-6">
+      <label for="niveau_requis" class="form-label fw-semibold">Niveau requis</label>
+      <select id="niveau_requis" class="form-select" formControlName="niveau_requis">
+        <option value="">Tous niveaux</option>
+        @for (n of NIVEAUX; track n) { <option [value]="n">{{ n }}</option> }
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label for="date_debut" class="form-label fw-semibold">Début <span class="text-danger">*</span></label>
+      <input id="date_debut" type="date" class="form-control" formControlName="date_debut" [class.is-invalid]="invalide('date_debut')">
+      <div class="invalid-feedback">Date obligatoire.</div>
+    </div>
+    <div class="col-md-3">
+      <label for="date_fin" class="form-label fw-semibold">Fin <span class="text-danger">*</span></label>
+      <input id="date_fin" type="date" class="form-control" formControlName="date_fin"
+        [class.is-invalid]="invalide('date_fin') || (formajoutoffre.hasError('datesIncoherentes') && formajoutoffre.get('date_fin')?.touched)">
+      <div class="invalid-feedback">
+        {{ formajoutoffre.hasError('datesIncoherentes') ? 'La fin doit être après le début.' : 'Date obligatoire.' }}
+      </div>
+    </div>
+    <div class="col-md-3">
+      <label for="duree" class="form-label fw-semibold">Durée <span class="text-danger">*</span></label>
+      <input id="duree" type="text" class="form-control" formControlName="duree" [class.is-invalid]="invalide('duree')"
+        placeholder="Ex : 3 mois, CDI" maxlength="10">
+      <div class="invalid-feedback">Durée obligatoire (10 caractères max).</div>
+    </div>
+    <div class="col-md-3">
+      <label for="salaire" class="form-label fw-semibold">{{ libelleRemuneration }} (GNF)</label>
+      <input id="salaire" type="number" min="0" step="1000" class="form-control" formControlName="salaire"
+        [class.is-invalid]="invalide('salaire')" placeholder="Facultatif">
+      <div class="invalid-feedback">Montant invalide.</div>
+    </div>
+
+    <div class="col-12">
+      <label for="description" class="form-label fw-semibold">Description <span class="text-danger">*</span></label>
+      <textarea id="description" rows="7" class="form-control" formControlName="description" [class.is-invalid]="invalide('description')"
+        placeholder="Missions, compétences recherchées, avantages…"></textarea>
+      <div class="d-flex justify-content-between mt-1">
+        <small class="text-danger">
+          @if (invalide('description')) { La description doit contenir au moins {{ DESCRIPTION_MIN }} caractères. }
+        </small>
+        <small style="color: var(--gs-gris)">{{ formajoutoffre.get('description')?.value?.length ?? 0 }} caractères</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 mt-4 pt-3 border-top">
+    <a routerLink="/entreprisedashboard/offre" class="btn btn-light border">Annuler</a>
+    <button type="submit" class="btn btn-primary px-4" [disabled]="enregistrement()">
+      @if (enregistrement()) {
+      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Enregistrement…
+      } @else if (modeEdition) {
+      <i class="ri-save-3-line me-1"></i> Enregistrer les modifications
+      } @else {
+      <i class="ri-send-plane-fill me-1"></i> Publier l'offre
+      }
+    </button>
+  </div>
+</form>
+}

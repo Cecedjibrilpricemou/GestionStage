@@ -1,0 +1,177 @@
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { CandidatureService } from '../services/candidature/candidature-service';
+import { OffreService } from '../services/offre/offre-service';
+import { NotificationService } from '../services/notification/notification-service';
+import { OffreModel } from '../models/offre/offre-model';
+import { messageErreurApi } from '../shared/statut-candidature';
+import { UserService } from '../services/user/user-service';
+import { EntetePublique } from '../shared/entete-publique/entete-publique';
+import { infoTypeOffre } from '../shared/type-offre';
+import { erreurFichierCv, tailleLisible } from '../shared/fichier-cv';
+
+/** Contraintes alignées sur la validation de l'API (CandidatureController). */
+const LETTRE_MIN = 20;
+const LETTRE_MAX = 5000;
+
+/**
+ * Formulaire "Postuler à une offre" (route protégée : étudiant connecté).
+ *
+ * Corrections lot 3 :
+ *  - plus de champs email / mot de passe : l'étudiant est déjà connecté,
+ *    l'API l'identifie par son token ;
+ *  - le CV est un vrai fichier PDF (avant : zone de texte) ;
+ *  - affichage de l'offre visée (titre, entreprise, lieu, dates) ;
+ *  - redirections corrigées ("/dashboard-etudiant" et "/acceuil" n'existaient pas) ;
+ *  - retours visibles (chargement, succès, erreurs) au lieu de console.log / confirm().
+ *
+ * Priorité 2 :
+ *  - le CV enregistré dans le profil est proposé par défaut (postuler en
+ *    un clic) ; on peut aussi envoyer un autre fichier, et l'enregistrer
+ *    dans son profil pour la prochaine fois ;
+ *  - l'offre est lue par la route publique dédiée (plus toute la liste) ;
+ *  - type d'offre affiché (stage, emploi, alternance, freelance).
+ */
+@Component({
+  selector: 'app-formulaire-candidature',
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, EntetePublique],
+  templateUrl: './formulaire-candidature.html',
+  styleUrl: './formulaire-candidature.css',
+})
+export class FormulaireCandidature implements OnInit {
+  private fb = inject(FormBuilder);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private candidatureService = inject(CandidatureService);
+  private offreService = inject(OffreService);
+  private notifications = inject(NotificationService);
+  private userService = inject(UserService);
+
+  readonly infoTypeOffre = infoTypeOffre;
+  readonly tailleLisible = tailleLisible;
+  readonly LETTRE_MIN = LETTRE_MIN;
+  readonly LETTRE_MAX = LETTRE_MAX;
+
+  offreId = 0;
+  readonly offre = signal<OffreModel | null>(null);
+  readonly chargementOffre = signal(true);
+  readonly envoiEnCours = signal(false);
+  /** Erreur globale (ex. déjà postulé) affichée au-dessus du bouton */
+  readonly erreurEnvoi = signal<string | null>(null);
+  readonly dejaPostule = signal(false);
+
+  /** Fichier PDF choisi (hors du FormGroup : un <input type=file> n'a pas de valeur exploitable) */
+  readonly fichierCv = signal<File | null>(null);
+  readonly erreurCv = signal<string | null>(null);
+  readonly survolDepot = signal(false);
+
+  /** CV enregistré dans le profil, et choix de l'utiliser */
+  readonly aUnCvProfil = signal(false);
+  readonly utiliserCvProfil = signal(false);
+  /** Enregistrer le fichier envoyé dans le profil (pour la prochaine fois) */
+  readonly garderDansProfil = signal(true);
+
+  readonly formulaire = this.fb.nonNullable.group({
+    lettre_motivation: ['', [Validators.required, Validators.minLength(LETTRE_MIN), Validators.maxLength(LETTRE_MAX)]],
+  });
+
+  ngOnInit(): void {
+    this.offreId = Number(this.route.snapshot.paramMap.get('id')) || 0;
+
+    this.offreService.getOffrePublique(this.offreId).subscribe({
+      next: (offre) => {
+        this.offre.set(offre);
+        this.chargementOffre.set(false);
+      },
+      error: () => this.chargementOffre.set(false),
+    });
+
+    this.userService.getProfil().subscribe({
+      next: (profil) => {
+        this.aUnCvProfil.set(!!profil?.a_un_cv);
+        this.utiliserCvProfil.set(!!profil?.a_un_cv);
+      },
+      error: () => {},
+    });
+  }
+
+  get lettre() {
+    return this.formulaire.controls.lettre_motivation;
+  }
+
+  // ---------- Sélection du CV (clic ou glisser-déposer) ----------
+  onFichierChoisi(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.verifierFichier(input.files?.[0] ?? null);
+    input.value = ''; // permet de re-sélectionner le même fichier après une erreur
+  }
+
+  onDepot(event: DragEvent): void {
+    event.preventDefault();
+    this.survolDepot.set(false);
+    this.verifierFichier(event.dataTransfer?.files?.[0] ?? null);
+  }
+
+  onSurvol(event: DragEvent, actif: boolean): void {
+    event.preventDefault();
+    this.survolDepot.set(actif);
+  }
+
+  retirerFichier(): void {
+    this.fichierCv.set(null);
+  }
+
+  /** Mêmes règles que l'API : PDF, 2 Mo max (vérifié aussi côté serveur). */
+  private verifierFichier(fichier: File | null): void {
+    this.erreurCv.set(null);
+    if (!fichier) return;
+    const erreur = erreurFichierCv(fichier);
+    if (erreur) {
+      this.erreurCv.set(erreur);
+      return;
+    }
+    this.fichierCv.set(fichier);
+  }
+
+  // ---------- Envoi ----------
+  postuler(): void {
+    this.formulaire.markAllAsTouched();
+    this.erreurEnvoi.set(null);
+    const cvPret = this.utiliserCvProfil() || !!this.fichierCv();
+    if (!cvPret) {
+      this.erreurCv.set('Ajoutez votre CV au format PDF.');
+    }
+    if (this.formulaire.invalid || !cvPret || this.envoiEnCours()) {
+      return;
+    }
+
+    // multipart/form-data : obligatoire pour envoyer un fichier
+    const donnees = new FormData();
+    donnees.append('offre_id', String(this.offreId));
+    donnees.append('lettre_motivation', this.lettre.value.trim());
+    // Sans fichier, l'API reprend le CV enregistré dans le profil
+    const fichier = this.utiliserCvProfil() ? null : this.fichierCv();
+    if (fichier) donnees.append('cv', fichier);
+
+    this.envoiEnCours.set(true);
+    this.candidatureService.postuler(donnees).subscribe({
+      next: () => {
+        // Facultatif : garder ce CV dans le profil pour les prochaines candidatures
+        if (fichier && this.garderDansProfil()) {
+          this.userService.envoyerCvProfil(fichier).subscribe({ error: () => {} });
+        }
+        this.notifications.succes('Candidature envoyée ! Vous pouvez suivre son statut ici.');
+        this.router.navigate(['/dashboardetudiant/candidature']);
+      },
+      error: (err) => {
+        this.envoiEnCours.set(false);
+        if (err.status === 409) {
+          this.dejaPostule.set(true);
+        }
+        this.erreurEnvoi.set(messageErreurApi(err, "L'envoi de la candidature a échoué. Réessayez."));
+      },
+    });
+  }
+}

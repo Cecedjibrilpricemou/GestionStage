@@ -1,0 +1,59 @@
+import { Component, inject, input, signal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../services/Auth/auth-service';
+import { NotificationService } from '../../services/notification/notification-service';
+import { Logo } from '../logo/logo';
+
+/** Un lien du menu latéral. "fragment" permet de viser une section (ex. accueil#stages). */
+export interface LienMenu {
+  route: string;
+  libelle: string;
+  icone: string;
+  fragment?: string;
+  /** Lien actif seulement si l'URL correspond exactement */
+  exact?: boolean;
+}
+
+/**
+ * Mise en page commune aux espaces connectés (étudiant, entreprise, admin) :
+ * menu latéral aux couleurs du thème, lien actif mis en évidence, menu
+ * repliable sur mobile, déconnexion. Le contenu de la page est projeté :
+ *
+ *   <app-espace-layout libelleEspace="Espace entreprise" iconeEspace="ri-building-line" [liens]="liens">
+ *     <router-outlet />
+ *   </app-espace-layout>
+ *
+ * Lot 4 : avant, chaque espace avait son propre menu (sombre, violet,
+ * icônes différentes ou non chargées). Une seule implémentation = un seul
+ * endroit à maintenir et une identité visuelle cohérente.
+ */
+@Component({
+  selector: 'app-espace-layout',
+  imports: [RouterLink, RouterLinkActive, Logo],
+  templateUrl: './espace-layout.html',
+  styleUrl: './espace-layout.css'
+})
+export class EspaceLayout {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private notifications = inject(NotificationService);
+
+  readonly libelleEspace = input.required<string>();
+  readonly iconeEspace = input('ri-user-line');
+  readonly liens = input.required<LienMenu[]>();
+
+  readonly session = this.authService.session;
+  readonly menuOuvert = signal(false);
+
+  fermerMenu(): void {
+    this.menuOuvert.set(false);
+  }
+
+  onLogout(): void {
+    // La session locale est nettoyée même si l'API ne répond pas (AuthService.logout)
+    this.authService.logout().subscribe({ error: () => {} }).add(() => {
+      this.notifications.info('Vous êtes déconnecté. À bientôt !');
+      this.router.navigate(['/']);
+    });
+  }
+}

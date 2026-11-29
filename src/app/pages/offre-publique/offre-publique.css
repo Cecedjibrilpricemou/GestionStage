@@ -1,0 +1,39 @@
+/* Page publique d'une offre — couleurs du thème (--gs-*) */
+.page-publique { min-height: 100vh; background: var(--gs-fond); }
+
+.bandeau { background: linear-gradient(to right, #073341, #032833); color: var(--gs-fond); padding: 2.25rem 0 2rem; }
+.bandeau h1 { color: var(--gs-fond); font-size: clamp(1.5rem, 3.5vw, 2.2rem); font-weight: 700 !important; margin: 0 0 .4rem; }
+.entreprise { display: inline-flex; align-items: center; gap: .35rem; color: var(--gs-accent); font-weight: 600; text-decoration: none; }
+.entreprise:hover { text-decoration: underline; }
+.infos { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+.infos li { color: rgba(245, 253, 255, .85); font-size: .95rem; }
+.infos i { color: var(--gs-accent); margin-right: .25rem; }
+/* Badge de type lisible sur fond foncé */
+.sur-fonce { background: rgba(245, 253, 255, .12) !important; color: var(--gs-fond) !important; }
+/* Badge de statut : fond clair pour garder ses couleurs lisibles sur le bandeau */
+.bandeau .badge-statut { background: rgba(245, 253, 255, .92); }
+
+.criteres { display: flex; flex-wrap: wrap; gap: 1rem 2rem; padding-bottom: 1rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--gs-bordure); }
+.criteres dt { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--gs-texte-doux); font-weight: 600; }
+.criteres dd { margin: 0; color: var(--gs-texte); font-weight: 600; }
+.description { white-space: pre-line; color: var(--gs-texte); line-height: 1.7; margin: 0; }
+.petit { color: var(--gs-texte-doux); font-size: .9rem; }
+
+.colonne-collante { position: sticky; top: 1rem; }
+
+.partage { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
+.btn-partage { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .55rem; border-radius: 10px;
+               border: 1px solid var(--gs-bordure); background: #fff; color: var(--gs-texte); font-weight: 600; font-size: .9rem; text-decoration: none; }
+.btn-partage i { font-size: 1.15rem; }
+.btn-partage:hover { border-color: var(--gs-primaire); color: var(--gs-primaire); }
+.whatsapp i { color: #25a244; }
+.linkedin i { color: #0a66c2; }
+.facebook i { color: #1877f2; }
+
+.carte-entreprise { color: var(--gs-texte); text-decoration: none; transition: border-color .15s; }
+.carte-entreprise:hover { border-color: var(--gs-accent); }
+.carte-entreprise small { color: var(--gs-texte-doux); }
+.avatar { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0;
+          background: var(--gs-primaire); color: var(--gs-accent); font-weight: 700; font-size: 1.15rem; text-transform: uppercase; }
+
+@media (max-width: 991.98px) { .colonne-collante { position: static; } }

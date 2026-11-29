@@ -1,3 +1,83 @@
 import { Routes } from '@angular/router';
+import { RoleGuard } from './guards/role.guard';
 
-export const routes: Routes = [];
+/*
+ * Routes de l'application.
+ * Lot 4 : toutes les pages sont chargées à la demande (loadComponent).
+ * L'ancien fichier importait aussi en dur ~25 composants inutilisés ici
+ * (dont les brouillons "zeconnexion"), ce qui les embarquait tous dans le
+ * bundle initial. Routes supprimées : /zeconnexion et /studentoffre
+ * (pages de brouillon statiques, non reliées à l'API).
+ */
+export const routes: Routes = [
+    // ----- Pages publiques -----
+    { path: '', loadComponent: () => import('./pages/acceuil/acceuil').then(m => m.Acceuil) },
+    { path: 'authentification', loadComponent: () => import('./pages/authentification/authentification').then(m => m.Authentification) },
+    { path: 'InscriptionEtudiant', loadComponent: () => import('./pages/etudiant/etudiant').then(m => m.Etudiant) },
+    { path: 'inscriptionEntreprise', loadComponent: () => import('./pages/entreprise/entreprise').then(m => m.Entreprise) },
+    { path: 'password', loadComponent: () => import('./pages/password/password').then(m => m.Password) },
+    { path: 'email', loadComponent: () => import('./pages/email/email').then(m => m.Email) },
+    { path: 'otp', loadComponent: () => import('./pages/otp/otp').then(m => m.Otp) },
+    // Priorité 2 : pages publiques partageables (WhatsApp, LinkedIn…)
+    { path: 'offres/:id', loadComponent: () => import('./pages/offre-publique/offre-publique').then(m => m.OffrePublique) },
+    { path: 'entreprises/:id', loadComponent: () => import('./pages/entreprise-publique/entreprise-publique').then(m => m.EntreprisePublique) },
+    { path: 'unauthorized', loadComponent: () => import('./pages/unauthorized/unauthorized').then(m => m.Unauthorized) },
+
+    // Postuler : étudiant connecté (sinon connexion puis retour automatique)
+    {
+        path: 'offre/:id/postuler',
+        loadComponent: () => import('./formulaire-candidature/formulaire-candidature').then(m => m.FormulaireCandidature),
+        canActivate: [RoleGuard(['etudiant'])]
+    },
+
+    // ----- Espace étudiant -----
+    {
+        path: 'dashboardetudiant',
+        loadComponent: () => import('./Template/etudiant-dashboard/etudiant-dashboard').then(m => m.EtudiantDashboard),
+        canActivate: [RoleGuard(['etudiant'])],
+        children: [
+            { path: 'tableau-de-bord', loadComponent: () => import('./Template/tableau-etudiant/tableau-etudiant').then(m => m.TableauEtudiant) },
+            { path: 'profil', loadComponent: () => import('./Template/profil/profil').then(m => m.Profil) },
+            { path: 'candidature', loadComponent: () => import('./Template/candidatures/candidatures').then(m => m.Candidatures) },
+            { path: '', redirectTo: 'tableau-de-bord', pathMatch: 'full' }
+        ]
+    },
+
+    // ----- Espace entreprise -----
+    {
+        path: 'entreprisedashboard',
+        loadComponent: () => import('./Template/entreprise-dashboard/entreprise-dashboard').then(m => m.EntrepriseDashboard),
+        canActivate: [RoleGuard(['entreprise'])],
+        children: [
+            { path: 'dashboard', loadComponent: () => import('./Template/entreprise-accueil/entreprise-accueil').then(m => m.EntrepriseAccueil) },
+            { path: 'offre', loadComponent: () => import('./Template/offre/offre').then(m => m.Offre) },
+            // Un seul formulaire pour publier ET modifier une offre (lot 4)
+            { path: 'ajoutoffre', loadComponent: () => import('./Template/ajouteroffre/ajouteroffre').then(m => m.Ajouteroffre) },
+            { path: 'modification/:id', loadComponent: () => import('./Template/ajouteroffre/ajouteroffre').then(m => m.Ajouteroffre) },
+            { path: 'afficher/:id', loadComponent: () => import('./afficher-offre-component/afficher-offre-component').then(m => m.AfficherOffreComponent) },
+            { path: 'listecandidature', loadComponent: () => import('./Template/listecandidature/listecandidature').then(m => m.Listecandidature) },
+            { path: 'parametre', loadComponent: () => import('./Template/parametreentreprise/parametreentreprise').then(m => m.Parametreentreprise) },
+            { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
+        ]
+    },
+
+    // ----- Espace admin -----
+    {
+        path: 'admin',
+        loadComponent: () => import('./Template/admin/admin').then(m => m.Admin),
+        canActivate: [RoleGuard(['admin'])],
+        children: [
+            { path: 'dashboardadmin', loadComponent: () => import('./Template/dashboardadmin/dashboardadmin').then(m => m.Dashboardadmin) },
+            { path: 'listeetudiant', loadComponent: () => import('./Template/etudiantliste/etudiantliste').then(m => m.Etudiantliste) },
+            { path: 'listeentreprise', loadComponent: () => import('./Template/entrepriseliste/entrepriseliste').then(m => m.Entrepriseliste) },
+            { path: 'offre', loadComponent: () => import('./Template/offreliste/offreliste').then(m => m.Offreliste) },
+            { path: 'candidature', loadComponent: () => import('./Template/candidatureliste/candidatureliste').then(m => m.Candidatureliste) },
+            { path: 'message', loadComponent: () => import('./messagecomponent/messagecomponent').then(m => m.Messagecomponent) },
+            { path: 'parametre', loadComponent: () => import('./Template/parametreadmin/parametreadmin').then(m => m.Parametreadmin) },
+            { path: '', redirectTo: 'dashboardadmin', pathMatch: 'full' }
+        ]
+    },
+
+    // ----- 404 -----
+    { path: '**', loadComponent: () => import('./pages/notfound/notfound').then(m => m.Notfound) }
+];

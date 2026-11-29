@@ -1,0 +1,64 @@
+<h2 class="gs-titre-page">Tableau de bord</h2>
+<div class="gs-trait"></div>
+<p class="gs-sous-titre">Vue d'ensemble de la plateforme {{ parametres.p().nom_plateforme }}.</p>
+
+@if (chargement()) {
+<div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+} @else {
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl">
+    <a routerLink="../listeetudiant" class="gs-carte gs-stat text-decoration-none"><i class="ri-graduation-cap-line icone"></i>
+      <div><div class="valeur">{{ stats().etudiants }}</div><div class="libelle">Étudiants</div></div></a>
+  </div>
+  <div class="col-6 col-xl">
+    <a routerLink="../listeentreprise" class="gs-carte gs-stat text-decoration-none"><i class="ri-building-2-line icone"></i>
+      <div><div class="valeur">{{ entreprises().length }}</div><div class="libelle">Entreprises</div></div></a>
+  </div>
+  <div class="col-6 col-xl">
+    <a routerLink="../offre" class="gs-carte gs-stat text-decoration-none"><i class="ri-briefcase-4-line icone succes"></i>
+      <div><div class="valeur">{{ stats().offres }}</div><div class="libelle">Offres</div></div></a>
+  </div>
+  <div class="col-6 col-xl">
+    <a routerLink="../candidature" class="gs-carte gs-stat text-decoration-none"><i class="ri-team-line icone succes"></i>
+      <div><div class="valeur">{{ stats().candidatures }}</div><div class="libelle">Candidatures</div></div></a>
+  </div>
+  <div class="col-12 col-xl">
+    <a routerLink="../message" class="gs-carte gs-stat text-decoration-none"><i class="ri-mail-line icone attente"></i>
+      <div><div class="valeur">{{ stats().messages }}</div><div class="libelle">Messages reçus</div></div></a>
+  </div>
+</div>
+
+<!-- Entreprises en attente de validation -->
+<div class="gs-carte p-3 p-md-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0 text-primary fw-semibold">
+      Entreprises à valider
+      @if (aValider().length) { <span class="badge-statut badge-attente ms-2">{{ aValider().length }}</span> }
+    </h5>
+    <a routerLink="../listeentreprise" class="fw-semibold small text-primary">Toutes les entreprises <i class="ri-arrow-right-line"></i></a>
+  </div>
+  @if (aValider().length === 0) {
+  <div class="gs-vide py-4">
+    <i class="ri-check-double-line"></i>
+    <p class="mb-0">Aucune entreprise en attente. Tout est à jour !</p>
+  </div>
+  } @else {
+  <ul class="list-unstyled mb-0">
+    @for (e of aValider(); track e.id) {
+    <li class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 py-3 border-bottom">
+      <div>
+        <div class="fw-semibold" style="color: var(--gs-texte)">{{ e.entreprise?.nom_entreprise }}</div>
+        <div class="small" style="color: var(--gs-texte-doux)">
+          {{ e.entreprise?.secteur_activite }} · {{ e.email }} · inscrite le {{ e.created_at | date: 'dd/MM/yyyy' }}
+        </div>
+      </div>
+      <button type="button" class="btn btn-success btn-sm" [disabled]="validationEnCours() === e.id" (click)="valider(e)">
+        @if (validationEnCours() === e.id) { <span class="spinner-border spinner-border-sm me-1"></span> }
+        <i class="ri-check-line"></i> Valider
+      </button>
+    </li>
+    }
+  </ul>
+  }
+</div>
+}

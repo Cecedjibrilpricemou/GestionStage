@@ -1,0 +1,295 @@
+import {
+  AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, computed, inject, signal,
+} from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { catchError, forkJoin, of } from 'rxjs';
+import { OffreService } from '../../services/offre/offre-service';
+import { Messagesservice } from '../../services/message/messagesservice';
+import { NotificationService } from '../../services/notification/notification-service';
+import { EtudiantService } from '../../services/Inscription/etudiant-service';
+import { EntrepriseService } from '../../services/Inscription/entreprise-service';
+import { AuthService } from '../../services/Auth/auth-service';
+import { OffreModel } from '../../models/offre/offre-model';
+import { MessageModel } from '../../models/message-model/message-model';
+import { infoStatutOffre } from '../../shared/statut-offre';
+import { infoTypeOffre, TypeOffre, TYPES_OFFRE } from '../../shared/type-offre';
+import { messageErreurApi } from '../../shared/statut-candidature';
+import { ParametresService } from '../../services/parametres/parametres-service';
+import { Logo } from '../../shared/logo/logo';
+
+/** Espace de chaque rôle (bouton "Mon espace" quand on est connecté). */
+const ESPACE_PAR_ROLE: Record<string, string> = {
+  etudiant: '/dashboardetudiant',
+  entreprise: '/entreprisedashboard',
+  admin: '/admin',
+};
+
+/** Nombre d'offres affichées avant "Voir plus". */
+const OFFRES_PAR_PAGE = 8;
+
+/**
+ * Page d'accueil (refonte UX).
+ *
+ * Principes :
+ *  - un message clair + deux actions principales dès le premier écran
+ *    (Trouver un stage / Publier une offre) ;
+ *  - des chiffres RÉELS tirés de l'API (offres ouvertes, entreprises,
+ *    étudiants) au lieu de chiffres inventés ("+1000 étudiants satisfaits",
+ *    "Résultats garantis") ;
+ *  - recherche et filtres sur les offres, offres ouvertes d'abord ;
+ *  - barre de navigation qui s'adapte à la session (Se connecter / Mon espace) ;
+ *  - plus aucun lien mort (#!) ni forfait payant fictif sans paiement derrière.
+ */
+@Component({
+  selector: 'app-acceuil',
+  standalone: true,
+  imports: [RouterLink, ReactiveFormsModule, DatePipe, Logo],
+  templateUrl: './acceuil.html',
+  styleUrl: './acceuil.css',
+})
+export class Acceuil implements OnInit, AfterViewInit, OnDestroy {
+  private offreService = inject(OffreService);
+  private messageService = inject(Messagesservice);
+  private notifications = inject(NotificationService);
+  private etudiantService = inject(EtudiantService);
+  private entrepriseService = inject(EntrepriseService);
+  private auth = inject(AuthService);
+  private router = inject(Router);
+  private fb = inject(FormBuilder);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  readonly infoStatutOffre = infoStatutOffre;
+  readonly infoTypeOffre = infoTypeOffre;
+  readonly TYPES_OFFRE = TYPES_OFFRE;
+
+  /** Textes du site (nom, contact, bandeau, FAQ...) modifiables dans Admin > Paramètres */
+  readonly parametres = inject(ParametresService);
+  readonly p = this.parametres.p;
+  /** Numéro sans espaces pour le lien "tel:" */
+  readonly telephoneLien = computed(() => (this.p().telephone ?? '').replace(/[^0-9+]/g, ''));
+  readonly annee = new Date().getFullYear(); // (un <script> ne s'exécute pas dans un template Angular)
+
+  // ---------------- Session ----------------
+  readonly session = this.auth.session;
+  readonly lienEspace = computed(() => ESPACE_PAR_ROLE[this.session()?.role ?? ''] ?? '/authentification');
+
+  // ---------------- Navigation ----------------
+  readonly menuOuvert = signal(false);
+  readonly navCollante = signal(false);
+
+  // ---------------- Offres ----------------
+  readonly offres = signal<OffreModel[]>([]);
+  readonly chargementOffres = signal(true);
+  readonly erreurOffres = signal(false);
+  readonly recherche = signal('');
+  readonly lieu = signal('');
+  /** Priorité 2 : filtre par type (stage, emploi, alternance, freelance) */
+  readonly typeFiltre = signal<'' | TypeOffre>('');
+  /** Par défaut on masque les offres expirées (candidatures closes) */
+  readonly afficherExpirees = signal(false);
+  readonly limite = signal(OFFRES_PAR_PAGE);
+
+  /** Lieux proposés dans le filtre (tirés des offres existantes) */
+  readonly lieux = computed(() =>
+    [...new Set(this.offres().map((o) => o.location?.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'))
+  );
+
+  /** Offres filtrées : ouvertes (en cours, à venir) d'abord, puis par date de publication */
+  readonly offresFiltrees = computed(() => {
+    const terme = this.recherche().trim().toLowerCase();
+    const ordre: Record<string, number> = { en_cours: 0, en_attente: 1, expire: 2 };
+    return this.offres()
+      .filter((o) => this.afficherExpirees() || o.statut !== 'expire')
+      .filter((o) => !this.lieu() || o.location === this.lieu())
+      .filter((o) => !this.typeFiltre() || (o.type ?? 'stage') === this.typeFiltre())
+      .filter((o) => !terme || `${o.titre} ${o.description} ${o.entreprise_nom} ${o.domaine ?? ''}`.toLowerCase().includes(terme))
+      .sort((a, b) => (ordre[a.statut] ?? 3) - (ordre[b.statut] ?? 3));
+  });
+  readonly offresAffichees = computed(() => this.offresFiltrees().slice(0, this.limite()));
+  readonly filtresActifs = computed(() => !!(this.recherche() || this.lieu() || this.typeFiltre() || this.afficherExpirees()));
+
+  /** Nombre d'offres ouvertes par type (affiché sur les pastilles du filtre) */
+  compterType(type: '' | TypeOffre): number {
+    return this.offres().filter((o) => (this.afficherExpirees() || o.statut !== 'expire') && (!type || (o.type ?? 'stage') === type)).length;
+  }
+
+  choisirType(type: '' | TypeOffre): void {
+    this.typeFiltre.set(type);
+    this.limite.set(OFFRES_PAR_PAGE);
+  }
+
+  // ---------------- Chiffres réels ----------------
+  readonly stats = signal<{ offresOuvertes: number; entreprises: number; etudiants: number } | null>(null);
+
+  // ---------------- Comment ça marche ----------------
+  readonly profilEtapes = signal<'etudiant' | 'entreprise'>('etudiant');
+  readonly etapes = {
+    etudiant: [
+      { icone: 'ri-user-add-line', titre: 'Créez votre compte', texte: 'Inscription gratuite avec votre email, puis complétez votre profil (filière, niveau, établissement).' },
+      { icone: 'ri-search-eye-line', titre: 'Trouvez une offre', texte: 'Stage, emploi, alternance ou freelance : filtrez par type, mot-clé et ville.' },
+      { icone: 'ri-send-plane-line', titre: 'Postulez en 1 minute', texte: 'Une lettre de motivation, votre CV en PDF, et suivez le statut de chaque candidature.' },
+    ],
+    entreprise: [
+      { icone: 'ri-building-2-line', titre: 'Inscrivez votre entreprise', texte: 'Votre compte est vérifié par l’administrateur avant activation, pour des offres fiables.' },
+      { icone: 'ri-edit-box-line', titre: 'Publiez vos offres', texte: 'Titre, période, lieu, gratification : votre offre est en ligne immédiatement.' },
+      { icone: 'ri-team-line', titre: 'Recrutez', texte: 'Lisez les lettres, téléchargez les CV et acceptez ou refusez les candidats en un clic.' },
+    ],
+  };
+
+  // ---------------- FAQ (contenu : Admin > Paramètres) ----------------
+  readonly questionOuverte = signal<number | null>(0);
+
+  // ---------------- Contact ----------------
+  readonly envoiEnCours = signal(false);
+  readonly form = this.fb.nonNullable.group({
+    nom: ['', [Validators.required, Validators.minLength(2)]],
+    email: ['', [Validators.required, Validators.email]],
+    sujet: ['', [Validators.required, Validators.minLength(3)]],
+    message: ['', [Validators.required, Validators.minLength(10)]],
+  });
+
+  ngOnInit(): void {
+    this.chargerOffres();
+  }
+
+  chargerOffres(): void {
+    this.chargementOffres.set(true);
+    this.erreurOffres.set(false);
+    forkJoin({
+      offres: this.offreService.getOffresAccueil(),
+      etudiants: this.etudiantService.getetudiantnombre().pipe(catchError(() => of({ nombre_etudiants: 0 }))),
+      entreprises: this.entrepriseService.EntrepriseNumber().pipe(catchError(() => of({ nombre_entreprises: 0 }))),
+    }).subscribe({
+      next: ({ offres, etudiants, entreprises }) => {
+        this.offres.set(offres);
+        this.stats.set({
+          offresOuvertes: offres.filter((o) => o.statut !== 'expire').length,
+          entreprises: entreprises.nombre_entreprises,
+          etudiants: etudiants.nombre_etudiants,
+        });
+        this.chargementOffres.set(false);
+      },
+      error: () => {
+        this.erreurOffres.set(true);
+        this.chargementOffres.set(false);
+      },
+    });
+  }
+
+  /** Recherche lancée depuis le bandeau : on applique le filtre et on descend aux offres */
+  rechercherDepuisBandeau(terme: string): void {
+    this.recherche.set(terme);
+    this.limite.set(OFFRES_PAR_PAGE);
+    this.allerA('stages');
+  }
+
+  reinitialiserFiltres(): void {
+    this.recherche.set('');
+    this.lieu.set('');
+    this.typeFiltre.set('');
+    this.afficherExpirees.set(false);
+    this.limite.set(OFFRES_PAR_PAGE);
+  }
+
+  voirPlus(): void {
+    this.limite.update((n) => n + OFFRES_PAR_PAGE);
+  }
+
+  /** Défilement doux vers une section (et fermeture du menu mobile) */
+  allerA(id: string): void {
+    this.menuOuvert.set(false);
+    this.elementRef.nativeElement.querySelector(`#${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  envoyer(): void {
+    this.form.markAllAsTouched();
+    if (this.form.invalid || this.envoiEnCours()) return;
+
+    this.envoiEnCours.set(true);
+    this.messageService.sendmessage(this.form.getRawValue() as unknown as MessageModel).subscribe({
+      next: () => {
+        this.envoiEnCours.set(false);
+        this.notifications.succes('Message envoyé ! Nous vous répondrons par email.');
+        this.form.reset();
+      },
+      error: (err) => {
+        this.envoiEnCours.set(false);
+        this.notifications.erreur(messageErreurApi(err, "Le message n'a pas pu être envoyé."));
+      },
+    });
+  }
+
+  invalide(nom: 'nom' | 'email' | 'sujet' | 'message'): boolean {
+    const c = this.form.controls[nom];
+    return c.touched && c.invalid;
+  }
+
+  // --------------------------------------------------------------------
+  // Effets visuels (ex-assets/js/app.js et star.js, déplacés au lot 4)
+  // --------------------------------------------------------------------
+  private animationEtoiles?: number;
+
+  /** Barre de navigation : transparente sur le bandeau, colorée après 50 px */
+  @HostListener('window:scroll')
+  surDefilement(): void {
+    this.navCollante.set(window.scrollY >= 50);
+  }
+
+  ngAfterViewInit(): void {
+    this.surDefilement();
+    this.demarrerEtoiles();
+  }
+
+  ngOnDestroy(): void {
+    if (this.animationEtoiles) cancelAnimationFrame(this.animationEtoiles);
+  }
+
+  /** Particules scintillantes du bandeau (respecte "réduire les animations") */
+  private demarrerEtoiles(): void {
+    const canvas = this.elementRef.nativeElement.querySelector<HTMLCanvasElement>('#star-particle');
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // On mesure la section : le conteneur absolu du canevas peut mesurer 0 px au départ
+    const zone = (canvas.closest('section') ?? canvas.parentElement)!;
+    const etoiles = Array.from({ length: 70 }, () => ({ x: 0, y: 0, r: 0, dx: 0, dy: 0, phase: 0, vitesse: 0 }));
+    const dimensionner = () => {
+      canvas.width = Math.max(zone.clientWidth, 1);
+      canvas.height = Math.max(zone.clientHeight, 1);
+      for (const e of etoiles) {
+        e.x = Math.random() * canvas.width;
+        e.y = Math.random() * canvas.height;
+        e.r = 1 + Math.random() * 3;
+        e.dx = (Math.random() - 0.5) * 0.35;
+        e.dy = (Math.random() - 0.5) * 0.25;
+        e.phase = Math.random() * Math.PI * 2;
+        e.vitesse = 0.01 + Math.random() * 0.02;
+      }
+    };
+    dimensionner();
+
+    const dessiner = () => {
+      if (canvas.width !== zone.clientWidth && zone.clientWidth > 0) dimensionner();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const e of etoiles) {
+        e.x = (e.x + e.dx + canvas.width) % canvas.width;
+        e.y = (e.y + e.dy + canvas.height) % canvas.height;
+        e.phase += e.vitesse;
+        const opacite = (Math.sin(e.phase) + 1) / 2;
+        const degrade = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.r * 2);
+        degrade.addColorStop(0, `rgba(245, 253, 255, ${opacite * 0.9})`);   // --gs-fond
+        degrade.addColorStop(0.5, `rgba(129, 216, 111, ${opacite * 0.45})`); // --gs-accent
+        degrade.addColorStop(1, 'rgba(129, 216, 111, 0)');
+        ctx.fillStyle = degrade;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r * 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      this.animationEtoiles = requestAnimationFrame(dessiner);
+    };
+    dessiner();
+  }
+}

@@ -1,0 +1,85 @@
+import { Timestamp } from "rxjs"
+
+
+export interface UserModel {
+    id: string
+    email: string
+    role: Role
+    created_at: Timestamp<Date>
+    updated_at: Timestamp<Date>
+}
+/**
+ * Profil étudiant. Tous les champs peuvent être null : un profil vide est
+ * créé automatiquement à l'inscription (l'étudiant le complète ensuite).
+ */
+export interface ProfilUtilisateur {
+    nom: string | null;
+    prenom: string | null;
+    niveau_etude: string | null;
+    filiere: string | null;
+    etablissement: string | null;
+    sexe: string | null;
+    age: number | null;
+    telephone: string | null;
+    /** Priorité 2 : profil enrichi */
+    type_profil?: 'etudiant' | 'diplome' | 'professionnel' | null;
+    ville?: string | null;
+    competences?: string[] | null;
+    disponibilite?: string | null;
+    presentation?: string | null;
+    /** true si un CV est enregistré dans le profil (le chemin n'est jamais exposé) */
+    a_un_cv?: boolean;
+}
+
+export type UserModels = UserModel[]
+
+/* export interface People {
+    name: string
+    skin_color: string,
+    gender: string
+    films: []
+}
+
+export type Peoples = {
+    results: People[]
+} */
+
+/** Étudiant tel que renvoyé par /etudiantliste (vue admin, lot 4). */
+export type Users = {
+    id: string;
+    email: string;
+    role: string;
+    created_at?: string;
+    candidatures_count?: number;
+    profile: {
+        nom: string | null;
+        prenom: string | null;
+        filiere?: string | null;
+        niveau_etude?: string | null;
+        etablissement?: string | null;
+        telephone?: string | null;
+    } | null;
+};
+
+export type UserList = {
+    status: string
+    liste_des_etudiants: Users[]
+}
+
+enum Role {
+    admin,
+    entreprise,
+    etudiant
+}
+
+export interface LoginUser {
+    email: string
+    password: string
+}
+
+export type TokenUser = {
+    access_token: string
+    expires_in: string | number
+    role: string;
+    email: string;
+}

@@ -1,0 +1,24 @@
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { EspaceLayout, LienMenu } from '../../shared/espace-layout/espace-layout';
+
+/**
+ * Espace étudiant : utilise la mise en page commune (lot 4).
+ */
+@Component({
+  selector: 'app-etudiant-dashboard',
+  imports: [RouterOutlet, EspaceLayout],
+  template: `
+    <app-espace-layout libelleEspace="Espace étudiant" iconeEspace="ri-graduation-cap-line" [liens]="liens">
+      <router-outlet />
+    </app-espace-layout>
+  `,
+})
+export class EtudiantDashboard {
+  readonly liens: LienMenu[] = [
+    { route: 'tableau-de-bord', libelle: 'Tableau de bord', icone: 'ri-dashboard-line' },
+    { route: 'candidature', libelle: 'Mes candidatures', icone: 'ri-briefcase-4-line' },
+    { route: 'profil', libelle: 'Mon profil', icone: 'ri-user-3-line' },
+    { route: '/', fragment: 'stages', libelle: 'Trouver une offre', icone: 'ri-search-line' },
+  ];
+}

@@ -1,0 +1,245 @@
+<h2 class="gs-titre-page">Paramètres du site</h2>
+<div class="gs-trait"></div>
+<p class="gs-sous-titre">Tout ce qui est écrit sur le site se modifie ici. Les changements sont visibles immédiatement après l'enregistrement.</p>
+
+<!-- Onglets -->
+<div class="onglets mb-4" role="tablist" aria-label="Sections des paramètres">
+  @for (o of onglets; track o.id) {
+  <button type="button" role="tab" [class.actif]="onglet() === o.id" [attr.aria-selected]="onglet() === o.id" (click)="onglet.set(o.id)">
+    <i [class]="o.icone"></i> {{ o.libelle }}
+    @if (erreursParOnglet()[o.id]) { <span class="pastille-erreur" aria-label="contient une erreur"></span> }
+  </button>
+  }
+</div>
+
+<form [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
+
+  <!-- ===================== IDENTITÉ & LOGO ===================== -->
+  @if (onglet() === 'identite') {
+  <section class="gs-carte p-3 p-md-4 mb-4">
+    <h5 class="titre-bloc"><i class="ri-image-line"></i> Logo</h5>
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+      <div class="apercu-logo"><app-logo [hauteur]="40" /></div>
+      <div class="d-flex flex-wrap gap-2">
+        <label class="btn btn-outline-primary mb-0" [class.disabled]="envoiLogo()">
+          @if (envoiLogo()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+          <i class="ri-upload-2-line me-1"></i> {{ parametres.logoUrl() ? 'Remplacer le logo' : 'Envoyer un logo' }}
+          <input type="file" accept="image/png,image/jpeg,image/webp" class="visually-hidden" (change)="choisirLogo($event)" [disabled]="envoiLogo()">
+        </label>
+        @if (parametres.logoUrl()) {
+        <button type="button" class="btn btn-light border" [disabled]="envoiLogo()" (click)="supprimerLogo()">Revenir à l'icône</button>
+        }
+      </div>
+    </div>
+    <small class="aide d-block mt-2">PNG, JPG ou WebP, 1 Mo maximum. Idéal : fond transparent, format horizontal. Enregistré dès l'envoi.</small>
+  </section>
+
+  <section class="gs-carte p-3 p-md-4 mb-4">
+    <h5 class="titre-bloc"><i class="ri-palette-line"></i> Identité</h5>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="nom">Nom de la plateforme <span class="text-danger">*</span></label>
+        <input id="nom" class="form-control" formControlName="nom_plateforme" maxlength="60" [class.is-invalid]="invalide('nom_plateforme')">
+        <small class="aide">Affiché dans le logo, les menus, le pied de page.</small>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="titre-onglet">Titre de l'onglet du navigateur <span class="text-danger">*</span></label>
+        <input id="titre-onglet" class="form-control" formControlName="titre_onglet" maxlength="80" [class.is-invalid]="invalide('titre_onglet')">
+        <small class="aide">Aussi utilisé par Google dans les résultats de recherche.</small>
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="slogan">Slogan <span class="text-danger">*</span></label>
+        <input id="slogan" class="form-control" formControlName="slogan" maxlength="120" [class.is-invalid]="invalide('slogan')">
+        <small class="aide">Étiquette au-dessus du grand titre de l'accueil et page de connexion.</small>
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="description">Description courte <span class="text-danger">*</span></label>
+        <textarea id="description" rows="3" class="form-control" formControlName="description_courte" maxlength="300"
+          [class.is-invalid]="invalide('description_courte')"></textarea>
+        <small class="aide">Pied de page. {{ form.controls.description_courte.value.length }}/300</small>
+      </div>
+    </div>
+  </section>
+  }
+
+  <!-- ===================== CONTACT & RÉSEAUX ===================== -->
+  @if (onglet() === 'contact') {
+  <section class="gs-carte p-3 p-md-4 mb-4">
+    <h5 class="titre-bloc"><i class="ri-contacts-book-line"></i> Coordonnées</h5>
+    <p class="aide mb-3">Laissez un champ vide pour ne pas l'afficher sur le site.</p>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label" for="tel">Téléphone</label>
+        <input id="tel" type="tel" class="form-control" formControlName="telephone" placeholder="+224 6XX XX XX XX" [class.is-invalid]="invalide('telephone')">
+        <div class="invalid-feedback">Chiffres, espaces, + et tirets uniquement.</div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="email">Email de contact</label>
+        <input id="email" type="email" class="form-control" formControlName="email_contact" [class.is-invalid]="invalide('email_contact')">
+        <div class="invalid-feedback">Adresse email invalide.</div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="adresse">Adresse</label>
+        <input id="adresse" class="form-control" formControlName="adresse" placeholder="Ex : Kaloum, Conakry">
+      </div>
+    </div>
+  </section>
+
+  <section class="gs-carte p-3 p-md-4 mb-4">
+    <h5 class="titre-bloc"><i class="ri-share-line"></i> Réseaux sociaux</h5>
+    <p class="aide mb-3">Les icônes n'apparaissent dans le pied de page que pour les réseaux renseignés.</p>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="fb"><i class="ri-facebook-fill"></i> Facebook</label>
+        <input id="fb" type="url" class="form-control" formControlName="facebook" placeholder="https://facebook.com/…" [class.is-invalid]="invalide('facebook')">
+        <div class="invalid-feedback">Le lien doit commencer par https://</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="li"><i class="ri-linkedin-fill"></i> LinkedIn</label>
+        <input id="li" type="url" class="form-control" formControlName="linkedin" placeholder="https://linkedin.com/company/…" [class.is-invalid]="invalide('linkedin')">
+        <div class="invalid-feedback">Le lien doit commencer par https://</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="ig"><i class="ri-instagram-line"></i> Instagram</label>
+        <input id="ig" type="url" class="form-control" formControlName="instagram" placeholder="https://instagram.com/…" [class.is-invalid]="invalide('instagram')">
+        <div class="invalid-feedback">Le lien doit commencer par https://</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="wa"><i class="ri-whatsapp-line"></i> Numéro WhatsApp</label>
+        <input id="wa" type="tel" class="form-control" formControlName="whatsapp" placeholder="+224 6XX XX XX XX" [class.is-invalid]="invalide('whatsapp')">
+        <div class="invalid-feedback">Numéro invalide.</div>
+      </div>
+    </div>
+  </section>
+  }
+
+  <!-- ===================== PAGE D'ACCUEIL ===================== -->
+  @if (onglet() === 'accueil') {
+  <section class="gs-carte p-3 p-md-4 mb-4">
+    <h5 class="titre-bloc"><i class="ri-layout-top-line"></i> Bandeau principal</h5>
+    <!-- Aperçu en direct -->
+    <div class="apercu-bandeau mb-3" aria-hidden="true">
+      <span class="etiquette">{{ form.controls.slogan.value }}</span>
+      <div class="titre">{{ form.controls.accueil_titre_1.value }}</div>
+      @if (form.controls.accueil_titre_2.value) { <div class="titre accent">{{ form.controls.accueil_titre_2.value }}</div> }
+      <p>{{ form.controls.accueil_sous_titre.value }}</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="t1">Titre — ligne 1 (blanc) <span class="text-danger">*</span></label>
+        <input id="t1" class="form-control" formControlName="accueil_titre_1" maxlength="80" [class.is-invalid]="invalide('accueil_titre_1')">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="t2">Titre — ligne 2 (vert)</label>
+        <input id="t2" class="form-control" formControlName="accueil_titre_2" maxlength="80">
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="st">Sous-titre <span class="text-danger">*</span></label>
+        <textarea id="st" rows="3" class="form-control" formControlName="accueil_sous_titre" maxlength="400" [class.is-invalid]="invalide('accueil_sous_titre')"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <div class="row g-4 mb-4">
+    @for (carte of [{ titre: 'etudiants_titre', points: etudiantsPoints, libelle: 'Carte « Étudiants »' }, { titre: 'entreprises_titre', points: entreprisesPoints, libelle: 'Carte « Entreprises »' }]; track carte.titre) {
+    <div class="col-xl-6">
+      <section class="gs-carte p-3 p-md-4 h-100">
+        <h5 class="titre-bloc"><i class="ri-layout-column-line"></i> {{ carte.libelle }}</h5>
+        <label class="form-label" [for]="carte.titre">Titre <span class="text-danger">*</span></label>
+        <input [id]="carte.titre" class="form-control mb-3" [formControlName]="carte.titre" maxlength="80" [class.is-invalid]="invalide(carte.titre)">
+        <span class="form-label d-block">Points forts (1 à 6)</span>
+        @for (ctrl of carte.points.controls; track $index; let i = $index) {
+        <div class="ligne-liste">
+          <i class="ri-check-line coche" aria-hidden="true"></i>
+          <input class="form-control" [formControl]="ctrl" maxlength="150" [attr.aria-label]="'Point ' + (i + 1)" [class.is-invalid]="ctrl.touched && ctrl.invalid">
+          <button type="button" class="gs-btn-action danger" [disabled]="carte.points.length <= 1" (click)="retirer(carte.points, i)"
+            title="Retirer" aria-label="Retirer ce point"><i class="ri-delete-bin-6-line"></i></button>
+        </div>
+        }
+        @if (carte.points.length < 6) {
+        <button type="button" class="btn btn-lien-ajout" (click)="ajouterPoint(carte.points)"><i class="ri-add-line"></i> Ajouter un point</button>
+        }
+      </section>
+    </div>
+    }
+  </div>
+
+  <section class="gs-carte p-3 p-md-4 mb-4">
+    <h5 class="titre-bloc"><i class="ri-megaphone-line"></i> Appel à l'action (bas de page)</h5>
+    <div class="row g-3">
+      <div class="col-md-5">
+        <label class="form-label" for="cta-t">Titre <span class="text-danger">*</span></label>
+        <input id="cta-t" class="form-control" formControlName="cta_titre" maxlength="80" [class.is-invalid]="invalide('cta_titre')">
+      </div>
+      <div class="col-md-7">
+        <label class="form-label" for="cta-x">Texte</label>
+        <input id="cta-x" class="form-control" formControlName="cta_texte" maxlength="200">
+      </div>
+    </div>
+  </section>
+  }
+
+  <!-- ===================== FAQ ===================== -->
+  @if (onglet() === 'faq') {
+  <section class="gs-carte p-3 p-md-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="titre-bloc mb-0"><i class="ri-question-answer-line"></i> Questions fréquentes ({{ faq.length }}/15)</h5>
+      <button type="button" class="btn btn-outline-primary btn-sm" [disabled]="faq.length >= 15" (click)="ajouterQuestion()">
+        <i class="ri-add-line"></i> Ajouter une question
+      </button>
+    </div>
+    @if (faq.length === 0) {
+    <div class="gs-vide py-4"><i class="ri-question-line"></i><p class="mb-0">Aucune question : la FAQ sera vide sur l'accueil.</p></div>
+    }
+    <div formArrayName="faq" class="d-grid gap-3">
+      @for (groupe of faq.controls; track $index; let i = $index) {
+      <div class="question" [formGroupName]="i">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="numero">{{ i + 1 }}</span>
+          <input class="form-control fw-semibold" formControlName="q" placeholder="Question" maxlength="200"
+            [attr.aria-label]="'Question ' + (i + 1)" [class.is-invalid]="invalide('faq.' + i + '.q')">
+          <button type="button" class="gs-btn-action" [disabled]="i === 0" (click)="deplacer(i, -1)" title="Monter" aria-label="Monter"><i class="ri-arrow-up-line"></i></button>
+          <button type="button" class="gs-btn-action" [disabled]="i === faq.length - 1" (click)="deplacer(i, 1)" title="Descendre" aria-label="Descendre"><i class="ri-arrow-down-line"></i></button>
+          <button type="button" class="gs-btn-action danger" (click)="retirer(faq, i)" title="Supprimer" aria-label="Supprimer la question"><i class="ri-delete-bin-6-line"></i></button>
+        </div>
+        <textarea class="form-control" rows="2" formControlName="r" placeholder="Réponse" maxlength="1000"
+          [attr.aria-label]="'Réponse ' + (i + 1)" [class.is-invalid]="invalide('faq.' + i + '.r')"></textarea>
+      </div>
+      }
+    </div>
+  </section>
+  }
+
+  <!-- ===================== SÉCURITÉ ===================== -->
+  @if (onglet() === 'securite') {
+  <section class="gs-carte p-3 p-md-4 mb-4 d-flex align-items-center gap-3">
+    <span class="icone-compte"><i class="ri-shield-user-line"></i></span>
+    <div>
+      <div class="fw-semibold" style="color: var(--gs-texte)">{{ session()?.email }}</div>
+      <div class="small" style="color: var(--gs-texte-doux)">Administrateur de la plateforme</div>
+    </div>
+  </section>
+  }
+
+  <!-- Barre d'enregistrement (onglets de contenu uniquement) -->
+  @if (onglet() !== 'securite') {
+  <div class="barre-enregistrement" [class.modifie]="form.dirty">
+    <span>
+      @if (form.dirty) { <i class="ri-edit-circle-line"></i> Modifications non enregistrées }
+      @else { <i class="ri-checkbox-circle-line"></i> Tout est enregistré }
+    </span>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-light border" [disabled]="!form.dirty || enregistrement()" (click)="annuler()">Annuler</button>
+      <button type="submit" class="btn btn-primary" [disabled]="!form.dirty || enregistrement()">
+        @if (enregistrement()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+        <i class="ri-save-3-line me-1"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+  }
+</form>
+
+<!-- Le changement de mot de passe a son propre formulaire (hors du formulaire principal) -->
+@if (onglet() === 'securite') {
+<app-mot-de-passe />
+}

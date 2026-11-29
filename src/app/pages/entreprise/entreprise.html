@@ -1,0 +1,138 @@
+<app-auth-layout surtitre="Entreprises" accroche="Recrutez les talents de demain, simplement."
+  [arguments]="arguments">
+
+  @if (envoye(); as email) {
+  <!-- Confirmation : le compte doit être validé avant la première connexion -->
+  <div class="auth-succes" role="status">
+    <div class="auth-succes-icone"><i class="ri-mail-send-line"></i></div>
+    <h2 class="auth-titre">Demande envoyée !</h2>
+    <p class="auth-sous-titre mb-0">Le compte <strong>{{ email }}</strong> est en cours de vérification.</p>
+    <ol class="auth-etapes">
+      <li><i class="ri-checkbox-circle-fill"></i><span><strong>Inscription reçue</strong><small>Vos informations sont enregistrées.</small></span></li>
+      <li><i class="ri-time-line"></i><span><strong>Vérification par notre équipe</strong><small>Nous confirmons l'existence de votre entreprise.</small></span></li>
+      <li><i class="ri-login-circle-line"></i><span><strong>Connexion et publication</strong><small>Une fois validé, connectez-vous et publiez vos offres.</small></span></li>
+    </ol>
+    <a routerLink="/authentification" [queryParams]="{ email }" class="auth-bouton text-decoration-none">
+      Aller à la connexion <i class="ri-arrow-right-line"></i>
+    </a>
+    @if (parametres.lienWhatsapp(); as wa) {
+    <p class="auth-mention">Une question ? <a [href]="wa" target="_blank" rel="noopener" class="auth-lien">Écrivez-nous sur WhatsApp</a></p>
+    }
+  </div>
+  } @else {
+
+  <h2 class="auth-titre auth-large">Inscrire mon entreprise</h2>
+  <p class="auth-sous-titre">Gratuit. Déjà inscrit ? <a routerLink="/authentification">Se connecter</a></p>
+
+  @if (erreur()) {
+  <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() }}</span></div>
+  }
+
+  <form [formGroup]="formulaire" (ngSubmit)="onsubmit()" novalidate>
+    <p class="auth-section">Votre entreprise</p>
+
+    <div class="auth-champ">
+      <label for="nom">Nom de l'entreprise</label>
+      <div class="auth-saisie" [class.invalide]="invalide('nom_entreprise')">
+        <i class="ri-building-4-line" aria-hidden="true"></i>
+        <input id="nom" type="text" formControlName="nom_entreprise" placeholder="Ex : Kaloum Digital" autocomplete="organization">
+      </div>
+      @if (invalide('nom_entreprise')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Le nom est obligatoire.</div> }
+    </div>
+
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <div class="auth-champ mb-0">
+          <label for="secteur">Secteur d'activité</label>
+          <div class="auth-saisie" [class.invalide]="invalide('secteur_activite')">
+            <i class="ri-store-2-line" aria-hidden="true"></i>
+            <input id="secteur" type="text" formControlName="secteur_activite" list="liste-secteurs" placeholder="Ex : Informatique">
+            <datalist id="liste-secteurs">@for (s of SECTEURS; track s) { <option [value]="s"></option> }</datalist>
+          </div>
+          @if (invalide('secteur_activite')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+        </div>
+      </div>
+      <div class="col-sm-6">
+        <div class="auth-champ mb-0">
+          <label for="ville">Ville</label>
+          <div class="auth-saisie" [class.invalide]="invalide('localisation')">
+            <i class="ri-map-pin-line" aria-hidden="true"></i>
+            <input id="ville" type="text" formControlName="localisation" placeholder="Ex : Conakry" autocomplete="address-level2">
+          </div>
+          @if (invalide('localisation')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+        </div>
+      </div>
+    </div>
+
+    <p class="auth-section mt-4">Contact et accès</p>
+
+    <div class="row g-3 mb-3">
+      <div class="col-sm-6">
+        <div class="auth-champ mb-0">
+          <label for="email">Email professionnel</label>
+          <div class="auth-saisie" [class.invalide]="invalide('email')">
+            <i class="ri-mail-line" aria-hidden="true"></i>
+            <input id="email" type="email" formControlName="email" placeholder="rh@entreprise.gn" autocomplete="email" (input)="erreur.set(null)">
+          </div>
+          @if (invalide('email')) {
+          <div class="auth-erreur"><i class="ri-error-warning-line"></i>
+            {{ formulaire.controls.email.hasError('required') ? 'Obligatoire.' : 'Email invalide.' }}</div>
+          }
+        </div>
+      </div>
+      <div class="col-sm-6">
+        <div class="auth-champ mb-0">
+          <label for="contact">Téléphone</label>
+          <div class="auth-saisie" [class.invalide]="invalide('contact')">
+            <i class="ri-phone-line" aria-hidden="true"></i>
+            <input id="contact" type="tel" formControlName="contact" placeholder="+224 620 00 00 00" autocomplete="tel" (input)="erreur.set(null)">
+          </div>
+          @if (invalide('contact')) {
+          <div class="auth-erreur"><i class="ri-error-warning-line"></i>
+            {{ formulaire.controls.contact.hasError('required') ? 'Obligatoire.' : 'Numéro invalide (chiffres, + et espaces).' }}</div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-champ">
+      <label for="password">Mot de passe</label>
+      <div class="auth-saisie" [class.invalide]="invalide('password')">
+        <i class="ri-lock-2-line" aria-hidden="true"></i>
+        <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password"
+          placeholder="8 caractères minimum" autocomplete="new-password">
+        <button type="button" class="auth-oeil" (click)="showPassword = !showPassword"
+          [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+          <i [class]="showPassword ? 'ri-eye-off-line' : 'ri-eye-line'"></i>
+        </button>
+      </div>
+      @if (force().niveau) {
+      <div class="auth-force" [attr.data-niveau]="force().niveau" aria-live="polite">
+        <div class="auth-force-barres" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <small>{{ force().libelle }}</small>
+      </div>
+      } @else if (invalide('password')) {
+      <div class="auth-erreur"><i class="ri-error-warning-line"></i> 8 caractères minimum.</div>
+      }
+    </div>
+
+    <div class="auth-alerte info mb-3"><i class="ri-shield-check-line"></i>
+      <span>Votre compte sera activé après vérification par notre équipe. Vous pourrez alors publier vos offres.</span></div>
+
+    <button type="submit" class="auth-bouton" [disabled]="envoiEnCours()">
+      @if (envoiEnCours()) {
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Envoi…
+      } @else {
+      Envoyer ma demande <i class="ri-arrow-right-line"></i>
+      }
+    </button>
+  </form>
+
+  <div class="auth-separateur">Vous cherchez un stage ou un emploi ?</div>
+  <a routerLink="/InscriptionEtudiant" class="auth-raccourci">
+    <i class="ri-user-3-line"></i>
+    <span class="flex-grow-1"><strong>Créer un compte candidat</strong><small>Étudiant, jeune diplômé ou professionnel</small></span>
+    <i class="ri-arrow-right-s-line"></i>
+  </a>
+  }
+</app-auth-layout>

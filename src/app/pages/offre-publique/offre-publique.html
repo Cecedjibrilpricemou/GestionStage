@@ -1,0 +1,114 @@
+<div class="page-publique">
+  <app-entete-publique />
+
+  @if (chargement()) {
+  <div class="container py-5 text-center"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+  } @else if (introuvable()) {
+  <div class="container py-5">
+    <div class="gs-carte gs-vide mx-auto" style="max-width: 560px">
+      <i class="ri-file-search-line"></i>
+      <p class="mb-3">Cette offre n'existe pas ou n'est plus disponible.</p>
+      <a routerLink="/" fragment="stages" class="btn btn-primary">Voir les offres du moment</a>
+    </div>
+  </div>
+  } @else if (offre(); as o) {
+
+  <!-- Bandeau de l'offre -->
+  <section class="bandeau">
+    <div class="container">
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <span [class]="type().badge + ' sur-fonce'"><i [class]="type().icone"></i>{{ type().libelle }}</span>
+        <span [class]="statut().badge"><i [class]="statut().icone"></i>{{ statut().libelle }}</span>
+      </div>
+      <h1>{{ o.titre }}</h1>
+      <a [routerLink]="['/entreprises', o.entreprise.id]" class="entreprise">
+        <i class="ri-building-4-line"></i> {{ o.entreprise.nom_entreprise }}
+      </a>
+      <ul class="infos">
+        <li><i class="ri-map-pin-line"></i> {{ o.location }}</li>
+        <li><i class="ri-time-line"></i> {{ o.duree }}</li>
+        <li><i class="ri-calendar-line"></i> Du {{ o.date_debut | date: 'd MMM yyyy' }} au {{ o.date_fin | date: 'd MMM yyyy' }}</li>
+        @if (o.salaire) {
+        <li><i class="ri-money-dollar-circle-line"></i> {{ o.salaire | number: '1.0-0' }} GNF{{ o.type === 'stage' ? ' de gratification' : '' }}</li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <div class="container py-4 py-md-5">
+    <div class="row g-4">
+      <!-- Détail -->
+      <div class="col-lg-8">
+        <article class="gs-carte p-3 p-md-4">
+          @if (o.domaine || o.niveau_requis) {
+          <dl class="criteres">
+            @if (o.domaine) { <div><dt>Domaine</dt><dd>{{ o.domaine }}</dd></div> }
+            @if (o.niveau_requis) { <div><dt>Niveau requis</dt><dd>{{ o.niveau_requis }}</dd></div> }
+            <div><dt>Publiée le</dt><dd>{{ o.created_at | date: 'd MMMM yyyy' }}</dd></div>
+          </dl>
+          }
+          <h2 class="h5 fw-semibold text-primary mb-3">Description de l'offre</h2>
+          <p class="description">{{ o.description }}</p>
+        </article>
+      </div>
+
+      <!-- Colonne d'action -->
+      <aside class="col-lg-4">
+        <div class="colonne-collante">
+          <div class="gs-carte p-3 p-md-4 mb-3">
+            @if (!ouverte()) {
+            <p class="mb-2 fw-semibold"><i class="ri-calendar-close-line text-warning me-1"></i> Candidatures closes</p>
+            <p class="petit mb-3">Cette offre est expirée. D'autres opportunités vous attendent.</p>
+            <a routerLink="/" fragment="stages" class="btn btn-primary w-100">Voir les offres ouvertes</a>
+            } @else if (peutPostuler()) {
+            <a [routerLink]="['/offre', o.id, 'postuler']" class="btn btn-success btn-lg w-100 fw-semibold">
+              <i class="ri-send-plane-fill me-1"></i> Postuler
+            </a>
+            <p class="petit mt-2 mb-0 text-center">
+              @if (auth.estConnecte()) { Votre CV enregistré peut être réutilisé. }
+              @else { Gratuit — il suffit d'un compte et d'un CV en PDF. }
+            </p>
+            } @else {
+            <p class="petit mb-0"><i class="ri-information-line me-1"></i> Seuls les candidats peuvent postuler. Partagez l'offre pour la faire connaître.</p>
+            }
+          </div>
+
+          <!-- Partage -->
+          <div class="gs-carte p-3 p-md-4 mb-3">
+            <h2 class="h6 fw-semibold mb-3"><i class="ri-share-line me-1"></i> Partager cette offre</h2>
+            <div class="partage">
+              <a [href]="lienWhatsapp()" target="_blank" rel="noopener" class="btn-partage whatsapp" aria-label="Partager sur WhatsApp">
+                <i class="ri-whatsapp-line"></i><span>WhatsApp</span>
+              </a>
+              <a [href]="lienLinkedin()" target="_blank" rel="noopener" class="btn-partage linkedin" aria-label="Partager sur LinkedIn">
+                <i class="ri-linkedin-box-line"></i><span>LinkedIn</span>
+              </a>
+              <a [href]="lienFacebook()" target="_blank" rel="noopener" class="btn-partage facebook" aria-label="Partager sur Facebook">
+                <i class="ri-facebook-circle-line"></i><span>Facebook</span>
+              </a>
+              <button type="button" class="btn-partage" (click)="copierLien()" aria-label="Copier le lien">
+                <i class="ri-links-line"></i><span>Copier</span>
+              </button>
+            </div>
+            @if (partageNatif) {
+            <button type="button" class="btn btn-light border w-100 mt-2 d-lg-none" (click)="partager()">
+              <i class="ri-share-forward-line me-1"></i> Autres applications
+            </button>
+            }
+          </div>
+
+          <!-- Entreprise -->
+          <a [routerLink]="['/entreprises', o.entreprise.id]" class="gs-carte p-3 d-flex align-items-center gap-3 carte-entreprise">
+            <span class="avatar" aria-hidden="true">{{ o.entreprise.nom_entreprise.charAt(0) }}</span>
+            <span class="flex-grow-1 overflow-hidden">
+              <strong class="d-block text-truncate">{{ o.entreprise.nom_entreprise }}</strong>
+              <small>{{ o.entreprise.secteur_activite }}@if (o.entreprise.localisation) { · {{ o.entreprise.localisation }} }</small>
+            </span>
+            <i class="ri-arrow-right-s-line"></i>
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+  }
+</div>

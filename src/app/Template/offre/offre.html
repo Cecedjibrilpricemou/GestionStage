@@ -1,0 +1,95 @@
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-3 mb-md-0">
+  <div>
+    <h2 class="gs-titre-page">Mes offres</h2>
+    <div class="gs-trait"></div>
+    <p class="gs-sous-titre">Gérez vos offres (stages, emplois, alternances, missions) et partagez-les.</p>
+  </div>
+  <a routerLink="../ajoutoffre" class="btn btn-success align-self-md-center"><i class="ri-add-line me-1"></i> Publier une offre</a>
+</div>
+
+<div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
+  <div class="gs-filtres" role="tablist" aria-label="Filtrer par statut">
+    @for (f of filtres; track f.valeur) {
+    <button type="button" role="tab" [class.actif]="filtre() === f.valeur" [attr.aria-selected]="filtre() === f.valeur"
+      (click)="filtre.set(f.valeur)">{{ f.libelle }} <span class="compteur">{{ compter(f.valeur) }}</span></button>
+    }
+  </div>
+  <div class="gs-recherche" style="min-width: 260px">
+    <i class="ri-search-line"></i>
+    <input type="search" class="form-control" placeholder="Rechercher une offre…" aria-label="Rechercher une offre"
+      [value]="recherche()" (input)="recherche.set($any($event.target).value)">
+  </div>
+</div>
+
+<div class="gs-carte">
+  @if (chargement()) {
+  <div class="p-5 text-center"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+  } @else if (erreur()) {
+  <div class="gs-vide">
+    <i class="ri-wifi-off-line" style="color: var(--gs-danger)"></i>
+    <p class="mb-3">Impossible de charger vos offres.</p>
+    <button type="button" class="btn btn-primary" (click)="charger()">Réessayer</button>
+  </div>
+  } @else if (affichees().length === 0) {
+  <div class="gs-vide">
+    <i class="ri-briefcase-4-line"></i>
+    @if (offres().length === 0) {
+    <p class="mb-3">Vous n'avez encore publié aucune offre.</p>
+    <a routerLink="../ajoutoffre" class="btn btn-success">Publier ma première offre</a>
+    } @else {
+    <p class="mb-0">Aucune offre ne correspond à votre recherche.</p>
+    }
+  </div>
+  } @else {
+  <div class="table-responsive">
+    <table class="table gs-table">
+      <thead>
+        <tr>
+          <th scope="col">Offre</th>
+          <th scope="col">Période</th>
+          <th scope="col">Candidatures</th>
+          <th scope="col">Statut</th>
+          <th scope="col" class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (o of affichees(); track o.id) {
+        <tr>
+          <td>
+            <a [routerLink]="['../afficher', o.id]" class="titre text-decoration-none">{{ o.titre }}</a>
+            <div class="meta">
+              <span [class]="infoTypeOffre(o.type).badge + ' me-1'">{{ infoTypeOffre(o.type).libelle }}</span>
+              <i class="ri-map-pin-line"></i> {{ o.location }} · {{ o.duree }}
+            </div>
+          </td>
+          <td class="meta text-nowrap">{{ o.date_debut | date: 'dd/MM/yyyy' }} → {{ o.date_fin | date: 'dd/MM/yyyy' }}</td>
+          <td>
+            <span class="fw-semibold">{{ o.candidatures_count ?? 0 }}</span><span class="meta ms-1">candidature(s)</span>
+            @if (o.candidatures_en_attente_count) {
+            <span class="badge-statut badge-attente ms-1">{{ o.candidatures_en_attente_count }} nouvelle{{ o.candidatures_en_attente_count > 1 ? 's' : '' }}</span>
+            }
+          </td>
+          <td><span [class]="infoStatutOffre(o.statut).badge">{{ infoStatutOffre(o.statut).libelle }}</span></td>
+          <td class="text-end text-nowrap actions">
+            <a class="gs-btn-action" [routerLink]="['../afficher', o.id]" title="Voir l'offre et ses candidatures" aria-label="Voir l'offre">
+              <i class="ri-eye-line"></i></a>
+            <!-- Priorité 2 : page publique, à partager sur WhatsApp / LinkedIn -->
+            <a class="gs-btn-action" [routerLink]="['/offres', o.id]" target="_blank" title="Page publique (à partager)" aria-label="Ouvrir la page publique à partager">
+              <i class="ri-share-line"></i></a>
+            <a class="gs-btn-action" [routerLink]="['../modification', o.id]" title="Modifier" aria-label="Modifier l'offre">
+              <i class="ri-edit-line"></i></a>
+            <button type="button" class="gs-btn-action danger" title="Supprimer" aria-label="Supprimer l'offre" (click)="aSupprimer.set(o)">
+              <i class="ri-delete-bin-6-line"></i></button>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  }
+</div>
+
+<app-confirmation [ouvert]="!!aSupprimer()" titre="Supprimer cette offre ?"
+  [message]="'« ' + (aSupprimer()?.titre ?? '') + ' » et toutes ses candidatures (CV compris) seront définitivement supprimées.'"
+  libelleConfirmer="Supprimer" [danger]="true" [enCours]="suppression()"
+  (confirmer)="supprimer()" (annuler)="aSupprimer.set(null)" />

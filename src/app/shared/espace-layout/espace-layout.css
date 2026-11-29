@@ -1,0 +1,49 @@
+/* Mise en page commune des espaces connectés — couleurs du thème (styles.css : --gs-*) */
+.espace { min-height: 100vh; background: var(--gs-fond); }
+
+/* ----- Menu latéral ----- */
+.menu {
+  position: fixed; inset: 0 auto 0 0; width: 260px; z-index: 1040;
+  display: flex; flex-direction: column; gap: 1.25rem; padding: 1.5rem 1rem;
+  background: var(--gs-primaire); color: var(--gs-fond);
+  transition: transform .25s ease;
+}
+.logo { display: flex; text-decoration: none; align-items: center; gap: .4rem; font-size: 1.35rem; font-weight: 700; letter-spacing: 1px;
+        color: var(--gs-fond); padding: 0 .5rem; }
+.logo i { color: var(--gs-accent); }
+
+.utilisateur { display: flex; align-items: center; gap: .75rem; padding: .75rem; border-radius: 12px;
+               background: rgba(245, 253, 255, .07); }
+.avatar { flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+          background: rgba(129, 216, 111, .2); color: var(--gs-accent); font-size: 1.3rem; }
+.role { font-size: .75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--gs-accent); }
+.email { font-size: .9rem; color: var(--gs-fond); max-width: 160px; }
+
+.liens { display: flex; flex-direction: column; gap: .25rem; margin: 0; }
+.liens a { display: flex; align-items: center; gap: .75rem; padding: .7rem .85rem; border-radius: 10px;
+           color: rgba(245, 253, 255, .78); font-size: .98rem; transition: background .2s, color .2s; }
+.liens a i { font-size: 1.2rem; }
+.liens a:hover { background: rgba(245, 253, 255, .08); color: var(--gs-fond); }
+/* Page active : fond clair + accent vert */
+.liens a.actif { background: var(--gs-fond); color: var(--gs-primaire); font-weight: 600; }
+.liens a.actif i { color: #5bb848; }
+
+.deconnexion { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: .5rem;
+               padding: .7rem; border-radius: 10px; border: 1px solid rgba(245, 253, 255, .25);
+               background: transparent; color: var(--gs-fond); transition: background .2s, border-color .2s; }
+.deconnexion:hover { background: var(--gs-danger); border-color: var(--gs-danger); }
+
+/* ----- Contenu ----- */
+.contenu { margin-left: 260px; padding: 2rem; min-height: 100vh; }
+
+/* ----- Mobile ----- */
+.barre-mobile { position: sticky; top: 0; z-index: 1030; display: flex; align-items: center; justify-content: space-between;
+                padding: .75rem 1rem; background: var(--gs-primaire); }
+.btn-menu { border: 0; background: transparent; color: var(--gs-fond); font-size: 1.6rem; line-height: 1; }
+.voile { position: fixed; inset: 0; z-index: 1035; background: rgba(20, 24, 34, .45); }
+
+@media (max-width: 991.98px) {
+  .menu { transform: translateX(-100%); }
+  .menu.ouvert { transform: translateX(0); box-shadow: 8px 0 30px rgba(0, 0, 0, .25); }
+  .contenu { margin-left: 0; padding: 1.25rem 1rem; }
+}

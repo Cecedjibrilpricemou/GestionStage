@@ -1,0 +1,126 @@
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { CandidatureService, enregistrerFichier } from '../../services/candidature/candidature-service';
+import { NotificationService } from '../../services/notification/notification-service';
+import { CandidatureModel } from '../../models/candidature/candidature-model';
+import { estEnCours, etapesSuivi, infoStatut, messageErreurApi } from '../../shared/statut-candidature';
+
+/**
+ * "Mes candidatures" (espace étudiant).
+ * Lot 3 :
+ *  - la liste était toujours vide (user_id jamais enregistré) : l'API
+ *    identifie désormais l'étudiant par son token ;
+ *  - affichage du titre de l'offre et de l'entreprise (au lieu des ids) ;
+ *  - statuts traduits et colorés correctement ;
+ *  - téléchargement du CV PDF et retrait d'une candidature en attente.
+ *
+ * Priorité 2 — suivi réel : chaque candidature affiche une frise
+ * (envoyée -> consultée -> entretien -> décision), la date et le lieu de
+ * l'entretien et le message de l'entreprise (consignes, motif du refus).
+ */
+@Component({
+  selector: 'app-candidatures',
+  imports: [DatePipe, RouterLink],
+  templateUrl: './candidatures.html',
+  styleUrl: './candidatures.css'
+})
+export class Candidatures implements OnInit {
+  private candidatureService = inject(CandidatureService);
+  private notifications = inject(NotificationService);
+
+  readonly candidatures = signal<CandidatureModel[]>([]);
+  readonly chargement = signal(true);
+  readonly erreur = signal(false);
+  /** Filtre actif ('' = toutes) */
+  readonly filtre = signal<'' | 'en_cours' | 'entretien' | 'acceptee' | 'refusee'>('');
+  /** Candidature dont on demande confirmation du retrait */
+  readonly aRetirer = signal<CandidatureModel | null>(null);
+  readonly actionEnCours = signal<string | null>(null);
+  readonly infoStatut = infoStatut;
+  readonly etapesSuivi = etapesSuivi;
+
+  readonly filtres = [
+    { valeur: '', libelle: 'Toutes' },
+    { valeur: 'en_cours', libelle: 'En cours' },
+    { valeur: 'entretien', libelle: 'Entretiens' },
+    { valeur: 'acceptee', libelle: 'Acceptées' },
+    { valeur: 'refusee', libelle: 'Non retenues' },
+  ] as const;
+
+  private correspond(c: CandidatureModel, f: string): boolean {
+    if (!f) return true;
+    if (f === 'en_cours') return estEnCours(c.status);
+    return c.status === f;
+  }
+
+  readonly affichees = computed(() => this.candidatures().filter((c) => this.correspond(c, this.filtre())));
+
+  /** Entretiens à venir, rappelés en haut de page */
+  readonly prochainsEntretiens = computed(() =>
+    this.candidatures()
+      .filter((c) => c.status === 'entretien' && c.date_entretien && new Date(c.date_entretien) >= new Date())
+      .sort((a, b) => (a.date_entretien! < b.date_entretien! ? -1 : 1))
+  );
+
+  compter(f: string): number {
+    return this.candidatures().filter((c) => this.correspond(c, f)).length;
+  }
+
+  /** Retrait possible tant que l'entreprise n'a ni programmé d'entretien ni décidé (règle de l'API) */
+  peutRetirer(c: CandidatureModel): boolean {
+    return c.status === 'en_attente' || c.status === 'vue';
+  }
+
+  ngOnInit(): void {
+    this.charger();
+  }
+
+  charger(): void {
+    this.chargement.set(true);
+    this.erreur.set(false);
+    this.candidatureService.mesCandidatures().subscribe({
+      next: (liste) => {
+        this.candidatures.set(liste);
+        this.chargement.set(false);
+      },
+      error: () => {
+        this.erreur.set(true);
+        this.chargement.set(false);
+      },
+    });
+  }
+
+  telechargerCv(c: CandidatureModel): void {
+    this.actionEnCours.set(`cv-${c.id}`);
+    this.candidatureService.telechargerCv(c.id).subscribe({
+      next: (blob) => {
+        enregistrerFichier(blob, `CV-${c.offre?.titre ?? 'candidature'}.pdf`);
+        this.actionEnCours.set(null);
+      },
+      error: () => {
+        this.notifications.erreur('Impossible de télécharger le CV.');
+        this.actionEnCours.set(null);
+      },
+    });
+  }
+
+  confirmerRetrait(): void {
+    const c = this.aRetirer();
+    if (!c) return;
+    this.actionEnCours.set(`retrait-${c.id}`);
+    this.candidatureService.retirerCandidature(c.id).subscribe({
+      next: () => {
+        this.candidatures.update((liste) => liste.filter((x) => x.id !== c.id));
+        this.notifications.succes('Votre candidature a été retirée.');
+        this.aRetirer.set(null);
+        this.actionEnCours.set(null);
+      },
+      error: (err) => {
+        this.notifications.erreur(messageErreurApi(err, 'Impossible de retirer la candidature.'));
+        this.aRetirer.set(null);
+        this.actionEnCours.set(null);
+      },
+    });
+  }
+}

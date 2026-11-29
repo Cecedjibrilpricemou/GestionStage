@@ -1,0 +1,73 @@
+<h2 class="gs-titre-page">Entreprises</h2>
+<div class="gs-trait"></div>
+<p class="gs-sous-titre">Validez les nouvelles inscriptions : une entreprise ne peut se connecter qu'après validation.</p>
+
+<div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
+  <div class="gs-filtres" role="tablist" aria-label="Filtrer par statut">
+    @for (f of filtres; track f.valeur) {
+    <button type="button" role="tab" [class.actif]="filtre() === f.valeur" [attr.aria-selected]="filtre() === f.valeur"
+      (click)="filtre.set(f.valeur)">{{ f.libelle }} <span class="compteur">{{ compter(f.valeur) }}</span></button>
+    }
+  </div>
+  <div class="gs-recherche" style="min-width: 260px">
+    <i class="ri-search-line"></i>
+    <input type="search" class="form-control" placeholder="Nom, email, secteur…" aria-label="Rechercher une entreprise"
+      [value]="recherche()" (input)="recherche.set($any($event.target).value)">
+  </div>
+</div>
+
+<div class="gs-carte">
+  @if (chargement()) {
+  <div class="p-5 text-center"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+  } @else if (erreur()) {
+  <div class="gs-vide"><i class="ri-wifi-off-line" style="color: var(--gs-danger)"></i>
+    <p class="mb-3">Impossible de charger les entreprises.</p>
+    <button type="button" class="btn btn-primary" (click)="charger()">Réessayer</button></div>
+  } @else if (affichees().length === 0) {
+  <div class="gs-vide"><i class="ri-building-2-line"></i><p class="mb-0">Aucune entreprise.</p></div>
+  } @else {
+  <div class="table-responsive">
+    <table class="table gs-table">
+      <thead>
+        <tr>
+          <th scope="col">Entreprise</th>
+          <th scope="col">Contact</th>
+          <th scope="col">Inscription</th>
+          <th scope="col">Statut</th>
+          <th scope="col" class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of affichees(); track c.id) {
+        <tr>
+          <td>
+            <div class="titre">{{ c.entreprise?.nom_entreprise ?? '—' }}</div>
+            <div class="meta">{{ c.entreprise?.secteur_activite }}@if (c.entreprise?.localisation) { · {{ c.entreprise?.localisation }} }</div>
+          </td>
+          <td><div>{{ c.email }}</div><div class="meta">{{ c.entreprise?.contact }}</div></td>
+          <td class="meta text-nowrap">{{ c.created_at | date: 'dd/MM/yyyy' }}</td>
+          <td><span [class]="infoStatut(c.entreprise?.statut).badge"><i [class]="infoStatut(c.entreprise?.statut).icone"></i>{{ infoStatut(c.entreprise?.statut).libelle }}</span></td>
+          <td class="text-end text-nowrap actions">
+            @if (c.entreprise?.statut !== 'valider') {
+            <button type="button" class="gs-btn-action succes" title="Valider" aria-label="Valider l'entreprise"
+              [disabled]="enCours() === c.id" (click)="valider(c)"><i class="ri-check-line"></i></button>
+            }
+            @if (c.entreprise?.statut !== 'annuler') {
+            <button type="button" class="gs-btn-action" title="Refuser / suspendre" aria-label="Refuser l'entreprise"
+              [disabled]="enCours() === c.id" (click)="action.set({ type: 'refuser', compte: c })"><i class="ri-forbid-line"></i></button>
+            }
+            <button type="button" class="gs-btn-action danger" title="Supprimer le compte" aria-label="Supprimer le compte"
+              [disabled]="enCours() === c.id" (click)="action.set({ type: 'supprimer', compte: c })"><i class="ri-delete-bin-6-line"></i></button>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  }
+</div>
+
+<app-confirmation [ouvert]="!!action()"
+  [titre]="action()?.type === 'refuser' ? 'Refuser cette entreprise ?' : 'Supprimer ce compte ?'"
+  [message]="messageConfirmation()" [libelleConfirmer]="action()?.type === 'refuser' ? 'Refuser' : 'Supprimer'"
+  [danger]="true" [enCours]="enCours() !== null" (confirmer)="confirmerAction()" (annuler)="action.set(null)" />

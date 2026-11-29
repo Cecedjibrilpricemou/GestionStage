@@ -1,0 +1,74 @@
+<app-auth-layout surtitre="Candidats" accroche="Lancez votre carrière, une candidature à la fois."
+  [arguments]="arguments">
+
+  <h2 class="auth-titre">Créer mon compte</h2>
+  <p class="auth-sous-titre">Gratuit, en 30 secondes. Déjà inscrit ? <a routerLink="/authentification">Se connecter</a></p>
+
+  @if (erreur()) {
+  <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() }}</span></div>
+  }
+
+  <form [formGroup]="formulaire" (ngSubmit)="onsubmit()" novalidate>
+    <span class="auth-label" id="libelle-profil">Je suis</span>
+    <div class="auth-choix" role="radiogroup" aria-labelledby="libelle-profil">
+      @for (t of TYPES_PROFIL; track t.valeur) {
+      <input type="radio" [id]="'insc-' + t.valeur" formControlName="type_profil" [value]="t.valeur">
+      <label [for]="'insc-' + t.valeur">
+        <i [class]="t.icone" aria-hidden="true"></i>
+        <span><strong>{{ t.libelle }}</strong><small class="d-block">{{ t.aide }}</small></span>
+      </label>
+      }
+    </div>
+
+    <div class="auth-champ">
+      <label for="email">Adresse email</label>
+      <div class="auth-saisie" [class.invalide]="invalide('email')">
+        <i class="ri-mail-line" aria-hidden="true"></i>
+        <input id="email" type="email" formControlName="email" placeholder="vous@exemple.com" autocomplete="email" (input)="erreur.set(null)">
+      </div>
+      @if (invalide('email')) {
+      <div class="auth-erreur"><i class="ri-error-warning-line"></i>
+        {{ formulaire.controls.email.hasError('required') ? "L'email est obligatoire." : 'Adresse email invalide.' }}</div>
+      }
+    </div>
+
+    <div class="auth-champ">
+      <label for="userpassword">Mot de passe</label>
+      <div class="auth-saisie" [class.invalide]="invalide('password')">
+        <i class="ri-lock-2-line" aria-hidden="true"></i>
+        <input id="userpassword" [type]="showPassword ? 'text' : 'password'" formControlName="password"
+          placeholder="8 caractères minimum" autocomplete="new-password" aria-describedby="force-mdp">
+        <button type="button" class="auth-oeil" (click)="showPassword = !showPassword"
+          [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+          <i [class]="showPassword ? 'ri-eye-off-line' : 'ri-eye-line'"></i>
+        </button>
+      </div>
+      @if (force().niveau) {
+      <div class="auth-force" [attr.data-niveau]="force().niveau" id="force-mdp" aria-live="polite">
+        <div class="auth-force-barres" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <small>{{ force().libelle }}</small>
+      </div>
+      } @else if (invalide('password')) {
+      <div class="auth-erreur"><i class="ri-error-warning-line"></i> Le mot de passe est obligatoire (8 caractères minimum).</div>
+      } @else {
+      <div class="auth-aide" id="force-mdp">Astuce : mélangez lettres, chiffres et un symbole.</div>
+      }
+    </div>
+
+    <button type="submit" class="auth-bouton" [disabled]="envoiEnCours()">
+      @if (envoiEnCours()) {
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Création du compte…
+      } @else {
+      Créer mon compte <i class="ri-arrow-right-line"></i>
+      }
+    </button>
+    <p class="auth-mention">Vous complèterez votre profil et votre CV juste après.</p>
+  </form>
+
+  <div class="auth-separateur">Vous recrutez ?</div>
+  <a routerLink="/inscriptionEntreprise" class="auth-raccourci">
+    <i class="ri-building-4-line"></i>
+    <span class="flex-grow-1"><strong>Créer un compte entreprise</strong><small>Publiez vos offres gratuitement</small></span>
+    <i class="ri-arrow-right-s-line"></i>
+  </a>
+</app-auth-layout>

@@ -1,0 +1,84 @@
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Title } from '@angular/platform-browser';
+import { OffreService } from '../../services/offre/offre-service';
+import { AuthService } from '../../services/Auth/auth-service';
+import { ParametresService } from '../../services/parametres/parametres-service';
+import { NotificationService } from '../../services/notification/notification-service';
+import { OffreModel } from '../../models/offre/offre-model';
+import { infoStatutOffre } from '../../shared/statut-offre';
+import { infoTypeOffre } from '../../shared/type-offre';
+import { EntetePublique } from '../../shared/entete-publique/entete-publique';
+
+/**
+ * Priorité 2 — page PUBLIQUE d'une offre : /offres/:id
+ *
+ * C'est le lien que l'on partage (WhatsApp, LinkedIn, Facebook) : il doit
+ * s'ouvrir sans compte, présenter toute l'offre et mener à "Postuler".
+ * (Avant, une offre n'avait pas d'adresse propre : impossible de la partager.)
+ */
+@Component({
+  selector: 'app-offre-publique',
+  imports: [RouterLink, DatePipe, DecimalPipe, EntetePublique],
+  templateUrl: './offre-publique.html',
+  styleUrl: './offre-publique.css',
+})
+export class OffrePublique implements OnInit {
+  private route = inject(ActivatedRoute);
+  private offreService = inject(OffreService);
+  private titre = inject(Title);
+  private notifications = inject(NotificationService);
+  readonly auth = inject(AuthService);
+  readonly parametres = inject(ParametresService);
+
+  readonly offre = signal<OffreModel | null>(null);
+  readonly chargement = signal(true);
+  readonly introuvable = signal(false);
+
+  readonly statut = computed(() => infoStatutOffre(this.offre()?.statut ?? ''));
+  readonly type = computed(() => infoTypeOffre(this.offre()?.type));
+  readonly ouverte = computed(() => !!this.offre() && this.offre()!.statut !== 'expire');
+  /** Seuls les candidats (ou visiteurs) postulent ; une entreprise ou l'admin consulte. */
+  readonly peutPostuler = computed(() => !['entreprise', 'admin'].includes(this.auth.session()?.role ?? ''));
+
+  /** Adresse de cette page, utilisée pour le partage */
+  readonly lien = computed(() => `${location.origin}/offres/${this.offre()?.id ?? ''}`);
+  private readonly texte = computed(() => {
+    const o = this.offre();
+    return o ? `${this.type().libelle} : ${o.titre} chez ${o.entreprise?.nom_entreprise ?? ''} (${o.location})` : '';
+  });
+  readonly lienWhatsapp = computed(() => `https://wa.me/?text=${encodeURIComponent(`${this.texte()}\n${this.lien()}`)}`);
+  readonly lienLinkedin = computed(() => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(this.lien())}`);
+  readonly lienFacebook = computed(() => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(this.lien())}`);
+  /** Partage natif (menu du téléphone) quand le navigateur le propose */
+  readonly partageNatif = typeof navigator !== 'undefined' && 'share' in navigator;
+
+  ngOnInit(): void {
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+    this.offreService.getOffrePublique(id).subscribe({
+      next: (offre) => {
+        this.offre.set(offre);
+        this.chargement.set(false);
+        this.titre.setTitle(`${offre.titre} — ${offre.entreprise?.nom_entreprise ?? ''} | ${this.parametres.p().nom_plateforme}`);
+      },
+      error: () => {
+        this.introuvable.set(true);
+        this.chargement.set(false);
+      },
+    });
+  }
+
+  async copierLien(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.lien());
+      this.notifications.succes('Lien copié : collez-le où vous voulez.');
+    } catch {
+      this.notifications.erreur('Copie impossible : sélectionnez l’adresse dans la barre du navigateur.');
+    }
+  }
+
+  partager(): void {
+    navigator.share?.({ title: this.offre()?.titre, text: this.texte(), url: this.lien() }).catch(() => {});
+  }
+}

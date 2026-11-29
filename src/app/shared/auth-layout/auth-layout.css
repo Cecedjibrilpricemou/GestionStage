@@ -1,0 +1,167 @@
+/* =====================================================================
+   Écrans d'accès (connexion / inscriptions) — couleurs du thème --gs-*
+   Toutes les classes sont préfixées .auth- (styles non encapsulés).
+   ===================================================================== */
+.auth-page { min-height: 100vh; display: grid; grid-template-columns: minmax(380px, 44%) 1fr; background: var(--gs-fond); }
+
+/* ---------- Panneau de marque ---------- */
+.auth-marque { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+               padding: 2rem clamp(1.5rem, 4vw, 3.5rem); color: var(--gs-fond);
+               background: radial-gradient(circle at 15% 10%, rgba(129, 216, 111, .18), transparent 45%),
+                           radial-gradient(circle at 90% 85%, rgba(129, 216, 111, .12), transparent 40%),
+                           linear-gradient(160deg, #073341 0%, #032833 100%); }
+/* Motif de points discret */
+.auth-marque::before { content: ''; position: absolute; inset: 0; opacity: .07; pointer-events: none;
+                       background-image: radial-gradient(#f5fdff 1px, transparent 1px); background-size: 22px 22px; }
+.auth-marque > * { position: relative; }
+.auth-marque-haut { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.auth-logo { color: var(--gs-fond); font-size: 1.35rem; text-decoration: none; }
+.auth-retour { display: inline-flex; align-items: center; gap: .35rem; color: rgba(245, 253, 255, .75); font-size: .92rem;
+               text-decoration: none; padding: .4rem .75rem; border-radius: 50rem; border: 1px solid rgba(245, 253, 255, .15); }
+.auth-retour:hover { color: var(--gs-accent); border-color: rgba(129, 216, 111, .5); }
+
+.auth-marque-contenu { max-width: 480px; padding: 2.5rem 0; }
+.auth-surtitre { display: inline-block; padding: .3rem .8rem; border-radius: 50rem; font-size: .75rem; font-weight: 700;
+                 letter-spacing: .08em; text-transform: uppercase; background: rgba(129, 216, 111, .15); color: var(--gs-accent); }
+.auth-accroche { color: var(--gs-fond); font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 700 !important; line-height: 1.15; margin: 1rem 0 .75rem; }
+.auth-description { color: rgba(245, 253, 255, .72); font-size: 1.02rem; line-height: 1.6; margin: 0; }
+.auth-arguments { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 1.1rem; }
+.auth-arguments li { display: flex; gap: .9rem; align-items: flex-start; }
+.auth-arguments strong { display: block; color: var(--gs-fond); font-weight: 600; }
+.auth-arguments small { display: block; color: rgba(245, 253, 255, .65); font-size: .9rem; line-height: 1.45; margin-top: .1rem; }
+.auth-argument-icone { flex-shrink: 0; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 1.25rem;
+                       background: rgba(245, 253, 255, .07); border: 1px solid rgba(245, 253, 255, .12); color: var(--gs-accent); }
+.auth-marque-bas { color: rgba(245, 253, 255, .45); font-size: .82rem; margin: 0; }
+
+/* ---------- Zone du formulaire ---------- */
+.auth-zone { display: flex; align-items: center; justify-content: center; padding: 2.5rem clamp(1rem, 4vw, 3rem); }
+.auth-carte { width: 100%; max-width: 460px; }
+.auth-carte.large, .auth-zone:has(.auth-large) .auth-carte { max-width: 560px; }
+.auth-titre { color: var(--gs-texte); font-size: 1.75rem; font-weight: 700 !important; margin: 0 0 .35rem; }
+.auth-sous-titre { color: var(--gs-texte-doux); font-size: .98rem; margin: 0 0 1.75rem; }
+.auth-sous-titre a, .auth-lien { color: var(--gs-primaire); font-weight: 600; text-decoration: none; }
+.auth-sous-titre a:hover, .auth-lien:hover { text-decoration: underline; }
+
+/* Sections (inscription entreprise) */
+.auth-section { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--gs-texte-doux);
+                display: flex; align-items: center; gap: .6rem; margin: 1.5rem 0 1rem; }
+.auth-section::after { content: ''; flex: 1; height: 1px; background: var(--gs-bordure); }
+.auth-section:first-of-type { margin-top: 0; }
+
+/* Champs */
+.auth-champ { margin-bottom: 1.1rem; }
+.auth-champ > label, .auth-label { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem;
+                                   font-weight: 600; font-size: .9rem; color: var(--gs-texte); margin-bottom: .4rem; }
+.auth-saisie { position: relative; display: flex; align-items: center; }
+.auth-saisie > i { position: absolute; left: .95rem; color: var(--gs-gris); font-size: 1.1rem; pointer-events: none; transition: color .15s; }
+.auth-saisie input, .auth-saisie select { width: 100%; height: 50px; padding: 0 1rem 0 2.75rem; border-radius: 12px; font-size: 1rem;
+                                          border: 1.5px solid var(--gs-bordure); background: #fff; color: var(--gs-texte);
+                                          transition: border-color .15s, box-shadow .15s; }
+.auth-saisie input::placeholder { color: #a9b6c2; }
+.auth-saisie input:focus, .auth-saisie select:focus { outline: none; border-color: var(--gs-primaire); box-shadow: 0 0 0 4px rgba(7, 51, 65, .08); }
+.auth-saisie:focus-within > i { color: var(--gs-primaire); }
+.auth-saisie.invalide input, .auth-saisie.invalide select { border-color: var(--gs-danger); }
+.auth-saisie.invalide > i { color: var(--gs-danger); }
+.auth-saisie .auth-oeil { position: absolute; right: .4rem; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent;
+                          color: var(--gs-gris); font-size: 1.15rem; display: grid; place-items: center; }
+.auth-saisie .auth-oeil:hover { color: var(--gs-primaire); background: var(--gs-fond); }
+.auth-saisie:has(.auth-oeil) input { padding-right: 3.2rem; }
+.auth-erreur { display: flex; align-items: center; gap: .3rem; color: #b02a37; font-size: .84rem; margin-top: .35rem; }
+.auth-aide { color: var(--gs-texte-doux); font-size: .84rem; margin-top: .35rem; }
+
+/* Jauge de robustesse du mot de passe */
+.auth-force { display: flex; align-items: center; gap: .6rem; margin-top: .5rem; }
+.auth-force-barres { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.auth-force-barres span { height: 4px; border-radius: 2px; background: var(--gs-bordure); transition: background .2s; }
+.auth-force[data-niveau="1"] .auth-force-barres span:nth-child(-n+1) { background: var(--gs-danger); }
+.auth-force[data-niveau="2"] .auth-force-barres span:nth-child(-n+2) { background: var(--gs-avertissement); }
+.auth-force[data-niveau="3"] .auth-force-barres span:nth-child(-n+3) { background: #5bb848; }
+.auth-force[data-niveau="4"] .auth-force-barres span { background: #2f7a20; }
+.auth-force small { min-width: 64px; text-align: right; font-size: .8rem; font-weight: 600; color: var(--gs-texte-doux); }
+
+/* Choix sous forme de cartes (type de profil) */
+.auth-choix { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin-bottom: 1.4rem; }
+.auth-choix input { position: absolute; opacity: 0; pointer-events: none; }
+.auth-choix label { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; height: 100%;
+                    padding: .85rem .8rem; border-radius: 14px; border: 1.5px solid var(--gs-bordure); background: #fff; cursor: pointer;
+                    transition: border-color .15s, box-shadow .15s, background .15s; }
+.auth-choix label i { font-size: 1.35rem; color: var(--gs-primaire); }
+.auth-choix label strong { font-size: .92rem; color: var(--gs-texte); }
+.auth-choix label small { font-size: .76rem; color: var(--gs-texte-doux); line-height: 1.3; }
+.auth-choix label:hover { border-color: rgba(7, 51, 65, .35); }
+.auth-choix input:checked + label { border-color: var(--gs-primaire); background: rgba(7, 51, 65, .03); box-shadow: 0 0 0 3px rgba(7, 51, 65, .08); }
+.auth-choix input:checked + label::after { content: '\eb80'; font-family: remixicon; position: absolute; top: .55rem; right: .6rem;
+                                            color: #5bb848; font-size: 1.1rem; }
+.auth-choix input:focus-visible + label { outline: 2px solid var(--gs-accent); outline-offset: 2px; }
+
+/* Bouton principal */
+.auth-bouton { width: 100%; height: 52px; border: 0; border-radius: 12px; font-weight: 700; font-size: 1rem; display: inline-flex;
+               align-items: center; justify-content: center; gap: .5rem; background: var(--gs-primaire); color: var(--gs-fond);
+               transition: background .15s, transform .1s, box-shadow .15s; }
+.auth-bouton:hover:not(:disabled) { background: var(--gs-primaire-fonce); box-shadow: 0 10px 24px rgba(7, 51, 65, .22); }
+.auth-bouton:active:not(:disabled) { transform: translateY(1px); }
+.auth-bouton:disabled { opacity: .7; }
+.auth-bouton i { color: var(--gs-accent); font-size: 1.15rem; }
+
+/* Alertes */
+.auth-alerte { display: flex; gap: .6rem; align-items: flex-start; padding: .8rem 1rem; border-radius: 12px; font-size: .92rem; margin-bottom: 1.25rem; }
+.auth-alerte i { font-size: 1.2rem; line-height: 1.2; }
+.auth-alerte.info { background: rgba(129, 216, 111, .14); color: var(--gs-primaire); }
+.auth-alerte.info i { color: #3d9a2b; }
+.auth-alerte.erreur { background: rgba(220, 53, 69, .08); color: #9b1c2a; }
+.auth-alerte.erreur i { color: var(--gs-danger); }
+
+/* Séparateur "ou" */
+.auth-separateur { display: flex; align-items: center; gap: .75rem; color: var(--gs-texte-doux); font-size: .85rem; margin: 1.75rem 0 1.1rem; }
+.auth-separateur::before, .auth-separateur::after { content: ''; flex: 1; height: 1px; background: var(--gs-bordure); }
+
+/* Cartes "créer un compte" (connexion) */
+.auth-raccourcis { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.auth-raccourci { display: flex; align-items: center; gap: .65rem; padding: .8rem .9rem; border-radius: 14px; text-decoration: none;
+                  border: 1.5px solid var(--gs-bordure); background: #fff; color: var(--gs-texte); transition: border-color .15s, transform .15s; }
+.auth-raccourci:hover { border-color: var(--gs-accent); transform: translateY(-1px); }
+.auth-raccourci > i:first-child { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0;
+                                  background: rgba(7, 51, 65, .06); color: var(--gs-primaire); font-size: 1.15rem; }
+.auth-raccourci strong { display: block; font-size: .9rem; }
+.auth-raccourci small { display: block; color: var(--gs-texte-doux); font-size: .78rem; }
+
+.auth-mention { color: var(--gs-texte-doux); font-size: .8rem; text-align: center; margin: 1rem 0 0; }
+
+/* Bloc d'aide (mot de passe oublié) */
+.auth-aide-bloc { padding: .9rem 1rem; border-radius: 12px; background: #fff; border: 1px dashed var(--gs-bordure); margin-bottom: 1.1rem;
+                  font-size: .9rem; color: var(--gs-texte); }
+.auth-aide-bloc .liens { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.auth-aide-bloc a { display: inline-flex; align-items: center; gap: .3rem; padding: .35rem .7rem; border-radius: 50rem; font-weight: 600;
+                    font-size: .85rem; text-decoration: none; background: var(--gs-fond); color: var(--gs-primaire); border: 1px solid var(--gs-bordure); }
+.auth-aide-bloc a:hover { border-color: var(--gs-accent); }
+.auth-lien-bouton { border: 0; background: none; padding: 0; color: var(--gs-primaire); font-weight: 600; font-size: .85rem; }
+.auth-lien-bouton:hover { text-decoration: underline; }
+
+/* Écran de succès (inscription entreprise) */
+.auth-succes { text-align: center; }
+.auth-succes-icone { width: 76px; height: 76px; margin: 0 auto 1.25rem; border-radius: 50%; display: grid; place-items: center;
+                     font-size: 2.2rem; background: rgba(129, 216, 111, .18); color: #2f7a20; }
+.auth-etapes { list-style: none; padding: 0; margin: 1.5rem 0; text-align: left; display: grid; gap: .75rem; }
+.auth-etapes li { display: flex; gap: .75rem; align-items: flex-start; padding: .8rem 1rem; border-radius: 12px; background: #fff;
+                  border: 1px solid var(--gs-bordure); font-size: .92rem; color: var(--gs-texte); }
+.auth-etapes li i { color: var(--gs-primaire); font-size: 1.2rem; }
+.auth-etapes li small { display: block; color: var(--gs-texte-doux); }
+
+@media (prefers-reduced-motion: reduce) { .auth-raccourci, .auth-bouton { transition: none; } }
+
+/* Grand écran : le panneau reste visible quand le formulaire défile */
+@media (min-width: 992px) { .auth-marque { position: sticky; top: 0; height: 100vh; align-self: start; } }
+
+/* ---------- Tablette / mobile : bandeau compact puis formulaire ---------- */
+@media (max-width: 991.98px) {
+  .auth-page { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .auth-marque { padding: 1rem 1.25rem; }
+  .auth-marque-contenu, .auth-marque-bas { display: none; }
+  .auth-zone { align-items: flex-start; padding: 2rem 1.25rem 3rem; }
+}
+@media (max-width: 480px) {
+  .auth-choix { grid-template-columns: 1fr; }
+  .auth-choix label { flex-direction: row; align-items: center; gap: .7rem; }
+  .auth-raccourcis { grid-template-columns: 1fr; }
+  .auth-retour span { display: none; }
+}

@@ -1,0 +1,149 @@
+import { HttpClient } from '@angular/common/http';
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import { Title } from '@angular/platform-browser';
+import { Observable, catchError, firstValueFrom, map, of, tap, timeout } from 'rxjs';
+import { environment } from '../../../environments/environment';
+
+/** Une question / réponse de la FAQ. */
+export interface QuestionFaq {
+  q: string;
+  r: string;
+}
+
+/**
+ * Paramètres du site modifiables dans Admin > Paramètres.
+ * Mêmes clés que App\Support\ParametresSite::DEFAUTS côté API.
+ */
+export interface ParametresSite {
+  nom_plateforme: string;
+  slogan: string;
+  description_courte: string;
+  titre_onglet: string;
+  logo_url: string | null;
+  telephone: string | null;
+  email_contact: string | null;
+  adresse: string | null;
+  facebook: string | null;
+  linkedin: string | null;
+  instagram: string | null;
+  whatsapp: string | null;
+  accueil_titre_1: string;
+  accueil_titre_2: string | null;
+  accueil_sous_titre: string;
+  etudiants_titre: string;
+  etudiants_points: string[];
+  entreprises_titre: string;
+  entreprises_points: string[];
+  cta_titre: string;
+  cta_texte: string | null;
+  faq: QuestionFaq[];
+}
+
+/**
+ * Valeurs de secours, affichées immédiatement au chargement (et si l'API
+ * est injoignable). Identiques aux défauts de l'API.
+ */
+export const PARAMETRES_PAR_DEFAUT: ParametresSite = {
+  nom_plateforme: 'DevStage',
+  slogan: 'Stages et premiers emplois en Guinée',
+  description_courte: 'La plateforme guinéenne qui rapproche étudiants, jeunes diplômés et entreprises autour des stages et des premiers emplois.',
+  titre_onglet: 'DevStage — Stages et emplois en Guinée',
+  logo_url: null,
+  telephone: '+224 627 08 26 01',
+  email_contact: 'DevStage@gmail.com',
+  adresse: 'Conakry, Guinée',
+  facebook: null,
+  linkedin: null,
+  instagram: null,
+  whatsapp: null,
+  accueil_titre_1: 'Trouvez votre stage.',
+  accueil_titre_2: 'Recrutez vos futurs talents.',
+  accueil_sous_titre: 'DevStage met en relation les étudiants, les jeunes diplômés et les entreprises. Postulez avec votre CV en quelques clics, ou publiez vos offres gratuitement.',
+  etudiants_titre: 'Étudiants & jeunes diplômés',
+  etudiants_points: [],
+  entreprises_titre: 'Entreprises & recruteurs',
+  entreprises_points: [],
+  cta_titre: 'Prêt à démarrer ?',
+  cta_texte: "Créer un compte prend moins d'une minute. C'est gratuit.",
+  faq: [],
+};
+
+/**
+ * Service des paramètres du site.
+ *  - chargé au démarrage de l'application (voir app.config.ts) ;
+ *  - "p" est un signal : quand l'admin enregistre, TOUTES les pages
+ *    affichées se mettent à jour immédiatement, sans recharger ;
+ *  - le titre de l'onglet du navigateur suit "titre_onglet".
+ */
+@Injectable({ providedIn: 'root' })
+export class ParametresService {
+  private http = inject(HttpClient);
+  private titre = inject(Title);
+  private url = `${environment.API_BASE}/parametres`;
+
+  private readonly _p = signal<ParametresSite>(PARAMETRES_PAR_DEFAUT);
+  /** Paramètres courants (lecture seule) */
+  readonly p = this._p.asReadonly();
+
+  /** URL complète du logo, ou null s'il n'y en a pas (icône par défaut) */
+  readonly logoUrl = computed(() => {
+    const chemin = this._p().logo_url;
+    return chemin ? `${environment.API_BASE}${chemin}` : null;
+  });
+
+  /** Lien WhatsApp "wa.me" construit à partir du numéro */
+  readonly lienWhatsapp = computed(() => {
+    const numero = this._p().whatsapp?.replace(/[^0-9]/g, '');
+    return numero ? `https://wa.me/${numero}` : null;
+  });
+
+  constructor() {
+    effect(() => this.titre.setTitle(this._p().titre_onglet));
+  }
+
+  /**
+   * Chargement au démarrage : on attend au plus 1,5 s pour éviter d'afficher
+   * brièvement les anciens textes, sans bloquer l'appli si l'API est lente.
+   */
+  charger(): Promise<void> {
+    return firstValueFrom(
+      this.http.get<ParametresSite>(this.url).pipe(
+        timeout(1500),
+        tap((p) => this.appliquer(p)),
+        map(() => undefined),
+        catchError(() => {
+          // API lente ou injoignable : valeurs par défaut, puis nouvel essai en arrière-plan
+          this.http.get<ParametresSite>(this.url).subscribe({ next: (p) => this.appliquer(p), error: () => {} });
+          return of(undefined);
+        })
+      )
+    );
+  }
+
+  /** Admin : enregistre des paramètres (mise à jour partielle) */
+  enregistrer(valeurs: Partial<ParametresSite>): Observable<ParametresSite> {
+    return this.http
+      .put<{ parametres: ParametresSite }>(this.url, valeurs)
+      .pipe(map((r) => r.parametres), tap((p) => this.appliquer(p)));
+  }
+
+  /** Admin : envoie un nouveau logo (PNG, JPG ou WebP, 1 Mo max) */
+  envoyerLogo(fichier: File): Observable<ParametresSite> {
+    const donnees = new FormData();
+    donnees.append('logo', fichier);
+    return this.http
+      .post<{ parametres: ParametresSite }>(`${this.url}/logo`, donnees)
+      .pipe(map((r) => r.parametres), tap((p) => this.appliquer(p)));
+  }
+
+  /** Admin : supprime le logo (retour à l'icône par défaut) */
+  supprimerLogo(): Observable<ParametresSite> {
+    return this.http
+      .delete<{ parametres: ParametresSite }>(`${this.url}/logo`)
+      .pipe(map((r) => r.parametres), tap((p) => this.appliquer(p)));
+  }
+
+  private appliquer(p: ParametresSite): void {
+    this._p.set({ ...PARAMETRES_PAR_DEFAUT, ...p });
+  }
+}

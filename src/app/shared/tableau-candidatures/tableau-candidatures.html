@@ -1,0 +1,181 @@
+<div class="gs-filtres mb-3" role="tablist" aria-label="Filtrer par statut">
+  @for (f of filtres; track f.valeur) {
+  <button type="button" role="tab" [class.actif]="filtre() === f.valeur" [attr.aria-selected]="filtre() === f.valeur"
+    (click)="filtre.set(f.valeur)">{{ f.libelle }} <span class="compteur">{{ compter(f.valeur) }}</span></button>
+  }
+</div>
+
+<div class="gs-carte">
+  @if (affichees().length === 0) {
+  <div class="gs-vide">
+    <i class="ri-inbox-line"></i>
+    <p class="mb-0">{{ candidatures().length === 0 ? 'Aucune candidature reçue pour le moment.' : 'Aucune candidature avec ce statut.' }}</p>
+  </div>
+  } @else {
+  <div class="table-responsive">
+    <table class="table gs-table">
+      <thead>
+        <tr>
+          <th scope="col">Candidat</th>
+          @if (afficherOffre()) { <th scope="col">Offre</th> }
+          <th scope="col">Reçue le</th>
+          <th scope="col">Statut</th>
+          <th scope="col" class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of affichees(); track c.id) {
+        <tr [class.nouvelle]="c.status === 'en_attente'">
+          <td>
+            <button type="button" class="titre btn-lien-titre" (click)="ouvrirDossier(c)">
+              @if (c.status === 'en_attente') { <span class="pastille-nouveau" aria-label="Nouvelle"></span> }
+              {{ nomCandidat(c) }}
+            </button>
+            <div class="meta">{{ libelleTypeProfil(c.user?.profile?.type_profil) }}@if (c.user?.profile?.ville) { · {{ c.user?.profile?.ville }} }</div>
+            @if (formation(c)) { <div class="meta">{{ formation(c) }}</div> }
+          </td>
+          @if (afficherOffre()) {
+          <td>
+            <div>{{ c.offre?.titre ?? '—' }}</div>
+            @if (afficherEntreprise() && c.offre?.entreprise) { <div class="meta">{{ c.offre?.entreprise?.nom_entreprise }}</div> }
+          </td>
+          }
+          <td class="meta text-nowrap">{{ c.created_at | date: 'dd/MM/yyyy' }}</td>
+          <td>
+            <span [class]="infoStatut(c.status).badge"><i [class]="infoStatut(c.status).icone"></i>{{ infoStatut(c.status).libelle }}</span>
+            @if (c.status === 'entretien' && c.date_entretien) {
+            <div class="meta mt-1 text-nowrap"><i class="ri-calendar-event-line"></i> {{ c.date_entretien | date: 'dd/MM à HH:mm' }}</div>
+            }
+          </td>
+          <td class="text-end text-nowrap actions">
+            <button type="button" class="gs-btn-action" title="Ouvrir le dossier" aria-label="Ouvrir le dossier du candidat"
+              (click)="ouvrirDossier(c)"><i class="ri-folder-user-line"></i></button>
+            @if (c.cv_est_fichier) {
+            <button type="button" class="gs-btn-action" title="Télécharger le CV" aria-label="Télécharger le CV"
+              [disabled]="actionEnCours() === 'cv-' + c.id" (click)="telechargerCv(c)"><i class="ri-file-download-line"></i></button>
+            }
+            @if (estEnCours(c.status)) {
+            <button type="button" class="gs-btn-action" title="Programmer un entretien" aria-label="Programmer un entretien"
+              (click)="ouvrirDossier(c, 'entretien')"><i class="ri-calendar-event-line"></i></button>
+            }
+            @if (c.status !== 'acceptee') {
+            <button type="button" class="gs-btn-action succes" title="Accepter" aria-label="Accepter la candidature"
+              (click)="ouvrirDossier(c, 'acceptee')"><i class="ri-check-line"></i></button>
+            }
+            @if (c.status !== 'refusee') {
+            <button type="button" class="gs-btn-action danger" title="Refuser" aria-label="Refuser la candidature"
+              (click)="ouvrirDossier(c, 'refusee')"><i class="ri-close-line"></i></button>
+            }
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  }
+</div>
+
+<!-- ================= Dossier du candidat ================= -->
+@if (dossier(); as c) {
+<div class="gs-modale-fond" (click)="fermerDossier()"></div>
+<div class="gs-modale gs-carte dossier" role="dialog" aria-modal="true" aria-labelledby="titre-dossier">
+  <header class="dossier-entete">
+    <div class="overflow-hidden">
+      <h5 id="titre-dossier" class="text-primary fw-semibold mb-0 text-truncate">{{ nomCandidat(c) }}</h5>
+      <small class="meta">{{ libelleTypeProfil(c.user?.profile?.type_profil) }} · {{ c.offre?.titre }} · reçue le {{ c.created_at | date: 'dd/MM/yyyy' }}</small>
+    </div>
+    <span [class]="infoStatut(c.status).badge"><i [class]="infoStatut(c.status).icone"></i>{{ infoStatut(c.status).libelle }}</span>
+    <button type="button" class="btn-close" aria-label="Fermer" (click)="fermerDossier()"></button>
+  </header>
+
+  <div class="dossier-corps">
+    <!-- Profil -->
+    @if (c.user?.profile; as p) {
+    <dl class="dossier-infos">
+      @if (formation(c)) { <div><dt>Formation</dt><dd>{{ formation(c) }}@if (p.etablissement) { — {{ p.etablissement }} }</dd></div> }
+      @if (p.ville) { <div><dt>Ville</dt><dd>{{ p.ville }}</dd></div> }
+      @if (p.disponibilite) { <div><dt>Disponibilité</dt><dd>{{ p.disponibilite }}</dd></div> }
+      <div><dt>Contact</dt><dd>{{ c.user?.email }}@if (p.telephone) { · {{ p.telephone }} }</dd></div>
+    </dl>
+    @if (p.competences?.length) {
+    <div class="d-flex flex-wrap gap-1 mb-3">
+      @for (comp of p.competences; track comp) { <span class="gs-tag">{{ comp }}</span> }
+    </div>
+    }
+    @if (p.presentation) { <p class="presentation">« {{ p.presentation }} »</p> }
+    }
+
+    <h6 class="fw-semibold mt-3 mb-2">Lettre de motivation</h6>
+    <p class="lettre">{{ c.lettre_motivation }}</p>
+
+    <!-- Suivi déjà communiqué au candidat -->
+    @if (c.status === 'entretien' && c.date_entretien) {
+    <div class="encart">
+      <i class="ri-calendar-event-line"></i>
+      <div><strong>Entretien le {{ c.date_entretien | date: "EEEE d MMMM 'à' HH:mm" }}</strong><br>{{ c.lieu_entretien }}
+        @if (c.message_entreprise) { <br><span class="meta">{{ c.message_entreprise }}</span> }</div>
+    </div>
+    } @else if (c.message_entreprise && !estEnCours(c.status)) {
+    <div class="encart"><i class="ri-chat-quote-line"></i><div><strong>Message envoyé au candidat</strong><br>{{ c.message_entreprise }}</div></div>
+    }
+
+    <!-- Saisie d'une décision -->
+    @if (decision(); as d) {
+    <form class="decision" (ngSubmit)="valider()">
+      <h6 class="fw-semibold mb-2">
+        @switch (d) {
+          @case ('entretien') { <i class="ri-calendar-event-line me-1"></i> Programmer un entretien }
+          @case ('acceptee') { <i class="ri-checkbox-circle-line me-1 text-success"></i> Accepter la candidature }
+          @case ('refusee') { <i class="ri-close-circle-line me-1 text-danger"></i> Refuser la candidature }
+        }
+      </h6>
+      @if (d === 'entretien') {
+      <div class="row g-2 mb-2">
+        <div class="col-sm-5">
+          <label for="date-entretien" class="form-label small fw-semibold">Date et heure <span class="text-danger">*</span></label>
+          <input id="date-entretien" type="datetime-local" class="form-control" name="date" [(ngModel)]="dateEntretien" [min]="maintenant" required>
+        </div>
+        <div class="col-sm-7">
+          <label for="lieu-entretien" class="form-label small fw-semibold">Lieu <span class="text-danger">*</span></label>
+          <input id="lieu-entretien" type="text" class="form-control" name="lieu" [(ngModel)]="lieuEntretien" maxlength="255"
+            placeholder="Adresse, lien visio ou « par téléphone »" required>
+        </div>
+      </div>
+      }
+      <label for="message-candidat" class="form-label small fw-semibold">
+        Message au candidat <span class="meta fw-normal">(facultatif, visible dans son espace)</span>
+      </label>
+      <textarea id="message-candidat" class="form-control" rows="3" name="message" [(ngModel)]="message" maxlength="2000"
+        [placeholder]="d === 'refusee' ? 'Ex : Merci pour votre intérêt, le poste a été pourvu…' : d === 'entretien' ? 'Ex : Munissez-vous d’une pièce d’identité.' : 'Ex : Bienvenue ! Nous vous contactons pour la suite.'"></textarea>
+      <div class="d-flex justify-content-end gap-2 mt-3">
+        <button type="button" class="btn btn-light border" (click)="decision.set(null)">Annuler</button>
+        <button type="submit" class="btn" [class.btn-primary]="d === 'entretien'" [class.btn-success]="d === 'acceptee'" [class.btn-danger]="d === 'refusee'"
+          [disabled]="!decisionValide || actionEnCours() !== null">
+          @if (actionEnCours()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+          {{ d === 'entretien' ? (c.status === 'entretien' ? 'Modifier l’entretien' : 'Programmer') : d === 'acceptee' ? 'Accepter' : 'Refuser' }}
+        </button>
+      </div>
+    </form>
+    }
+  </div>
+
+  @if (!decision()) {
+  <footer class="dossier-pied">
+    @if (c.cv_est_fichier) {
+    <button type="button" class="btn btn-outline-primary me-auto" (click)="telechargerCv(c)"><i class="ri-file-download-line me-1"></i> CV</button>
+    }
+    @if (estEnCours(c.status)) {
+    <button type="button" class="btn btn-light border" (click)="choisirDecision('entretien')">
+      <i class="ri-calendar-event-line me-1"></i>{{ c.status === 'entretien' ? 'Modifier l’entretien' : 'Entretien' }}
+    </button>
+    }
+    @if (c.status !== 'refusee') {
+    <button type="button" class="btn btn-outline-danger" (click)="choisirDecision('refusee')">Refuser</button>
+    }
+    @if (c.status !== 'acceptee') {
+    <button type="button" class="btn btn-success" (click)="choisirDecision('acceptee')"><i class="ri-check-line me-1"></i>Accepter</button>
+    }
+  </footer>
+  }
+</div>
+}

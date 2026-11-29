@@ -40,3 +40,6 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Sauvegardes locales avant modifications
+/_sauvegarde*

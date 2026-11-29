@@ -1,0 +1,59 @@
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-3">
+  <div>
+    <h2 class="gs-titre-page">Étudiants <small class="fw-normal" style="color: var(--gs-gris)">({{ etudiants().length }})</small></h2>
+    <div class="gs-trait"></div>
+    <p class="gs-sous-titre mb-0">Comptes étudiants inscrits sur la plateforme.</p>
+  </div>
+  <div class="gs-recherche" style="min-width: 260px">
+    <i class="ri-search-line"></i>
+    <input type="search" class="form-control" placeholder="Nom, email, filière…" aria-label="Rechercher un étudiant"
+      [value]="recherche()" (input)="recherche.set($any($event.target).value)">
+  </div>
+</div>
+
+<div class="gs-carte">
+  @if (chargement()) {
+  <div class="p-5 text-center"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+  } @else if (erreur()) {
+  <div class="gs-vide"><i class="ri-wifi-off-line" style="color: var(--gs-danger)"></i>
+    <p class="mb-3">Impossible de charger les étudiants.</p>
+    <button type="button" class="btn btn-primary" (click)="charger()">Réessayer</button></div>
+  } @else if (affiches().length === 0) {
+  <div class="gs-vide"><i class="ri-graduation-cap-line"></i><p class="mb-0">Aucun étudiant.</p></div>
+  } @else {
+  <div class="table-responsive">
+    <table class="table gs-table">
+      <thead>
+        <tr>
+          <th scope="col">Étudiant</th>
+          <th scope="col">Formation</th>
+          <th scope="col">Candidatures</th>
+          <th scope="col">Inscription</th>
+          <th scope="col" class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (e of affiches(); track e.id) {
+        <tr>
+          <td><div class="titre">{{ nom(e) }}</div><div class="meta">{{ e.email }}</div></td>
+          <td>
+            <div>{{ e.profile?.filiere || '—' }}</div>
+            <div class="meta">{{ e.profile?.niveau_etude }}@if (e.profile?.etablissement) { · {{ e.profile?.etablissement }} }</div>
+          </td>
+          <td><span class="fw-semibold">{{ e.candidatures_count ?? 0 }}</span><span class="meta ms-1">candidature(s)</span></td>
+          <td class="meta text-nowrap">{{ e.created_at | date: 'dd/MM/yyyy' }}</td>
+          <td class="text-end actions">
+            <button type="button" class="gs-btn-action danger" title="Supprimer le compte" aria-label="Supprimer le compte"
+              (click)="aSupprimer.set(e)"><i class="ri-delete-bin-6-line"></i></button>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  }
+</div>
+
+<app-confirmation [ouvert]="!!aSupprimer()" titre="Supprimer ce compte étudiant ?"
+  [message]="'Le compte ' + (aSupprimer()?.email ?? '') + ', son profil et ses candidatures (CV compris) seront définitivement supprimés.'"
+  libelleConfirmer="Supprimer" [danger]="true" [enCours]="suppression()" (confirmer)="supprimer()" (annuler)="aSupprimer.set(null)" />

@@ -1,0 +1,55 @@
+<div class="espace">
+
+  <!-- Barre supérieure (mobile uniquement) -->
+  <header class="barre-mobile d-lg-none">
+    <a class="logo" routerLink="/"><app-logo [hauteur]="28" /></a>
+    <button type="button" class="btn-menu" (click)="menuOuvert.set(!menuOuvert())"
+      [attr.aria-expanded]="menuOuvert()" aria-controls="menu-espace" aria-label="Ouvrir le menu">
+      <i [class]="menuOuvert() ? 'ri-close-line' : 'ri-menu-line'"></i>
+    </button>
+  </header>
+
+  <!-- Menu latéral -->
+  <nav id="menu-espace" class="menu" [class.ouvert]="menuOuvert()" [attr.aria-label]="'Menu — ' + libelleEspace()">
+    <a class="logo d-none d-lg-flex" routerLink="/"><app-logo /></a>
+
+    <div class="utilisateur">
+      <span class="avatar"><i [class]="iconeEspace()"></i></span>
+      <div class="overflow-hidden">
+        <div class="role">{{ libelleEspace() }}</div>
+        <div class="email text-truncate" [title]="session()?.email">{{ session()?.email }}</div>
+      </div>
+    </div>
+
+    <ul class="liens">
+      @for (lien of liens(); track lien.libelle) {
+      <li>
+        @if (lien.fragment) {
+        <a [routerLink]="lien.route" [fragment]="lien.fragment" (click)="fermerMenu()">
+          <i [class]="lien.icone"></i> {{ lien.libelle }}
+        </a>
+        } @else {
+        <a [routerLink]="lien.route" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: !!lien.exact }"
+          (click)="fermerMenu()">
+          <i [class]="lien.icone"></i> {{ lien.libelle }}
+        </a>
+        }
+      </li>
+      }
+    </ul>
+
+    <button type="button" class="deconnexion" (click)="onLogout()">
+      <i class="ri-logout-box-r-line"></i> Déconnexion
+    </button>
+  </nav>
+
+  <!-- Fond cliquable pour fermer le menu sur mobile -->
+  @if (menuOuvert()) {
+  <div class="voile d-lg-none" (click)="fermerMenu()"></div>
+  }
+
+  <!-- Contenu de la page -->
+  <main class="contenu">
+    <ng-content />
+  </main>
+</div>

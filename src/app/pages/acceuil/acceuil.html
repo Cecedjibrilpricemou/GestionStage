@@ -1,0 +1,414 @@
+<!-- =====================================================================
+     PAGE D'ACCUEIL — refonte UX
+     Ordre des sections = parcours du visiteur :
+     1. Bandeau : comprendre + agir (rechercher / publier)
+     2. Deux publics : ce que chacun y gagne
+     3. Offres : recherche + filtres
+     4. Comment ça marche (3 étapes)
+     5. FAQ + contact
+     6. Appel à l'action final
+     ===================================================================== -->
+
+<!-- ========== 1. Navigation ========== -->
+<header class="nav-accueil" [class.collante]="navCollante() || menuOuvert()">
+  <div class="container d-flex align-items-center justify-content-between gap-3">
+    <a routerLink="/" class="logo" [attr.aria-label]="p().nom_plateforme + ' — accueil'"><app-logo /></a>
+
+    <nav class="liens-nav d-none d-lg-flex" aria-label="Sections de la page">
+      <button type="button" (click)="allerA('stages')">Offres</button>
+      <button type="button" (click)="allerA('fonctionnement')">Comment ça marche</button>
+      <button type="button" (click)="allerA('faq')">FAQ</button>
+      <button type="button" (click)="allerA('contact')">Contact</button>
+    </nav>
+
+    <div class="d-none d-lg-flex align-items-center gap-2">
+      @if (session()) {
+      <a [routerLink]="lienEspace()" class="btn btn-success btn-nav"><i class="ri-dashboard-line me-1"></i> Mon espace</a>
+      } @else {
+      <a routerLink="/authentification" class="btn btn-nav btn-contour-clair">Se connecter</a>
+      <a routerLink="/InscriptionEtudiant" class="btn btn-success btn-nav">Créer un compte</a>
+      }
+    </div>
+
+    <button type="button" class="btn-burger d-lg-none" (click)="menuOuvert.set(!menuOuvert())"
+      [attr.aria-expanded]="menuOuvert()" aria-controls="menu-mobile" aria-label="Menu">
+      <i [class]="menuOuvert() ? 'ri-close-line' : 'ri-menu-line'"></i>
+    </button>
+  </div>
+
+  <!-- Menu mobile -->
+  @if (menuOuvert()) {
+  <div id="menu-mobile" class="menu-mobile d-lg-none">
+    <div class="container d-flex flex-column gap-1 py-3">
+      <button type="button" (click)="allerA('stages')"><i class="ri-briefcase-4-line"></i> Offres</button>
+      <button type="button" (click)="allerA('fonctionnement')"><i class="ri-route-line"></i> Comment ça marche</button>
+      <button type="button" (click)="allerA('faq')"><i class="ri-question-line"></i> FAQ</button>
+      <button type="button" (click)="allerA('contact')"><i class="ri-mail-line"></i> Contact</button>
+      <div class="d-grid gap-2 mt-2">
+        @if (session()) {
+        <a [routerLink]="lienEspace()" class="btn btn-success">Mon espace</a>
+        } @else {
+        <a routerLink="/authentification" class="btn btn-contour-clair">Se connecter</a>
+        <a routerLink="/InscriptionEtudiant" class="btn btn-success">Créer un compte étudiant</a>
+        <a routerLink="/inscriptionEntreprise" class="btn btn-contour-clair">Inscrire mon entreprise</a>
+        }
+      </div>
+    </div>
+  </div>
+  }
+</header>
+
+<main>
+  <!-- ========== 2. Bandeau principal ========== -->
+  <section class="bandeau" id="home" aria-labelledby="titre-principal">
+    <div class="star-container" aria-hidden="true"><canvas id="star-particle"></canvas></div>
+
+    <div class="container position-relative">
+      <div class="row justify-content-center text-center">
+        <div class="col-xl-9 col-lg-10">
+          <span class="etiquette-bandeau"><i class="ri-map-pin-2-fill"></i> {{ p().slogan }}</span>
+          <h1 id="titre-principal" class="titre-bandeau">
+            {{ p().accueil_titre_1 }}
+            @if (p().accueil_titre_2) { <br><span>{{ p().accueil_titre_2 }}</span> }
+          </h1>
+          <p class="sous-titre-bandeau">{{ p().accueil_sous_titre }}</p>
+
+          <!-- Recherche rapide : filtre les offres et descend à la section -->
+          <form class="recherche-bandeau" role="search" (submit)="$event.preventDefault(); rechercherDepuisBandeau(champRecherche.value)">
+            <i class="ri-search-line" aria-hidden="true"></i>
+            <label for="recherche-bandeau" class="visually-hidden">Rechercher un stage</label>
+            <input #champRecherche id="recherche-bandeau" type="search" placeholder="Ex. : Laravel, marketing, Kaloum…">
+            <button type="submit" class="btn btn-success">Rechercher</button>
+          </form>
+
+          <p class="lien-entreprise">
+            Vous recrutez ?
+            <a [routerLink]="session()?.role === 'entreprise' ? '/entreprisedashboard/ajoutoffre' : '/inscriptionEntreprise'">
+              Publiez une offre gratuitement <i class="ri-arrow-right-line"></i>
+            </a>
+          </p>
+
+          <!-- Chiffres réels (API) -->
+          @if (stats(); as s) {
+          <ul class="chiffres" aria-label="La plateforme en chiffres">
+            <li><strong>{{ s.offresOuvertes }}</strong> offre{{ s.offresOuvertes > 1 ? 's' : '' }} ouverte{{ s.offresOuvertes > 1 ? 's' : '' }}</li>
+            <li><strong>{{ s.entreprises }}</strong> entreprise{{ s.entreprises > 1 ? 's' : '' }}</li>
+            <li><strong>{{ s.etudiants }}</strong> étudiant{{ s.etudiants > 1 ? 's' : '' }} inscrit{{ s.etudiants > 1 ? 's' : '' }}</li>
+            <li><strong>100 %</strong> gratuit</li>
+          </ul>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 3. Deux publics ========== -->
+  <section class="section-accueil" aria-labelledby="titre-publics">
+    <div class="container">
+      <div class="entete-section">
+        <span class="surtitre">Pour qui ?</span>
+        <h2 id="titre-publics">Une plateforme, deux façons d'avancer</h2>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <article class="carte-public h-100">
+            <span class="icone-public"><i class="ri-graduation-cap-line"></i></span>
+            <h3>{{ p().etudiants_titre }}</h3>
+            <ul>
+              @for (point of p().etudiants_points; track $index) { <li><i class="ri-check-line"></i> {{ point }}</li> }
+            </ul>
+            <div class="d-flex flex-wrap gap-2 mt-auto">
+              <a routerLink="/InscriptionEtudiant" class="btn btn-primary">Créer mon compte étudiant</a>
+              <button type="button" class="btn btn-lien" (click)="allerA('stages')">Voir les offres <i class="ri-arrow-down-line"></i></button>
+            </div>
+          </article>
+        </div>
+        <div class="col-lg-6">
+          <article class="carte-public sombre h-100">
+            <span class="icone-public"><i class="ri-building-2-line"></i></span>
+            <h3>{{ p().entreprises_titre }}</h3>
+            <ul>
+              @for (point of p().entreprises_points; track $index) { <li><i class="ri-check-line"></i> {{ point }}</li> }
+            </ul>
+            <div class="d-flex flex-wrap gap-2 mt-auto">
+              <a routerLink="/inscriptionEntreprise" class="btn btn-success">Inscrire mon entreprise</a>
+              <a routerLink="/authentification" class="btn btn-lien clair">J'ai déjà un compte <i class="ri-arrow-right-line"></i></a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 4. Offres (stage, emploi, alternance, freelance) ========== -->
+  <section class="section-accueil fond-clair" id="stages" aria-labelledby="titre-offres">
+    <div class="container">
+      <div class="entete-section">
+        <span class="surtitre">Stages, emplois et missions</span>
+        <h2 id="titre-offres">Les opportunités du moment</h2>
+        <p>Filtrez par type, mot-clé ou ville. Les offres ouvertes apparaissent en premier.</p>
+      </div>
+
+      <!-- Priorité 2 : filtre par type d'offre -->
+      <div class="gs-filtres types-offre mb-3" role="group" aria-label="Type d'offre">
+        <button type="button" [class.actif]="typeFiltre() === ''" (click)="choisirType('')">Toutes <span class="compteur">{{ compterType('') }}</span></button>
+        @for (t of TYPES_OFFRE; track t.valeur) {
+        <button type="button" [class.actif]="typeFiltre() === t.valeur" (click)="choisirType(t.valeur)">
+          <i [class]="t.icone"></i> {{ t.libelle }} <span class="compteur">{{ compterType(t.valeur) }}</span>
+        </button>
+        }
+      </div>
+
+      <!-- Barre de filtres -->
+      <div class="filtres-offres">
+        <div class="champ-filtre flex-grow-1">
+          <i class="ri-search-line" aria-hidden="true"></i>
+          <label for="filtre-recherche" class="visually-hidden">Mot-clé</label>
+          <input id="filtre-recherche" type="search" placeholder="Mot-clé : Angular, comptabilité, Kaloum Digital…"
+            [value]="recherche()" (input)="recherche.set($any($event.target).value); limite.set(8)">
+        </div>
+        <div class="champ-filtre">
+          <i class="ri-map-pin-line" aria-hidden="true"></i>
+          <label for="filtre-lieu" class="visually-hidden">Ville</label>
+          <select id="filtre-lieu" [value]="lieu()" (change)="lieu.set($any($event.target).value); limite.set(8)">
+            <option value="">Toutes les villes</option>
+            @for (l of lieux(); track l) { <option [value]="l">{{ l }}</option> }
+          </select>
+        </div>
+        <label class="interrupteur">
+          <input type="checkbox" [checked]="afficherExpirees()" (change)="afficherExpirees.set($any($event.target).checked)">
+          <span>Inclure les offres expirées</span>
+        </label>
+      </div>
+
+      @if (!chargementOffres() && !erreurOffres()) {
+      <p class="resultat-filtres" aria-live="polite">
+        {{ offresFiltrees().length }} offre{{ offresFiltrees().length > 1 ? 's' : '' }}
+        @if (filtresActifs()) { · <button type="button" class="btn-lien-texte" (click)="reinitialiserFiltres()">Réinitialiser les filtres</button> }
+      </p>
+      }
+
+      @if (chargementOffres()) {
+      <!-- Squelettes de chargement : la page ne "saute" pas à l'arrivée des données -->
+      <div class="row g-4" aria-hidden="true">
+        @for (i of [1, 2, 3, 4]; track i) {
+        <div class="col-md-6 col-xl-3"><div class="carte-offre squelette"></div></div>
+        }
+      </div>
+      } @else if (erreurOffres()) {
+      <div class="etat-vide">
+        <i class="ri-wifi-off-line"></i>
+        <p>Impossible de charger les offres pour le moment.</p>
+        <button type="button" class="btn btn-primary" (click)="chargerOffres()">Réessayer</button>
+      </div>
+      } @else if (offresAffichees().length === 0) {
+      <div class="etat-vide">
+        <i class="ri-search-line"></i>
+        @if (filtresActifs()) {
+        <p>Aucune offre ne correspond à votre recherche.</p>
+        <button type="button" class="btn btn-primary" (click)="reinitialiserFiltres()">Voir toutes les offres</button>
+        } @else {
+        <p>Aucune offre ouverte pour le moment. Revenez bientôt !</p>
+        }
+      </div>
+      } @else {
+      <div class="row g-4">
+        @for (offre of offresAffichees(); track offre.id) {
+        <div class="col-md-6 col-xl-3">
+          <article class="carte-offre h-100" [class.expiree]="offre.statut === 'expire'">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+              <span class="avatar-entreprise" aria-hidden="true">{{ (offre.entreprise_nom || '?').charAt(0) }}</span>
+              <span [class]="infoStatutOffre(offre.statut).badge">
+                <i [class]="infoStatutOffre(offre.statut).icone"></i>{{ infoStatutOffre(offre.statut).libelle }}
+              </span>
+            </div>
+            <span [class]="infoTypeOffre(offre.type).badge + ' align-self-start mb-2'">
+              <i [class]="infoTypeOffre(offre.type).icone"></i>{{ infoTypeOffre(offre.type).libelle }}
+            </span>
+            <!-- Le titre mène à la page publique de l'offre (partageable) -->
+            <h3 class="titre-offre"><a [routerLink]="['/offres', offre.id]" class="lien-etendu">{{ offre.titre }}</a></h3>
+            <p class="entreprise-offre">{{ offre.entreprise_nom }}</p>
+            <ul class="infos-offre">
+              <li><i class="ri-map-pin-line"></i> {{ offre.location }}</li>
+              <li><i class="ri-time-line"></i> {{ offre.duree }}</li>
+              <li><i class="ri-calendar-line"></i> Dès le {{ offre.date_debut | date: 'd MMM yyyy' }}</li>
+            </ul>
+            <p class="description-offre">{{ offre.description }}</p>
+            @if (offre.statut === 'expire') {
+            <span class="btn btn-ferme w-100 mt-auto" aria-disabled="true">Candidatures closes</span>
+            } @else {
+            <span class="btn btn-primary w-100 mt-auto" aria-hidden="true">
+              Voir l'offre <i class="ri-arrow-right-line"></i>
+            </span>
+            }
+          </article>
+        </div>
+        }
+      </div>
+
+      @if (offresFiltrees().length > offresAffichees().length) {
+      <div class="text-center mt-4">
+        <button type="button" class="btn btn-outline-primary px-4" (click)="voirPlus()">
+          Voir plus d'offres ({{ offresFiltrees().length - offresAffichees().length }})
+        </button>
+      </div>
+      }
+      }
+    </div>
+  </section>
+
+  <!-- ========== 5. Comment ça marche ========== -->
+  <section class="section-accueil" id="fonctionnement" aria-labelledby="titre-fonctionnement">
+    <div class="container">
+      <div class="entete-section">
+        <span class="surtitre">Comment ça marche</span>
+        <h2 id="titre-fonctionnement">Trois étapes, pas une de plus</h2>
+      </div>
+
+      <div class="bascule-profil" role="tablist" aria-label="Choisir un profil">
+        <button type="button" role="tab" [class.actif]="profilEtapes() === 'etudiant'" [attr.aria-selected]="profilEtapes() === 'etudiant'"
+          (click)="profilEtapes.set('etudiant')"><i class="ri-graduation-cap-line"></i> Je suis étudiant</button>
+        <button type="button" role="tab" [class.actif]="profilEtapes() === 'entreprise'" [attr.aria-selected]="profilEtapes() === 'entreprise'"
+          (click)="profilEtapes.set('entreprise')"><i class="ri-building-2-line"></i> Je suis une entreprise</button>
+      </div>
+
+      <ol class="etapes" role="tabpanel">
+        @for (etape of etapes[profilEtapes()]; track etape.titre; let i = $index) {
+        <li class="etape">
+          <span class="numero">{{ i + 1 }}</span>
+          <i [class]="etape.icone + ' icone-etape'" aria-hidden="true"></i>
+          <h3>{{ etape.titre }}</h3>
+          <p>{{ etape.texte }}</p>
+        </li>
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- ========== 6. FAQ + Contact ========== -->
+  <section class="section-accueil fond-clair" id="faq" aria-labelledby="titre-faq">
+    <div class="container">
+      <div class="row g-5">
+        <div class="col-lg-6">
+          <span class="surtitre">FAQ</span>
+          <h2 id="titre-faq" class="titre-section-gauche">Questions fréquentes</h2>
+
+          <div class="faq">
+            @for (item of p().faq; track $index; let i = $index) {
+            <div class="faq-item" [class.ouvert]="questionOuverte() === i">
+              <h3>
+                <button type="button" [attr.aria-expanded]="questionOuverte() === i" [attr.aria-controls]="'faq-reponse-' + i"
+                  (click)="questionOuverte.set(questionOuverte() === i ? null : i)">
+                  {{ item.q }}
+                  <i class="ri-add-line" aria-hidden="true"></i>
+                </button>
+              </h3>
+              @if (questionOuverte() === i) {
+              <p [id]="'faq-reponse-' + i">{{ item.r }}</p>
+              }
+            </div>
+            }
+          </div>
+        </div>
+
+        <div class="col-lg-6" id="contact">
+          <form class="carte-contact" [formGroup]="form" (ngSubmit)="envoyer()" novalidate aria-labelledby="titre-contact">
+            <h2 id="titre-contact" class="h4">Une autre question ?</h2>
+            <p class="mb-4">Écrivez-nous, nous répondons par email.</p>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="contact-nom" class="form-label">Nom</label>
+                <input id="contact-nom" class="form-control" formControlName="nom" [class.is-invalid]="invalide('nom')" autocomplete="name">
+                <div class="invalid-feedback">2 caractères minimum.</div>
+              </div>
+              <div class="col-md-6">
+                <label for="contact-email" class="form-label">Email</label>
+                <input id="contact-email" type="email" class="form-control" formControlName="email" [class.is-invalid]="invalide('email')" autocomplete="email">
+                <div class="invalid-feedback">Adresse email invalide.</div>
+              </div>
+              <div class="col-12">
+                <label for="contact-sujet" class="form-label">Sujet</label>
+                <input id="contact-sujet" class="form-control" formControlName="sujet" [class.is-invalid]="invalide('sujet')">
+                <div class="invalid-feedback">3 caractères minimum.</div>
+              </div>
+              <div class="col-12">
+                <label for="contact-message" class="form-label">Message</label>
+                <textarea id="contact-message" rows="5" class="form-control" formControlName="message" [class.is-invalid]="invalide('message')"></textarea>
+                <div class="invalid-feedback">10 caractères minimum.</div>
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary w-100" [disabled]="envoiEnCours()">
+                  @if (envoiEnCours()) { <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Envoi… }
+                  @else { <i class="ri-send-plane-fill me-1"></i> Envoyer le message }
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 7. Appel à l'action final ========== -->
+  @if (!session()) {
+  <section class="cta-final" aria-labelledby="titre-cta">
+    <div class="container text-center">
+      <h2 id="titre-cta">{{ p().cta_titre }}</h2>
+      @if (p().cta_texte) { <p>{{ p().cta_texte }}</p> }
+      <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+        <a routerLink="/InscriptionEtudiant" class="btn btn-success btn-lg">Je cherche un stage</a>
+        <a routerLink="/inscriptionEntreprise" class="btn btn-contour-clair btn-lg">Je recrute</a>
+      </div>
+    </div>
+  </section>
+  }
+</main>
+
+<!-- ========== Pied de page ========== -->
+<footer class="pied">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <a routerLink="/" class="logo mb-3 d-inline-flex"><app-logo /></a>
+        <p>{{ p().description_courte }}</p>
+        <!-- Réseaux sociaux : affichés seulement s'ils sont renseignés (Admin > Paramètres) -->
+        @if (p().facebook || p().linkedin || p().instagram || parametres.lienWhatsapp()) {
+        <ul class="reseaux" aria-label="Réseaux sociaux">
+          @if (p().facebook) { <li><a [href]="p().facebook" target="_blank" rel="noopener" aria-label="Facebook"><i class="ri-facebook-fill"></i></a></li> }
+          @if (p().linkedin) { <li><a [href]="p().linkedin" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="ri-linkedin-fill"></i></a></li> }
+          @if (p().instagram) { <li><a [href]="p().instagram" target="_blank" rel="noopener" aria-label="Instagram"><i class="ri-instagram-line"></i></a></li> }
+          @if (parametres.lienWhatsapp(); as wa) { <li><a [href]="wa" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="ri-whatsapp-line"></i></a></li> }
+        </ul>
+        }
+      </div>
+      <div class="col-6 col-lg-2">
+        <h3>Navigation</h3>
+        <ul>
+          <li><button type="button" (click)="allerA('stages')">Offres</button></li>
+          <li><button type="button" (click)="allerA('fonctionnement')">Comment ça marche</button></li>
+          <li><button type="button" (click)="allerA('faq')">FAQ</button></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h3>Compte</h3>
+        <ul>
+          <li><a routerLink="/authentification">Se connecter</a></li>
+          <li><a routerLink="/InscriptionEtudiant">Inscription étudiant</a></li>
+          <li><a routerLink="/inscriptionEntreprise">Inscription entreprise</a></li>
+        </ul>
+      </div>
+      @if (p().telephone || p().email_contact || p().adresse) {
+      <div class="col-lg-3">
+        <h3>Contact</h3>
+        <ul>
+          @if (p().telephone) { <li><a [href]="'tel:' + telephoneLien()"><i class="ri-phone-line"></i> {{ p().telephone }}</a></li> }
+          @if (p().email_contact) { <li><a [href]="'mailto:' + p().email_contact"><i class="ri-mail-line"></i> {{ p().email_contact }}</a></li> }
+          @if (p().adresse) { <li><span><i class="ri-map-pin-line"></i> {{ p().adresse }}</span></li> }
+        </ul>
+      </div>
+      }
+    </div>
+    <div class="copyright">© {{ annee }} {{ p().nom_plateforme }} — Tous droits réservés.</div>
+  </div>
+</footer>

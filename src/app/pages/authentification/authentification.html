@@ -1,0 +1,83 @@
+<app-auth-layout surtitre="Espace membre" accroche="Votre prochaine opportunité commence ici."
+  [arguments]="arguments">
+
+  <h2 class="auth-titre">Connexion</h2>
+  <p class="auth-sous-titre">Heureux de vous revoir ! Accédez à votre espace candidat, entreprise ou administrateur.</p>
+
+  @if (info()) {
+  <div class="auth-alerte info" role="status"><i class="ri-information-line"></i><span>{{ info() }}</span></div>
+  }
+  @if (erreur()) {
+  <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() }}</span></div>
+  }
+
+  <form [formGroup]="authentification" (ngSubmit)="onsubmit()" novalidate>
+    <div class="auth-champ">
+      <label for="email">Adresse email</label>
+      <div class="auth-saisie" [class.invalide]="invalide('email')">
+        <i class="ri-mail-line" aria-hidden="true"></i>
+        <input id="email" type="email" formControlName="email" placeholder="vous@exemple.com" autocomplete="email"
+          [attr.aria-invalid]="invalide('email')" (input)="erreur.set(null)">
+      </div>
+      @if (invalide('email')) {
+      <div class="auth-erreur"><i class="ri-error-warning-line"></i>
+        {{ authentification.controls.email.hasError('required') ? "L'email est obligatoire." : 'Adresse email invalide.' }}</div>
+      }
+    </div>
+
+    <div class="auth-champ">
+      <div class="auth-label">
+        <label for="userpassword">Mot de passe</label>
+        <button type="button" class="auth-lien-bouton" (click)="aideMotDePasse.set(!aideMotDePasse())"
+          [attr.aria-expanded]="aideMotDePasse()">Mot de passe oublié ?</button>
+      </div>
+      <div class="auth-saisie" [class.invalide]="invalide('password')">
+        <i class="ri-lock-2-line" aria-hidden="true"></i>
+        <input id="userpassword" [type]="showPassword ? 'text' : 'password'" formControlName="password"
+          placeholder="Votre mot de passe" autocomplete="current-password" (input)="erreur.set(null)">
+        <button type="button" class="auth-oeil" (click)="showPassword = !showPassword"
+          [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+          <i [class]="showPassword ? 'ri-eye-off-line' : 'ri-eye-line'"></i>
+        </button>
+      </div>
+      @if (invalide('password')) {
+      <div class="auth-erreur"><i class="ri-error-warning-line"></i> Le mot de passe est obligatoire.</div>
+      }
+    </div>
+
+    <!-- En attendant la réinitialisation en ligne : contact de l'administrateur -->
+    @if (aideMotDePasse()) {
+    <div class="auth-aide-bloc" role="region" aria-label="Aide mot de passe oublié">
+      Contactez-nous : l'équipe {{ parametres.p().nom_plateforme }} réinitialise votre mot de passe après vérification de votre identité.
+      <div class="liens">
+        @if (parametres.lienWhatsapp(); as wa) {
+        <a [href]="wa" target="_blank" rel="noopener"><i class="ri-whatsapp-line"></i> WhatsApp</a>
+        }
+        @if (parametres.p().email_contact; as mail) {
+        <a [href]="'mailto:' + mail + '?subject=Mot%20de%20passe%20oubli%C3%A9'"><i class="ri-mail-line"></i> {{ mail }}</a>
+        }
+      </div>
+    </div>
+    }
+
+    <button type="submit" class="auth-bouton" [disabled]="enCours()">
+      @if (enCours()) {
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Connexion…
+      } @else {
+      Se connecter <i class="ri-arrow-right-line"></i>
+      }
+    </button>
+  </form>
+
+  <div class="auth-separateur">Pas encore de compte ?</div>
+  <div class="auth-raccourcis">
+    <a routerLink="/InscriptionEtudiant" class="auth-raccourci">
+      <i class="ri-user-3-line"></i>
+      <span><strong>Je cherche</strong><small>Stage, emploi, mission</small></span>
+    </a>
+    <a routerLink="/inscriptionEntreprise" class="auth-raccourci">
+      <i class="ri-building-4-line"></i>
+      <span><strong>Je recrute</strong><small>Compte entreprise</small></span>
+    </a>
+  </div>
+</app-auth-layout>

@@ -1,0 +1,38 @@
+/* Page "Postuler" — couleurs du thème (styles.css : --gs-*) */
+.page-postuler { min-height: 100vh; background: var(--gs-fond); }
+
+/* Bandeau de l'offre : même dégradé que les sections du thème */
+.resume-offre { background: linear-gradient(to right, #073341, #032833); color: var(--gs-fond); border-radius: 14px; padding: 1.5rem; }
+.resume-offre h1 { color: var(--gs-fond); font-weight: 600 !important; }
+.etiquette { display: inline-block; margin-bottom: .5rem; padding: .2rem .7rem; border-radius: 50rem; font-size: .75rem;
+             letter-spacing: 1px; text-transform: uppercase; background: rgba(129, 216, 111, .2); color: var(--gs-accent); }
+.infos { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin: 0; }
+.infos li { color: rgba(245, 253, 255, .85); font-size: .95rem; }
+.infos i { color: var(--gs-accent); margin-right: .2rem; }
+
+.aide { color: var(--gs-texte-doux); font-size: .95rem; }
+.compteur { color: var(--gs-gris); }
+.compteur.alerte { color: var(--gs-avertissement); font-weight: 600; }
+
+/* Zone de dépôt du CV */
+.depot { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: 1.75rem 1rem; text-align: center;
+         border: 2px dashed #c9dde3; border-radius: 12px; background: var(--gs-fond); cursor: pointer; transition: all .2s; }
+.depot i { font-size: 2.2rem; color: var(--gs-primaire); }
+.depot span { color: var(--gs-texte); }
+.depot small { color: var(--gs-texte-doux); }
+.depot:hover, .depot.survol { border-color: var(--gs-accent); background: rgba(129, 216, 111, .08); }
+.depot.erreur { border-color: var(--gs-danger); }
+
+.fichier { display: flex; align-items: center; gap: .75rem; padding: .85rem 1rem; border-radius: 12px;
+           border: 1px solid rgba(129, 216, 111, .6); background: rgba(129, 216, 111, .08); }
+.fichier > i { font-size: 1.8rem; color: var(--gs-danger); }
+.fichier .nom { font-weight: 600; color: var(--gs-texte); }
+.fichier small { color: var(--gs-texte-doux); }
+.btn-retirer { border: 0; background: transparent; color: var(--gs-gris); font-size: 1.3rem; }
+.btn-retirer:hover { color: var(--gs-danger); }
+
+.alerte-erreur { display: flex; gap: .5rem; align-items: flex-start; padding: .75rem 1rem; border-radius: 10px;
+                 background: rgba(220, 53, 69, .08); color: #b02a37; }
+.alerte-erreur a { color: var(--gs-primaire); margin-left: .25rem; }
+.lien-detail { display: inline-flex; align-items: center; gap: .25rem; margin-top: .9rem; color: var(--gs-accent); font-size: .92rem; font-weight: 600; }
+.fichier small a { color: var(--gs-primaire); font-weight: 600; }

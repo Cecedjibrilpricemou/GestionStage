@@ -1,0 +1,143 @@
+import { HttpClient } from '@angular/common/http';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { Observable, finalize, tap } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { LoginUser, TokenUser } from '../../models/user/user-model';
+
+/** Clés utilisées dans le localStorage (centralisées pour éviter les fautes). */
+const CLES = {
+  token: 'token_key',
+  role: 'user_role',
+  email: 'user_email',
+  expiration: 'token_expires_at',
+} as const;
+
+/** Informations de session conservées côté navigateur. */
+export interface Session {
+  email: string;
+  role: string;
+}
+
+/**
+ * Service d'authentification.
+ *
+ * Corrections lot 3 :
+ *  - l'email n'était gardé qu'en mémoire : après un simple F5 il était perdu
+ *    et le formulaire "Postuler" renvoyait vers la connexion. Tout est
+ *    maintenant persisté dans le localStorage ;
+ *  - la date d'expiration du token (renvoyée par l'API) est enregistrée :
+ *    une session expirée est détectée avant même d'appeler l'API ;
+ *  - "session" est un signal : les composants (menu, tableau de bord)
+ *    se mettent à jour automatiquement à la connexion / déconnexion.
+ *
+ * Les méthodes historiques (getToken, getAuthHeaders, setToken, setRole,
+ * clearSession) sont conservées pour ne pas casser les autres écrans.
+ */
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private httpClient = inject(HttpClient);
+  private router = inject(Router);
+  private apiUrl = environment.API_BASE;
+
+  /** Session courante (null si déconnecté). */
+  private readonly _session = signal<Session | null>(this.lireSession());
+  readonly session = this._session.asReadonly();
+  readonly estConnecte = computed(() => this._session() !== null);
+
+  /** Connexion : enregistre token, rôle, email et date d'expiration. */
+  loginUser(user: LoginUser): Observable<TokenUser> {
+    return this.httpClient.post<TokenUser>(`${this.apiUrl}/login`, user).pipe(
+      tap((reponse) => {
+        this.setToken(reponse.access_token);
+        this.setRole(reponse.role);
+        localStorage.setItem(CLES.email, reponse.email);
+        // expires_in est en secondes -> on stocke l'instant d'expiration (ms)
+        const dureeMs = Number(reponse.expires_in) * 1000;
+        localStorage.setItem(CLES.expiration, String(Date.now() + dureeMs));
+        this._session.set({ email: reponse.email, role: reponse.role });
+      })
+    );
+  }
+
+  /**
+   * Déconnexion : prévient l'API puis nettoie la session.
+   * La session locale est nettoyée MÊME si l'appel échoue (token déjà expiré,
+   * API injoignable...) : avant, une erreur laissait l'utilisateur "connecté".
+   */
+  logout(): Observable<unknown> {
+    return this.httpClient.post(`${this.apiUrl}/logout`, {}).pipe(
+      finalize(() => this.clearSession())
+    );
+  }
+
+  /** Déconnexion locale + redirection (utilisée quand la session expire). */
+  terminerSession(raison: 'expiree' | 'deconnexion' = 'deconnexion'): void {
+    this.clearSession();
+    this.router.navigate(['/authentification'], {
+      queryParams: raison === 'expiree' ? { session: 'expiree' } : {},
+    });
+  }
+
+  /** Vrai si un token existe et n'est pas expiré. */
+  estAuthentifie(): boolean {
+    const token = localStorage.getItem(CLES.token);
+    if (!token) return false;
+    const expiration = Number(localStorage.getItem(CLES.expiration));
+    // Pas de date enregistrée (ancienne session) : on laisse l'API trancher
+    return !expiration || Date.now() < expiration;
+  }
+
+  // ------------------------------------------------------------------
+  // Accesseurs (API historique conservée)
+  // ------------------------------------------------------------------
+  setRole(role: string): void {
+    localStorage.setItem(CLES.role, role);
+  }
+
+  getRole(): string | null {
+    return localStorage.getItem(CLES.role);
+  }
+
+  setToken(token: string): void {
+    localStorage.setItem(CLES.token, token);
+  }
+
+  getToken(): { token_key: string | null } {
+    return { token_key: localStorage.getItem(CLES.token) };
+  }
+
+  /** L'email survit maintenant au rafraîchissement de la page. */
+  getEmail(): string {
+    return this._session()?.email ?? '';
+  }
+
+  /**
+   * En-têtes d'authentification. Conservé pour compatibilité, mais devenu
+   * inutile : l'intercepteur ajoute déjà le token à chaque requête.
+   */
+  getAuthHeaders(): { [header: string]: string } {
+    const token = localStorage.getItem(CLES.token);
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }
+
+  clearSession(): void {
+    Object.values(CLES).forEach((cle) => localStorage.removeItem(cle));
+    localStorage.removeItem('user_id'); // ancienne clé jamais remplie
+    this._session.set(null);
+  }
+
+  changerMotDePasse(data: { ancien_mot_de_passe: string; nouveau_mot_de_passe: string }) {
+    return this.httpClient.post<{ message: string }>(
+      `${this.apiUrl}/utilisateur/changer-mot-de-passe`,
+      data
+    );
+  }
+
+  /** Relit la session depuis le localStorage (au démarrage de l'appli). */
+  private lireSession(): Session | null {
+    const role = localStorage.getItem(CLES.role);
+    const email = localStorage.getItem(CLES.email);
+    return localStorage.getItem(CLES.token) && role ? { role, email: email ?? '' } : null;
+  }
+}

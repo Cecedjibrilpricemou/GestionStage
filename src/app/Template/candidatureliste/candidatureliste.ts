@@ -1,0 +1,35 @@
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { CandidatureService } from '../../services/candidature/candidature-service';
+import { CandidatureModel } from '../../models/candidature/candidature-model';
+import { TableauCandidatures } from '../../shared/tableau-candidatures/tableau-candidatures';
+
+/** Toutes les candidatures (admin) — tableau partagé du lot 4. */
+@Component({
+  selector: 'app-candidatureliste',
+  imports: [TableauCandidatures],
+  template: `
+    <h2 class="gs-titre-page">Candidatures</h2>
+    <div class="gs-trait"></div>
+    <p class="gs-sous-titre">Toutes les candidatures envoyées sur la plateforme.</p>
+    @if (chargement()) {
+      <div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+    } @else {
+      <app-tableau-candidatures [(candidatures)]="candidatures" [afficherEntreprise]="true" />
+    }
+  `,
+})
+export class Candidatureliste implements OnInit {
+  private candidatureService = inject(CandidatureService);
+  readonly candidatures = signal<CandidatureModel[]>([]);
+  readonly chargement = signal(true);
+
+  ngOnInit(): void {
+    this.candidatureService.getlistecandidature().subscribe({
+      next: (liste) => {
+        this.candidatures.set(liste);
+        this.chargement.set(false);
+      },
+      error: () => this.chargement.set(false),
+    });
+  }
+}

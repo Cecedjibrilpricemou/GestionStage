@@ -1,0 +1,25 @@
+/* Page publique d'une entreprise — couleurs du thème (--gs-*) */
+.page-publique { min-height: 100vh; background: var(--gs-fond); }
+
+.bandeau { background: linear-gradient(to right, #073341, #032833); color: var(--gs-fond); padding: 2rem 0; }
+.bandeau h1 { color: var(--gs-fond); font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 700 !important; margin: 0 0 .3rem; }
+.avatar { width: 72px; height: 72px; border-radius: 18px; display: grid; place-items: center; flex-shrink: 0;
+          background: var(--gs-accent); color: var(--gs-primaire); font-weight: 800; font-size: 2rem; text-transform: uppercase; }
+.infos { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; }
+.infos li { color: rgba(245, 253, 255, .85); font-size: .95rem; }
+.infos i { color: var(--gs-accent); margin-right: .25rem; }
+.reseaux { display: flex; gap: .5rem; }
+.reseaux a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; font-size: 1.2rem;
+             color: var(--gs-fond); background: rgba(245, 253, 255, .08); border: 1px solid rgba(245, 253, 255, .15); }
+.reseaux a:hover { color: var(--gs-accent); border-color: var(--gs-accent); }
+
+.description { white-space: pre-line; color: var(--gs-texte); line-height: 1.7; }
+.compte { font-size: .85rem; font-weight: 600; color: var(--gs-texte-doux); margin-left: .4rem; }
+
+.carte-offre { display: flex; flex-direction: column; gap: .3rem; padding: 1.1rem; color: var(--gs-texte); text-decoration: none;
+               transition: border-color .15s, transform .15s; }
+.carte-offre:hover { border-color: var(--gs-accent); transform: translateY(-2px); }
+.carte-offre.expiree { opacity: .7; }
+.carte-offre .titre { color: var(--gs-primaire); font-size: 1.02rem; }
+.carte-offre small { color: var(--gs-texte-doux); }
+.carte-offre small i { color: #5bb848; }

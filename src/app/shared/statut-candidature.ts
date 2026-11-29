@@ -1,0 +1,59 @@
+/**
+ * Libellés et couleurs des statuts de candidature, partagés par tous les écrans.
+ *
+ * L'API renvoie les valeurs techniques "en_attente" | "acceptee" | "refusee".
+ * Avant, l'écran comparait avec "Acceptée" / "Refusée" (jamais égaux) :
+ * toutes les candidatures s'affichaient en jaune, quel que soit leur statut.
+ */
+export type StatutCandidature = 'en_attente' | 'vue' | 'entretien' | 'acceptee' | 'refusee';
+
+/**
+ * Priorité 2 — suivi réel : reçue -> vue -> entretien -> acceptée | refusée.
+ * "libelleCandidat" : formulation affichée au candidat (plus parlante pour lui).
+ */
+export const STATUTS_CANDIDATURE: Record<StatutCandidature, { libelle: string; libelleCandidat: string; badge: string; icone: string }> = {
+  en_attente: { libelle: 'Nouvelle',  libelleCandidat: 'Envoyée',          badge: 'badge-statut badge-attente',   icone: 'ri-mail-send-line' },
+  vue:        { libelle: 'Vue',       libelleCandidat: 'Consultée',        badge: 'badge-statut badge-vue',       icone: 'ri-eye-line' },
+  entretien:  { libelle: 'Entretien', libelleCandidat: 'Entretien prévu',  badge: 'badge-statut badge-entretien', icone: 'ri-calendar-event-line' },
+  acceptee:   { libelle: 'Acceptée',  libelleCandidat: 'Acceptée',         badge: 'badge-statut badge-acceptee',  icone: 'ri-checkbox-circle-line' },
+  refusee:    { libelle: 'Refusée',   libelleCandidat: 'Non retenue',      badge: 'badge-statut badge-refusee',   icone: 'ri-close-circle-line' },
+};
+
+export function infoStatut(status: string) {
+  return STATUTS_CANDIDATURE[status as StatutCandidature] ?? STATUTS_CANDIDATURE.en_attente;
+}
+
+/** Étapes de la frise de suivi (la dernière dépend de la décision). */
+/** aEuEntretien : false si l'entreprise a décidé sans entretien (étape alors grisée). */
+export function etapesSuivi(status: string, aEuEntretien = true): { libelle: string; icone: string; etat: 'fait' | 'actuel' | 'avenir' | 'refus' }[] {
+  const ordre = ['en_attente', 'vue', 'entretien', 'decision'];
+  const position = status === 'acceptee' || status === 'refusee' ? 3 : Math.max(ordre.indexOf(status), 0);
+  const decision = status === 'refusee'
+    ? { libelle: 'Non retenue', icone: 'ri-close-circle-line' }
+    : { libelle: status === 'acceptee' ? 'Acceptée' : 'Décision', icone: 'ri-checkbox-circle-line' };
+  return [
+    { libelle: 'Envoyée', icone: 'ri-mail-send-line' },
+    { libelle: 'Consultée', icone: 'ri-eye-line' },
+    { libelle: 'Entretien', icone: 'ri-calendar-event-line' },
+    decision,
+  ].map((e, i) => ({
+    ...e,
+    etat: i === 2 && position === 3 && !aEuEntretien ? 'avenir'
+      : i < position ? 'fait' : i === position ? (status === 'refusee' ? 'refus' : status === 'acceptee' ? 'fait' : 'actuel') : 'avenir',
+  }));
+}
+
+/** Une candidature est "en cours" tant qu'aucune décision n'est prise. */
+export const estEnCours = (status: string) => !['acceptee', 'refusee'].includes(status);
+
+/** Message d'erreur lisible à partir d'une réponse d'erreur de l'API Laravel. */
+export function messageErreurApi(err: any, parDefaut = 'Une erreur est survenue.'): string {
+  const corps = err?.error;
+  const erreurs = corps?.errors ?? corps?.erreurs; // "erreurs" : routes du profil
+  if (erreurs) {
+    // Erreurs de validation (422) : on affiche la première
+    const premiere = Object.values(erreurs as Record<string, string[]>)[0];
+    if (premiere?.length) return premiere[0];
+  }
+  return corps?.message ?? corps?.error ?? parDefaut;
+}
