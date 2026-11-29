@@ -77,6 +77,16 @@ export interface LoginUser {
     password: string
 }
 
+/** Étape 1 de la connexion : mot de passe correct, code envoyé par email. */
+export interface DemandeOtp {
+    otp_requis: true
+    challenge: string
+    email_masque: string
+    /** secondes */
+    expire_dans: number
+    renvoi_dans: number
+}
+
 export type TokenUser = {
     access_token: string
     expires_in: string | number

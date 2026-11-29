@@ -5,13 +5,7 @@ import { AuthService } from '../../services/Auth/auth-service';
 import { LoginUser } from '../../models/user/user-model';
 import { ParametresService } from '../../services/parametres/parametres-service';
 import { ArgumentAuth, AuthLayout } from '../../shared/auth-layout/auth-layout';
-
-/** Page d'accueil de chaque rôle après connexion. */
-const ESPACE_PAR_ROLE: Record<string, string> = {
-  etudiant: '/dashboardetudiant',
-  entreprise: '/entreprisedashboard',
-  admin: '/admin',
-};
+import { ESPACE_PAR_ROLE, memoriserConnexion, urlRetourSure } from '../../shared/connexion';
 
 /**
  * Connexion — refonte de l'écran (mise en page partagée AuthLayout).
@@ -23,6 +17,10 @@ const ESPACE_PAR_ROLE: Record<string, string> = {
  *    lieu d'envoyer vers des pages factices ;
  *  - retrait de "Se souvenir de moi" et "Se connecter avec Google",
  *    qui n'étaient reliés à rien.
+ *
+ * Double authentification : un mot de passe correct ne suffit plus ;
+ * l'API envoie un code à 4 chiffres par email et on passe à la page
+ * /verification pour le saisir.
  */
 @Component({
   selector: 'app-authentification',
@@ -60,6 +58,8 @@ export class Authentification implements OnInit {
       this.info.set('Votre session a expiré. Reconnectez-vous pour continuer.');
     } else if (params.get('inscription') === 'ok') {
       this.info.set('Compte créé ! Connectez-vous pour compléter votre profil.');
+    } else if (params.get('otp') === 'recommencer') {
+      this.info.set('Pour votre sécurité, reconnectez-vous afin de recevoir un nouveau code.');
     } else if (params.get('returnUrl')?.includes('/postuler')) {
       this.info.set('Connectez-vous avec votre compte candidat pour postuler à cette offre.');
     }
@@ -85,19 +85,11 @@ export class Authentification implements OnInit {
 
     this.enCours.set(true);
     this.authService.loginUser(this.authentification.getRawValue() as LoginUser).subscribe({
-      next: (reponse) => {
-        // NB : token, rôle et email sont déjà enregistrés par AuthService.loginUser
+      next: (demande) => {
         this.enCours.set(false);
-        const espace = ESPACE_PAR_ROLE[reponse.role];
-        if (!espace) {
-          this.router.navigate(['/unauthorized']);
-          return;
-        }
-        // Retour à la page demandée avant la connexion (ex. "Postuler"),
-        // uniquement vers une adresse interne (pas de redirection externe).
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-        const urlInterne = returnUrl?.startsWith('/') && !returnUrl.startsWith('//');
-        this.router.navigateByUrl(urlInterne ? returnUrl! : espace);
+        // Étape 2 : saisie du code reçu par email
+        memoriserConnexion(demande, urlRetourSure(this.route.snapshot.queryParamMap.get('returnUrl')));
+        this.router.navigate(['/verification']);
       },
       error: (err) => {
         this.enCours.set(false);

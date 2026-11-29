@@ -13,6 +13,8 @@ export const routes: Routes = [
     // ----- Pages publiques -----
     { path: '', loadComponent: () => import('./pages/acceuil/acceuil').then(m => m.Acceuil) },
     { path: 'authentification', loadComponent: () => import('./pages/authentification/authentification').then(m => m.Authentification) },
+    // Double authentification : saisie du code reçu par email après la connexion
+    { path: 'verification', loadComponent: () => import('./pages/verification-otp/verification-otp').then(m => m.VerificationOtp) },
     { path: 'InscriptionEtudiant', loadComponent: () => import('./pages/etudiant/etudiant').then(m => m.Etudiant) },
     { path: 'inscriptionEntreprise', loadComponent: () => import('./pages/entreprise/entreprise').then(m => m.Entreprise) },
     { path: 'password', loadComponent: () => import('./pages/password/password').then(m => m.Password) },
