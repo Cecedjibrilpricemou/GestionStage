@@ -38,7 +38,7 @@
       }
     </ul>
 
-    <button type="button" class="deconnexion" (click)="onLogout()">
+    <button type="button" class="deconnexion" (click)="demanderDeconnexion()" aria-haspopup="dialog">
       <i class="ri-logout-box-r-line"></i> Déconnexion
     </button>
   </nav>
@@ -53,3 +53,9 @@
     <ng-content />
   </main>
 </div>
+
+<!-- Confirmation avant déconnexion -->
+<app-confirmation [ouvert]="confirmationDeconnexion()" titre="Se déconnecter ?"
+  [message]="'Vous allez quitter votre ' + libelleEspace().toLowerCase() + ' (' + (session()?.email ?? '') + '). Les modifications non enregistrées seront perdues.'"
+  libelleConfirmer="Se déconnecter" [danger]="true" [enCours]="deconnexionEnCours()"
+  (confirmer)="onLogout()" (annuler)="confirmationDeconnexion.set(false)" />

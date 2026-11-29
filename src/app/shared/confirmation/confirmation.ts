@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, HostListener, input, output } from '@angular/core';
 
 /**
  * Fenêtre de confirmation réutilisable (remplace window.confirm()).
@@ -38,4 +38,10 @@ export class Confirmation {
   readonly enCours = input(false);
   readonly confirmer = output<void>();
   readonly annuler = output<void>();
+
+  /** Échap ferme la fenêtre (comportement attendu d'une boîte de dialogue) */
+  @HostListener('document:keydown.escape')
+  surEchap(): void {
+    if (this.ouvert() && !this.enCours()) this.annuler.emit();
+  }
 }

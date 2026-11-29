@@ -3,6 +3,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../services/Auth/auth-service';
 import { NotificationService } from '../../services/notification/notification-service';
 import { Logo } from '../logo/logo';
+import { Confirmation } from '../confirmation/confirmation';
 
 /** Un lien du menu latéral. "fragment" permet de viser une section (ex. accueil#stages). */
 export interface LienMenu {
@@ -29,7 +30,7 @@ export interface LienMenu {
  */
 @Component({
   selector: 'app-espace-layout',
-  imports: [RouterLink, RouterLinkActive, Logo],
+  imports: [RouterLink, RouterLinkActive, Logo, Confirmation],
   templateUrl: './espace-layout.html',
   styleUrl: './espace-layout.css'
 })
@@ -44,14 +45,27 @@ export class EspaceLayout {
 
   readonly session = this.authService.session;
   readonly menuOuvert = signal(false);
+  /** Fenêtre "Se déconnecter ?" ouverte, et déconnexion en cours */
+  readonly confirmationDeconnexion = signal(false);
+  readonly deconnexionEnCours = signal(false);
 
   fermerMenu(): void {
     this.menuOuvert.set(false);
   }
 
+  /** Le bouton du menu demande d'abord confirmation (évite les déconnexions par erreur, surtout sur mobile). */
+  demanderDeconnexion(): void {
+    this.fermerMenu();
+    this.confirmationDeconnexion.set(true);
+  }
+
   onLogout(): void {
+    if (this.deconnexionEnCours()) return;
+    this.deconnexionEnCours.set(true);
     // La session locale est nettoyée même si l'API ne répond pas (AuthService.logout)
     this.authService.logout().subscribe({ error: () => {} }).add(() => {
+      this.deconnexionEnCours.set(false);
+      this.confirmationDeconnexion.set(false);
       this.notifications.info('Vous êtes déconnecté. À bientôt !');
       this.router.navigate(['/']);
     });
