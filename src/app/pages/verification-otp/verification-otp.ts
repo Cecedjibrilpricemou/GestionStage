@@ -5,14 +5,14 @@ import { NotificationService } from '../../services/notification/notification-se
 import { ArgumentAuth, AuthLayout } from '../../shared/auth-layout/auth-layout';
 import { ConnexionEnAttente, ESPACE_PAR_ROLE, lireConnexion, majConnexion, oublierConnexion } from '../../shared/connexion';
 
-const LONGUEUR = 4;
+const LONGUEUR = 6;
 
 /**
- * Connexion — étape 2 : saisie du code à 4 chiffres reçu par email.
+ * Connexion — étape 2 : saisie du code à 6 chiffres reçu par email.
  *
  *  - 4 cases : passage automatique à la case suivante, retour arrière,
  *    flèches, collage du code entier, remplissage automatique du téléphone
- *    (autocomplete="one-time-code") ; validation dès le 4e chiffre ;
+ *    (autocomplete="one-time-code") ; validation dès le dernier chiffre ;
  *  - compte à rebours d'expiration (10 min) et du renvoi (60 s) ;
  *  - code faux : message avec les essais restants ; code expiré ou trop
  *    d'essais : retour à la connexion avec explication.

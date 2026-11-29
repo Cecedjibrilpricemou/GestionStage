@@ -47,7 +47,7 @@ export class AuthService {
 
   /**
    * Connexion, étape 1 : vérifie le mot de passe. L'API ne renvoie pas
-   * encore de jeton mais un "challenge" : un code à 4 chiffres est envoyé
+   * encore de jeton mais un "challenge" : un code à 6 chiffres est envoyé
    * par email (double authentification).
    */
   loginUser(user: LoginUser): Observable<DemandeOtp> {

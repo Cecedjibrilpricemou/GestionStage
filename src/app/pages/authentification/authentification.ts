@@ -19,7 +19,7 @@ import { ESPACE_PAR_ROLE, memoriserConnexion, urlRetourSure } from '../../shared
  *    qui n'étaient reliés à rien.
  *
  * Double authentification : un mot de passe correct ne suffit plus ;
- * l'API envoie un code à 4 chiffres par email et on passe à la page
+ * l'API envoie un code à 6 chiffres par email et on passe à la page
  * /verification pour le saisir.
  */
 @Component({

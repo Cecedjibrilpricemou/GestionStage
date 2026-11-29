@@ -5,7 +5,7 @@
   <div class="icone-otp" aria-hidden="true"><i class="ri-mail-send-line"></i></div>
   <h2 class="auth-titre">Vérifiez votre email</h2>
   <p class="auth-sous-titre">
-    Nous avons envoyé un code à 4 chiffres à <strong class="text-nowrap">{{ c.email_masque }}</strong>.
+    Nous avons envoyé un code à 6 chiffres à <strong class="text-nowrap">{{ c.email_masque }}</strong>.
     Saisissez-le pour accéder à votre espace.
   </p>
 
@@ -15,12 +15,12 @@
 
   <form (ngSubmit)="valider()" novalidate>
     <fieldset class="cases-otp" [class.erreur]="!!erreur()" [disabled]="expire()" [attr.aria-busy]="enCours()">
-      <legend class="visually-hidden">Code de connexion à 4 chiffres</legend>
+      <legend class="visually-hidden">Code de connexion à 6 chiffres</legend>
       @for (chiffre of chiffres(); track $index; let i = $index) {
-      <input #caseCode type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4"
+      <input #caseCode type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6"
         [attr.autocomplete]="i === 0 ? 'one-time-code' : 'off'"
         [value]="chiffre" [class.rempli]="chiffre !== ''" [readOnly]="enCours()"
-        [attr.aria-label]="'Chiffre ' + (i + 1) + ' sur 4'"
+        [attr.aria-label]="'Chiffre ' + (i + 1) + ' sur 6'"
         (input)="surSaisie(i, $event)" (keydown)="surTouche(i, $event)" (paste)="surCollage(i, $event)"
         (focus)="$any($event.target).select()">
       }
