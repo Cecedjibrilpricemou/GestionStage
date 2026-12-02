@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { RoleGuard } from './guards/role.guard';
+import { entrepriseValideeGuard } from './guards/entreprise-validee.guard';
 
 /*
  * Routes de l'application.
@@ -12,12 +13,28 @@ import { RoleGuard } from './guards/role.guard';
 export const routes: Routes = [
     // ----- Pages publiques -----
     { path: '', loadComponent: () => import('./pages/acceuil/acceuil').then(m => m.Acceuil) },
-    { path: 'authentification', loadComponent: () => import('./pages/authentification/authentification').then(m => m.Authentification) },
+    // Trois portails de connexion (même composant, textes et contrôle API selon "espace")
+    //   candidats : /connexion (site public) · entreprises : /pro/connexion · admin : /back-office/connexion
+    { path: 'connexion', data: { espace: 'candidat' }, loadComponent: () => import('./pages/authentification/authentification').then(m => m.Authentification) },
+    { path: 'pro/connexion', data: { espace: 'pro' }, loadComponent: () => import('./pages/authentification/authentification').then(m => m.Authentification) },
+    { path: 'back-office/connexion', data: { espace: 'admin' }, loadComponent: () => import('./pages/authentification/authentification').then(m => m.Authentification) },
+    { path: 'pro/inscription', loadComponent: () => import('./pages/entreprise/entreprise').then(m => m.Entreprise) },
+    // Anciennes adresses (liens déjà partagés) -> nouvelles pages
+    { path: 'authentification', redirectTo: 'connexion' },
+    { path: 'inscriptionEntreprise', redirectTo: 'pro/inscription' },
+    // KYC : lien "Compléter mon dossier" des emails envoyés aux entreprises
+    { path: 'pro/dossier', redirectTo: 'entreprisedashboard/dossier' },
+    // Double authentification : saisie du code reçu par email après la connexion
+    { path: 'verification', loadComponent: () => import('./pages/verification-otp/verification-otp').then(m => m.VerificationOtp) },
     { path: 'InscriptionEtudiant', loadComponent: () => import('./pages/etudiant/etudiant').then(m => m.Etudiant) },
-    { path: 'inscriptionEntreprise', loadComponent: () => import('./pages/entreprise/entreprise').then(m => m.Entreprise) },
-    { path: 'password', loadComponent: () => import('./pages/password/password').then(m => m.Password) },
-    { path: 'email', loadComponent: () => import('./pages/email/email').then(m => m.Email) },
-    { path: 'otp', loadComponent: () => import('./pages/otp/otp').then(m => m.Otp) },
+    // Mot de passe oublié : email -> code à 6 chiffres -> nouveau mot de passe
+    // (remplace les anciennes maquettes /email, /otp et /password, non reliées à l'API)
+    { path: 'mot-de-passe-oublie', loadComponent: () => import('./pages/mot-de-passe-oublie/demande').then(m => m.MdpDemande) },
+    { path: 'mot-de-passe-oublie/code', loadComponent: () => import('./pages/mot-de-passe-oublie/code').then(m => m.MdpCode) },
+    { path: 'mot-de-passe-oublie/nouveau', loadComponent: () => import('./pages/mot-de-passe-oublie/nouveau').then(m => m.MdpNouveau) },
+    { path: 'email', redirectTo: 'mot-de-passe-oublie' },
+    { path: 'otp', redirectTo: 'mot-de-passe-oublie' },
+    { path: 'password', redirectTo: 'mot-de-passe-oublie' },
     // Priorité 2 : pages publiques partageables (WhatsApp, LinkedIn…)
     { path: 'offres/:id', loadComponent: () => import('./pages/offre-publique/offre-publique').then(m => m.OffrePublique) },
     { path: 'entreprises/:id', loadComponent: () => import('./pages/entreprise-publique/entreprise-publique').then(m => m.EntreprisePublique) },
@@ -48,7 +65,10 @@ export const routes: Routes = [
         path: 'entreprisedashboard',
         loadComponent: () => import('./Template/entreprise-dashboard/entreprise-dashboard').then(m => m.EntrepriseDashboard),
         canActivate: [RoleGuard(['entreprise'])],
+        // KYC : entreprise non validée -> seulement "Mon dossier"
+        canActivateChild: [entrepriseValideeGuard],
         children: [
+            { path: 'dossier', loadComponent: () => import('./Template/dossier-entreprise/dossier-entreprise').then(m => m.DossierEntreprise) },
             { path: 'dashboard', loadComponent: () => import('./Template/entreprise-accueil/entreprise-accueil').then(m => m.EntrepriseAccueil) },
             { path: 'offre', loadComponent: () => import('./Template/offre/offre').then(m => m.Offre) },
             // Un seul formulaire pour publier ET modifier une offre (lot 4)
@@ -70,6 +90,8 @@ export const routes: Routes = [
             { path: 'dashboardadmin', loadComponent: () => import('./Template/dashboardadmin/dashboardadmin').then(m => m.Dashboardadmin) },
             { path: 'listeetudiant', loadComponent: () => import('./Template/etudiantliste/etudiantliste').then(m => m.Etudiantliste) },
             { path: 'listeentreprise', loadComponent: () => import('./Template/entrepriseliste/entrepriseliste').then(m => m.Entrepriseliste) },
+            // KYC : examen du dossier d'une entreprise (id du compte)
+            { path: 'entreprises/:id', loadComponent: () => import('./Template/kyc-entreprise/kyc-entreprise').then(m => m.KycEntreprise) },
             { path: 'offre', loadComponent: () => import('./Template/offreliste/offreliste').then(m => m.Offreliste) },
             { path: 'candidature', loadComponent: () => import('./Template/candidatureliste/candidatureliste').then(m => m.Candidatureliste) },
             { path: 'message', loadComponent: () => import('./messagecomponent/messagecomponent').then(m => m.Messagecomponent) },

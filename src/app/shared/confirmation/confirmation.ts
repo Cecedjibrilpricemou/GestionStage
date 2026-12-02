@@ -17,6 +17,8 @@ import { Component, HostListener, input, output } from '@angular/core';
       <div class="gs-modale gs-carte p-4" role="alertdialog" aria-modal="true" aria-labelledby="titre-confirmation">
         <h5 id="titre-confirmation" class="text-primary fw-semibold">{{ titre() }}</h5>
         <p class="mb-4" style="font-size: 1rem">{{ message() }}</p>
+        <!-- Contenu facultatif (ex. motif d'un refus) -->
+        <ng-content />
         <div class="d-flex justify-content-end gap-2">
           <button type="button" class="btn btn-light border" (click)="annuler.emit()">Annuler</button>
           <button type="button" class="btn" [class.btn-danger]="danger()" [class.btn-primary]="!danger()"

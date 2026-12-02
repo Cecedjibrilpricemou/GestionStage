@@ -17,7 +17,7 @@ import { AuthService } from '../../services/Auth/auth-service';
       <nav class="liens">
         <a routerLink="/" fragment="stages" class="lien"><i class="ri-search-line"></i><span>Toutes les offres</span></a>
         @if (!auth.estConnecte()) {
-          <a routerLink="/authentification" class="btn btn-success btn-sm fw-semibold">Se connecter</a>
+          <a routerLink="/connexion" class="btn btn-success btn-sm fw-semibold">Se connecter</a>
         } @else {
           <a [routerLink]="espace()" class="btn btn-success btn-sm fw-semibold">Mon espace</a>
         }

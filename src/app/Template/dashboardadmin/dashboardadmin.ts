@@ -63,11 +63,12 @@ export class Dashboardadmin implements OnInit {
   valider(compte: mesentreprise): void {
     this.validationEnCours.set(compte.id);
     this.entrepriseService.ValidateEntreprise(compte.id).subscribe({
-      next: () => {
+      next: (reponse) => {
         this.entreprises.update((liste) =>
           liste.map((e) => (e.id === compte.id && e.entreprise ? { ...e, entreprise: { ...e.entreprise, statut: 'valider' } } : e))
         );
-        this.notifications.succes(`${compte.entreprise?.nom_entreprise} peut maintenant se connecter.`);
+        // Indique si l'email avec le lien de l'espace pro est bien parti
+        reponse.email_envoye ? this.notifications.succes(reponse.message) : this.notifications.avertissement(reponse.message);
         this.validationEnCours.set(null);
       },
       error: (err) => {

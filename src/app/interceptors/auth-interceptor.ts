@@ -33,6 +33,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       if (erreur.status === 401 && token_key && !estConnexion) {
         notifications.avertissement('Votre session a expiré, veuillez vous reconnecter.');
         authService.terminerSession('expiree');
+      } else if (erreur.status === 403 && erreur.error?.statut_entreprise && authService.getRole() === 'entreprise') {
+        // KYC : compte pas (ou plus) validé -> statut mis à jour, retour au dossier
+        authService.majStatutEntreprise(erreur.error.statut_entreprise);
       } else if (erreur.status === 429) {
         notifications.erreur('Trop de tentatives. Patientez une minute avant de réessayer.');
       } else if (erreur.status === 0) {

@@ -73,7 +73,7 @@ export class Acceuil implements OnInit, AfterViewInit, OnDestroy {
 
   // ---------------- Session ----------------
   readonly session = this.auth.session;
-  readonly lienEspace = computed(() => ESPACE_PAR_ROLE[this.session()?.role ?? ''] ?? '/authentification');
+  readonly lienEspace = computed(() => ESPACE_PAR_ROLE[this.session()?.role ?? ''] ?? '/connexion');
 
   // ---------------- Navigation ----------------
   readonly menuOuvert = signal(false);

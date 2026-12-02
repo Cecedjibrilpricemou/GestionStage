@@ -1,10 +1,12 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { EntrepriseService } from '../../services/Inscription/entreprise-service';
 import { UserService } from '../../services/user/user-service';
 import { NotificationService } from '../../services/notification/notification-service';
 import { mesentreprise } from '../../models/Entreprise/entreprise-model';
 import { Confirmation } from '../../shared/confirmation/confirmation';
+import { FormsModule } from '@angular/forms';
 import { infoStatutEntreprise } from '../../shared/statut-entreprise';
 import { messageErreurApi } from '../../shared/statut-candidature';
 
@@ -19,7 +21,7 @@ type Action = { type: 'refuser' | 'supprimer'; compte: mesentreprise };
  */
 @Component({
   selector: 'app-entrepriseliste',
-  imports: [DatePipe, Confirmation],
+  imports: [DatePipe, FormsModule, Confirmation, RouterLink],
   templateUrl: './entrepriseliste.html',
 })
 export class Entrepriseliste implements OnInit {
@@ -38,7 +40,9 @@ export class Entrepriseliste implements OnInit {
 
   readonly filtres = [
     { valeur: '', libelle: 'Toutes' },
-    { valeur: 'en_cours', libelle: 'À valider' },
+    { valeur: 'en_cours', libelle: 'À examiner' },
+    { valeur: 'a_completer', libelle: 'À compléter' },
+    { valeur: 'brouillon', libelle: 'Incomplets' },
     { valeur: 'valider', libelle: 'Validées' },
     { valeur: 'annuler', libelle: 'Refusées' },
   ];
@@ -75,16 +79,8 @@ export class Entrepriseliste implements OnInit {
     });
   }
 
-  valider(compte: mesentreprise): void {
-    this.enCours.set(compte.id);
-    this.entrepriseService.ValidateEntreprise(compte.id).subscribe({
-      next: () => {
-        this.majStatut(compte, 'valider');
-        this.notifications.succes(`${compte.entreprise?.nom_entreprise} est validée : elle peut se connecter.`);
-      },
-      error: (err) => this.echec(err),
-    });
-  }
+  /** Motif du refus (facultatif), envoyé à l'entreprise par email */
+  motifRefus = '';
 
   confirmerAction(): void {
     const a = this.action();
@@ -92,11 +88,12 @@ export class Entrepriseliste implements OnInit {
     this.enCours.set(a.compte.id);
 
     if (a.type === 'refuser') {
-      this.entrepriseService.CancelEntreprise(a.compte.id).subscribe({
-        next: () => {
+      this.entrepriseService.CancelEntreprise(a.compte.id, this.motifRefus.trim() || null).subscribe({
+        next: (reponse) => {
           this.majStatut(a.compte, 'annuler');
-          this.notifications.succes('Inscription refusée.');
+          reponse.email_envoye ? this.notifications.succes(reponse.message) : this.notifications.avertissement(reponse.message);
           this.action.set(null);
+          this.motifRefus = '';
         },
         error: (err) => this.echec(err),
       });
@@ -118,7 +115,7 @@ export class Entrepriseliste implements OnInit {
     if (!a) return '';
     const nom = a.compte.entreprise?.nom_entreprise ?? a.compte.email;
     return a.type === 'refuser'
-      ? `${nom} ne pourra pas se connecter. Vous pourrez la valider plus tard.`
+      ? `${nom} ne pourra pas se connecter et en sera informée par email. Vous pourrez la valider plus tard.`
       : `Le compte de ${nom}, ses offres et les candidatures reçues (CV compris) seront définitivement supprimés.`;
   }
 

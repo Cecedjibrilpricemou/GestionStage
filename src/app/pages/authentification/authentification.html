@@ -1,14 +1,22 @@
-<app-auth-layout surtitre="Espace membre" accroche="Votre prochaine opportunité commence ici."
-  [arguments]="arguments">
+<app-auth-layout [surtitre]="portail.surtitre" [accroche]="portail.accroche" [arguments]="portail.arguments"
+  [description]="portail.description ?? ''" [theme]="espace">
 
-  <h2 class="auth-titre">Connexion</h2>
-  <p class="auth-sous-titre">Heureux de vous revoir ! Accédez à votre espace candidat, entreprise ou administrateur.</p>
+  <h2 class="auth-titre">{{ portail.titre }}</h2>
+  <p class="auth-sous-titre">{{ portail.sousTitre }}</p>
 
   @if (info()) {
   <div class="auth-alerte info" role="status"><i class="ri-information-line"></i><span>{{ info() }}</span></div>
   }
   @if (erreur()) {
-  <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() }}</span></div>
+  <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i>
+    <span>{{ erreur() }}
+      @if (espaceAttendu(); as bon) {
+      <a [routerLink]="PAGE_CONNEXION[bon]" [queryParams]="{ email: authentification.controls.email.value }" class="d-block fw-semibold mt-1">
+        {{ bon === 'pro' ? 'Aller à l’espace professionnel' : 'Aller à la connexion candidat' }} <i class="ri-arrow-right-line"></i>
+      </a>
+      }
+    </span>
+  </div>
   }
 
   <form [formGroup]="authentification" (ngSubmit)="onsubmit()" novalidate>
@@ -16,7 +24,7 @@
       <label for="email">Adresse email</label>
       <div class="auth-saisie" [class.invalide]="invalide('email')">
         <i class="ri-mail-line" aria-hidden="true"></i>
-        <input id="email" type="email" formControlName="email" placeholder="vous@exemple.com" autocomplete="email"
+        <input id="email" type="email" formControlName="email" [placeholder]="portail.placeholderEmail" autocomplete="email"
           [attr.aria-invalid]="invalide('email')" (input)="erreur.set(null)">
       </div>
       @if (invalide('email')) {
@@ -28,8 +36,8 @@
     <div class="auth-champ">
       <div class="auth-label">
         <label for="userpassword">Mot de passe</label>
-        <button type="button" class="auth-lien-bouton" (click)="aideMotDePasse.set(!aideMotDePasse())"
-          [attr.aria-expanded]="aideMotDePasse()">Mot de passe oublié ?</button>
+        <a routerLink="/mot-de-passe-oublie" [queryParams]="emailSaisi() ? { email: emailSaisi(), espace } : { espace }"
+          class="auth-lien-bouton text-decoration-none">Mot de passe oublié ?</a>
       </div>
       <div class="auth-saisie" [class.invalide]="invalide('password')">
         <i class="ri-lock-2-line" aria-hidden="true"></i>
@@ -45,21 +53,6 @@
       }
     </div>
 
-    <!-- En attendant la réinitialisation en ligne : contact de l'administrateur -->
-    @if (aideMotDePasse()) {
-    <div class="auth-aide-bloc" role="region" aria-label="Aide mot de passe oublié">
-      Contactez-nous : l'équipe {{ parametres.p().nom_plateforme }} réinitialise votre mot de passe après vérification de votre identité.
-      <div class="liens">
-        @if (parametres.lienWhatsapp(); as wa) {
-        <a [href]="wa" target="_blank" rel="noopener"><i class="ri-whatsapp-line"></i> WhatsApp</a>
-        }
-        @if (parametres.p().email_contact; as mail) {
-        <a [href]="'mailto:' + mail + '?subject=Mot%20de%20passe%20oubli%C3%A9'"><i class="ri-mail-line"></i> {{ mail }}</a>
-        }
-      </div>
-    </div>
-    }
-
     <button type="submit" class="auth-bouton" [disabled]="enCours()">
       @if (enCours()) {
       <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Connexion…
@@ -69,15 +62,27 @@
     </button>
   </form>
 
+  @switch (espace) {
+  @case ('candidat') {
   <div class="auth-separateur">Pas encore de compte ?</div>
-  <div class="auth-raccourcis">
-    <a routerLink="/InscriptionEtudiant" class="auth-raccourci">
-      <i class="ri-user-3-line"></i>
-      <span><strong>Je cherche</strong><small>Stage, emploi, mission</small></span>
-    </a>
-    <a routerLink="/inscriptionEntreprise" class="auth-raccourci">
-      <i class="ri-building-4-line"></i>
-      <span><strong>Je recrute</strong><small>Compte entreprise</small></span>
-    </a>
-  </div>
+  <a routerLink="/InscriptionEtudiant" class="auth-raccourci">
+    <i class="ri-user-3-line"></i>
+    <span class="flex-grow-1"><strong>Créer mon compte candidat</strong><small>Étudiant, jeune diplômé ou professionnel</small></span>
+    <i class="ri-arrow-right-s-line"></i>
+  </a>
+  <p class="auth-mention">Vous recrutez ? <a routerLink="/pro/inscription" class="auth-lien">Espace professionnel</a></p>
+  }
+  @case ('pro') {
+  <div class="auth-separateur">Votre entreprise n'est pas encore inscrite ?</div>
+  <a routerLink="/pro/inscription" class="auth-raccourci">
+    <i class="ri-building-4-line"></i>
+    <span class="flex-grow-1"><strong>Inscrire mon entreprise</strong><small>Gratuit, compte vérifié par notre équipe</small></span>
+    <i class="ri-arrow-right-s-line"></i>
+  </a>
+  <p class="auth-mention">Vous cherchez un stage ou un emploi ? <a routerLink="/connexion" class="auth-lien">Espace candidat</a></p>
+  }
+  @case ('admin') {
+  <p class="auth-mention"><i class="ri-lock-2-line"></i> Toutes les connexions sont protégées par un code envoyé par email.</p>
+  }
+  }
 </app-auth-layout>

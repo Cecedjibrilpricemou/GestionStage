@@ -21,7 +21,7 @@
         <ul class="infos">
           <li><i class="ri-briefcase-4-line"></i> {{ e.secteur_activite }}</li>
           @if (e.localisation) { <li><i class="ri-map-pin-line"></i> {{ e.localisation }}</li> }
-          <li><i class="ri-checkbox-circle-line"></i> Entreprise vérifiée · inscrite en {{ e.created_at | date: 'MMMM yyyy' }}</li>
+          <li><i class="ri-verified-badge-fill gs-verifiee"></i> Entreprise vérifiée · inscrite en {{ e.created_at | date: 'MMMM yyyy' }}</li>
         </ul>
       </div>
       @if (e.linkedin || e.facebook || e.instagram) {

@@ -75,6 +75,18 @@ enum Role {
 export interface LoginUser {
     email: string
     password: string
+    /** Portail utilisé : candidat, pro ou admin (contrôlé par l'API) */
+    espace?: 'candidat' | 'pro' | 'admin'
+}
+
+/** Étape 1 de la connexion : mot de passe correct, code envoyé par email. */
+export interface DemandeOtp {
+    otp_requis: true
+    challenge: string
+    email_masque: string
+    /** secondes */
+    expire_dans: number
+    renvoi_dans: number
 }
 
 export type TokenUser = {
@@ -82,4 +94,6 @@ export type TokenUser = {
     expires_in: string | number
     role: string;
     email: string;
+    /** Entreprise : statut du dossier KYC (brouillon, en_cours, a_completer, valider, annuler) */
+    statut_entreprise?: string | null;
 }

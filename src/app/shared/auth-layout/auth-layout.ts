@@ -28,12 +28,14 @@ export interface ArgumentAuth {
   encapsulation: ViewEncapsulation.None,
   styleUrl: './auth-layout.css',
   template: `
-    <div class="auth-page">
+    <div class="auth-page" [class]="'theme-' + theme()">
       <!-- Panneau de marque -->
       <aside class="auth-marque" aria-hidden="false">
         <div class="auth-marque-haut">
           <a routerLink="/" class="auth-logo" aria-label="Retour à l'accueil"><app-logo [hauteur]="36" /></a>
+          @if (theme() !== 'admin') {
           <a routerLink="/" class="auth-retour"><i class="ri-arrow-left-line"></i><span>Accueil</span></a>
+          }
         </div>
 
         <div class="auth-marque-contenu">
@@ -73,6 +75,8 @@ export class AuthLayout {
   readonly accroche = input('');
   readonly description = input('');
   readonly arguments = input<ArgumentAuth[]>([]);
+  /** Identité visuelle du portail : candidat (par défaut), pro ou admin */
+  readonly theme = input<'candidat' | 'pro' | 'admin'>('candidat');
 }
 
 /** Robustesse d'un mot de passe : 0 à 4 (longueur, chiffres, majuscules, symboles). */

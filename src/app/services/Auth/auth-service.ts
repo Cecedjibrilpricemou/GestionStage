@@ -3,7 +3,8 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, finalize, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { LoginUser, TokenUser } from '../../models/user/user-model';
+import { DemandeOtp, LoginUser, TokenUser } from '../../models/user/user-model';
+import { pageConnexionDuRole } from '../../shared/connexion';
 
 /** Clés utilisées dans le localStorage (centralisées pour éviter les fautes). */
 const CLES = {
@@ -11,6 +12,7 @@ const CLES = {
   role: 'user_role',
   email: 'user_email',
   expiration: 'token_expires_at',
+  statutEntreprise: 'statut_entreprise',
 } as const;
 
 /** Informations de session conservées côté navigateur. */
@@ -45,19 +47,54 @@ export class AuthService {
   readonly session = this._session.asReadonly();
   readonly estConnecte = computed(() => this._session() !== null);
 
-  /** Connexion : enregistre token, rôle, email et date d'expiration. */
-  loginUser(user: LoginUser): Observable<TokenUser> {
-    return this.httpClient.post<TokenUser>(`${this.apiUrl}/login`, user).pipe(
-      tap((reponse) => {
-        this.setToken(reponse.access_token);
-        this.setRole(reponse.role);
-        localStorage.setItem(CLES.email, reponse.email);
-        // expires_in est en secondes -> on stocke l'instant d'expiration (ms)
-        const dureeMs = Number(reponse.expires_in) * 1000;
-        localStorage.setItem(CLES.expiration, String(Date.now() + dureeMs));
-        this._session.set({ email: reponse.email, role: reponse.role });
-      })
+  /**
+   * Connexion, étape 1 : vérifie le mot de passe. L'API ne renvoie pas
+   * encore de jeton mais un "challenge" : un code à 6 chiffres est envoyé
+   * par email (double authentification).
+   */
+  loginUser(user: LoginUser): Observable<DemandeOtp> {
+    return this.httpClient.post<DemandeOtp>(`${this.apiUrl}/login`, user);
+  }
+
+  /** Connexion, étape 2 : le code reçu par email ouvre la session. */
+  verifierOtp(challenge: string, code: string): Observable<TokenUser> {
+    return this.httpClient.post<TokenUser>(`${this.apiUrl}/login/otp/verifier`, { challenge, code }).pipe(
+      tap((reponse) => this.ouvrirSession(reponse))
     );
+  }
+
+  /** Demande un nouveau code (possible après 60 s). */
+  renvoyerOtp(challenge: string): Observable<{ message: string; expire_dans: number; renvoi_dans: number; renvois_restants: number }> {
+    return this.httpClient.post<{ message: string; expire_dans: number; renvoi_dans: number; renvois_restants: number }>(
+      `${this.apiUrl}/login/otp/renvoyer`, { challenge }
+    );
+  }
+
+  /** Enregistre token, rôle, email et date d'expiration. */
+  private ouvrirSession(reponse: TokenUser): void {
+    this.setToken(reponse.access_token);
+    this.setRole(reponse.role);
+    localStorage.setItem(CLES.email, reponse.email);
+    // expires_in est en secondes -> on stocke l'instant d'expiration (ms)
+    const dureeMs = Number(reponse.expires_in) * 1000;
+    localStorage.setItem(CLES.expiration, String(Date.now() + dureeMs));
+    this.majStatutEntreprise(reponse.statut_entreprise ?? null);
+    this._session.set({ email: reponse.email, role: reponse.role });
+  }
+
+  /**
+   * KYC : statut du dossier de l'entreprise connectée. Tant qu'il n'est pas
+   * "valider", l'espace entreprise se limite à "Mon dossier" (simple confort
+   * d'affichage : l'API refuse de toute façon les actions réservées).
+   */
+  private readonly _statutEntreprise = signal<string | null>(localStorage.getItem(CLES.statutEntreprise));
+  readonly statutEntreprise = this._statutEntreprise.asReadonly();
+  readonly entrepriseValidee = computed(() => this._statutEntreprise() === 'valider');
+
+  majStatutEntreprise(statut: string | null): void {
+    if (statut) localStorage.setItem(CLES.statutEntreprise, statut);
+    else localStorage.removeItem(CLES.statutEntreprise);
+    this._statutEntreprise.set(statut);
   }
 
   /**
@@ -73,8 +110,9 @@ export class AuthService {
 
   /** Déconnexion locale + redirection (utilisée quand la session expire). */
   terminerSession(raison: 'expiree' | 'deconnexion' = 'deconnexion'): void {
+    const page = pageConnexionDuRole(this.getRole()); // portail du rôle, lu avant l'effacement
     this.clearSession();
-    this.router.navigate(['/authentification'], {
+    this.router.navigate([page], {
       queryParams: raison === 'expiree' ? { session: 'expiree' } : {},
     });
   }
@@ -125,6 +163,7 @@ export class AuthService {
     Object.values(CLES).forEach((cle) => localStorage.removeItem(cle));
     localStorage.removeItem('user_id'); // ancienne clé jamais remplie
     this._session.set(null);
+    this._statutEntreprise.set(null);
   }
 
   changerMotDePasse(data: { ancien_mot_de_passe: string; nouveau_mot_de_passe: string }) {
