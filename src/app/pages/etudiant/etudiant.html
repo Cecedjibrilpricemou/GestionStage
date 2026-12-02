@@ -1,25 +1,172 @@
-<app-auth-layout surtitre="Candidats" accroche="Lancez votre carrière, une candidature à la fois."
-  [arguments]="arguments">
+<app-auth-layout surtitre="Candidats" [accroche]="profil().titre" [arguments]="arguments">
 
   <h2 class="auth-titre">Créer mon compte</h2>
-  <p class="auth-sous-titre">Gratuit, en 30 secondes. Déjà inscrit ? <a routerLink="/connexion">Se connecter</a></p>
+  <p class="auth-sous-titre">Gratuit, en une minute. Déjà inscrit ? <a routerLink="/connexion">Se connecter</a></p>
 
   @if (erreur()) {
   <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() }}</span></div>
   }
 
-  <form [formGroup]="formulaire" (ngSubmit)="onsubmit()" novalidate>
+  <form [formGroup]="formulaire" (ngSubmit)="onsubmit()" novalidate [class]="'profil-' + type()">
     <span class="auth-label" id="libelle-profil">Je suis</span>
-    <div class="auth-choix" role="radiogroup" aria-labelledby="libelle-profil">
+    <div class="auth-choix choix-profil" role="radiogroup" aria-labelledby="libelle-profil">
       @for (t of TYPES_PROFIL; track t.valeur) {
       <input type="radio" [id]="'insc-' + t.valeur" formControlName="type_profil" [value]="t.valeur">
-      <label [for]="'insc-' + t.valeur">
+      <label [for]="'insc-' + t.valeur" [class]="'carte-' + t.valeur">
         <i [class]="t.icone" aria-hidden="true"></i>
         <span><strong>{{ t.libelle }}</strong><small class="d-block">{{ t.aide }}</small></span>
       </label>
       }
     </div>
 
+    <!-- Informations propres au profil choisi -->
+    <div class="panneau-profil" role="group" aria-labelledby="titre-profil">
+      <h3 class="titre-profil" id="titre-profil"><i [class]="profil().sectionIcone" aria-hidden="true"></i> {{ profil().section }}</h3>
+      <p class="accroche-profil">{{ profil().accroche }}</p>
+
+      <div class="auth-champ">
+        <label for="pays">Pays</label>
+        <div class="auth-saisie" [class.invalide]="invalide('pays')">
+          <i class="ri-earth-line" aria-hidden="true"></i>
+          <select id="pays" formControlName="pays" autocomplete="country-name">
+            <option value="" disabled>Choisir votre pays…</option>
+            @for (p of PAYS; track p) { <option [value]="p">{{ p }}</option> }
+          </select>
+        </div>
+        @if (invalide('pays')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Indiquez votre pays.</div> }
+      </div>
+
+      @switch (type()) {
+      @case ('etudiant') {
+      <div class="auth-champ">
+        <label for="universite">Université ou école</label>
+        <div class="auth-saisie" [class.invalide]="invalide('etablissement')">
+          <i class="ri-building-line" aria-hidden="true"></i>
+          <input id="universite" type="text" formControlName="etablissement" list="liste-universites"
+            placeholder="Nom complet de votre établissement" autocomplete="organization">
+          <datalist id="liste-universites">@for (u of suggestions(); track u) { <option [value]="u"></option> }</datalist>
+        </div>
+        @if (invalide('etablissement')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Indiquez votre université ou école.</div> }
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+          <div class="auth-champ mb-0">
+            <label for="faculte">Faculté</label>
+            <div class="auth-saisie" [class.invalide]="invalide('faculte')">
+              <i class="ri-community-line" aria-hidden="true"></i>
+              <input id="faculte" type="text" formControlName="faculte" placeholder="Ex : Faculté des sciences">
+            </div>
+            @if (invalide('faculte')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="auth-champ mb-0">
+            <label for="filiere">Filière</label>
+            <div class="auth-saisie" [class.invalide]="invalide('filiere')">
+              <i class="ri-book-2-line" aria-hidden="true"></i>
+              <input id="filiere" type="text" formControlName="filiere" placeholder="Ex : Génie informatique">
+            </div>
+            @if (invalide('filiere')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+          </div>
+        </div>
+      </div>
+      <div class="auth-champ">
+        <span class="auth-label" id="libelle-niveau">Niveau en cours</span>
+        <div class="segments" role="radiogroup" aria-labelledby="libelle-niveau" [class.invalide]="invalide('niveau_etude')">
+          @for (n of NIVEAUX_ETUDIANT; track n.valeur) {
+          <input type="radio" [id]="'niv-' + n.court" formControlName="niveau_etude" [value]="n.valeur">
+          <label [for]="'niv-' + n.court" [title]="n.valeur">{{ n.court }}</label>
+          }
+        </div>
+        @if (invalide('niveau_etude')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Choisissez votre niveau.</div> }
+      </div>
+      }
+
+      @case ('diplome') {
+      <div class="auth-champ">
+        <span class="auth-label" id="libelle-diplome">Diplôme obtenu</span>
+        <div class="segments" role="radiogroup" aria-labelledby="libelle-diplome" [class.invalide]="invalide('niveau_etude')">
+          @for (d of DIPLOMES; track d) {
+          <input type="radio" [id]="'dipl-' + d" formControlName="niveau_etude" [value]="d">
+          <label [for]="'dipl-' + d">{{ d }}</label>
+          }
+        </div>
+        @if (invalide('niveau_etude')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Choisissez votre diplôme.</div> }
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-sm-7">
+          <div class="auth-champ mb-0">
+            <label for="domaine-d">Domaine</label>
+            <div class="auth-saisie" [class.invalide]="invalide('domaine')">
+              <i class="ri-compass-3-line" aria-hidden="true"></i>
+              <input id="domaine-d" type="text" formControlName="domaine" list="liste-domaines" placeholder="Ex : Finance et comptabilité">
+            </div>
+            @if (invalide('domaine')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+          </div>
+        </div>
+        <div class="col-sm-5">
+          <div class="auth-champ mb-0">
+            <label for="annee">Année d'obtention</label>
+            <div class="auth-saisie" [class.invalide]="invalide('annee_diplome')">
+              <i class="ri-calendar-line" aria-hidden="true"></i>
+              <select id="annee" formControlName="annee_diplome">
+                <option value="" disabled>Année…</option>
+                @for (a of ANNEES; track a) { <option [value]="a">{{ a }}</option> }
+              </select>
+            </div>
+            @if (invalide('annee_diplome')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+          </div>
+        </div>
+      </div>
+      <div class="auth-champ">
+        <label for="ecole">Établissement <small class="fw-normal">facultatif</small></label>
+        <div class="auth-saisie">
+          <i class="ri-building-line" aria-hidden="true"></i>
+          <input id="ecole" type="text" formControlName="etablissement" list="liste-universites" placeholder="Université ou école du diplôme">
+          <datalist id="liste-universites">@for (u of suggestions(); track u) { <option [value]="u"></option> }</datalist>
+        </div>
+      </div>
+      }
+
+      @case ('professionnel') {
+      <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+          <div class="auth-champ mb-0">
+            <label for="domaine-p">Domaine</label>
+            <div class="auth-saisie" [class.invalide]="invalide('domaine')">
+              <i class="ri-compass-3-line" aria-hidden="true"></i>
+              <input id="domaine-p" type="text" formControlName="domaine" list="liste-domaines" placeholder="Ex : Informatique">
+            </div>
+            @if (invalide('domaine')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="auth-champ mb-0">
+            <label for="poste">Métier ou poste</label>
+            <div class="auth-saisie" [class.invalide]="invalide('poste')">
+              <i class="ri-user-settings-line" aria-hidden="true"></i>
+              <input id="poste" type="text" formControlName="poste" placeholder="Ex : Comptable" autocomplete="organization-title">
+            </div>
+            @if (invalide('poste')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+          </div>
+        </div>
+      </div>
+      <div class="auth-champ">
+        <span class="auth-label" id="libelle-exp">Années d'expérience</span>
+        <div class="segments" role="radiogroup" aria-labelledby="libelle-exp" [class.invalide]="invalide('experience')">
+          @for (e of EXPERIENCES; track e.valeur) {
+          <input type="radio" [id]="'exp-' + e.valeur" formControlName="experience" [value]="e.valeur">
+          <label [for]="'exp-' + e.valeur">{{ e.libelle }}</label>
+          }
+        </div>
+        @if (invalide('experience')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Choisissez une durée.</div> }
+      </div>
+      }
+      }
+      <datalist id="liste-domaines">@for (d of DOMAINES; track d) { <option [value]="d"></option> }</datalist>
+    </div>
+
+    <p class="auth-section">Vos accès</p>
     <div class="auth-champ">
       <label for="email">Adresse email</label>
       <div class="auth-saisie" [class.invalide]="invalide('email')">
@@ -59,10 +206,10 @@
       @if (envoiEnCours()) {
       <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Création du compte…
       } @else {
-      Créer mon compte <i class="ri-arrow-right-line"></i>
+      {{ profil().bouton }} <i class="ri-arrow-right-line"></i>
       }
     </button>
-    <p class="auth-mention">Vous complèterez votre profil et votre CV juste après.</p>
+    <p class="auth-mention">Vous complèterez votre identité et votre CV juste après.</p>
   </form>
 
   <div class="auth-separateur">Vous recrutez ?</div>

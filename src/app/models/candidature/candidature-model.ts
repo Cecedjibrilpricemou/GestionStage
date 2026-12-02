@@ -38,6 +38,8 @@ export interface CandidatureModel {
             etablissement?: string | null; telephone?: string | null
             type_profil?: string | null; ville?: string | null; competences?: string[] | null
             disponibilite?: string | null; presentation?: string | null
+            pays?: string | null; faculte?: string | null; domaine?: string | null; annee_diplome?: number | null
+            poste?: string | null; experience?: string | null
         } | null
     }
 }

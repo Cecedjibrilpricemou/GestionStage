@@ -73,34 +73,103 @@
     <div class="col-md-4">
       <label class="form-label" for="telephone">Téléphone</label>
       <input id="telephone" type="tel" formControlName="telephone" class="form-control"
-        [class.is-invalid]="champInvalide('telephone')" placeholder="+224 620 00 00 00" autocomplete="tel">
+        [class.is-invalid]="champInvalide('telephone')" placeholder="Indicatif et numéro, ex. +221 77 000 00 00" autocomplete="tel">
       @if (champInvalide('telephone')) { <div class="invalid-feedback">Numéro invalide (chiffres, + et espaces).</div> }
     </div>
   </div>
 
-  <h5 class="section-form"><i class="ri-graduation-cap-line"></i> Formation
-    @if (!parcoursObligatoire()) { <span class="facultatif">facultatif</span> }</h5>
+  <h5 class="section-form"><i [class]="profil().sectionIcone"></i> {{ profil().section }}</h5>
   <div class="row g-3 mb-4">
     <div class="col-md-4">
-      <label class="form-label" for="niveau">Niveau d'étude @if (parcoursObligatoire()) { <span class="text-danger">*</span> }</label>
-      <select id="niveau" formControlName="niveau_etude" class="form-select" [class.is-invalid]="champInvalide('niveau_etude')">
+      <label class="form-label" for="pays">Pays <span class="text-danger">*</span></label>
+      <select id="pays" formControlName="pays" class="form-select" [class.is-invalid]="champInvalide('pays')">
         <option value="">Choisir…</option>
-        @for (n of niveaux; track n) { <option [value]="n">{{ n }}</option> }
+        @for (p of PAYS; track p) { <option [value]="p">{{ p }}</option> }
       </select>
-      @if (champInvalide('niveau_etude')) { <div class="invalid-feedback">Ce champ est requis.</div> }
+      @if (champInvalide('pays')) { <div class="invalid-feedback">Indiquez votre pays.</div> }
+    </div>
+
+    @switch (typeProfil()) {
+    @case ('etudiant') {
+    <div class="col-md-8">
+      <label class="form-label" for="etablissement">Université ou école <span class="text-danger">*</span></label>
+      <input id="etablissement" type="text" formControlName="etablissement" class="form-control"
+        [class.is-invalid]="champInvalide('etablissement')" placeholder="Nom complet de votre établissement">
+      @if (champInvalide('etablissement')) { <div class="invalid-feedback">L'établissement est requis.</div> }
     </div>
     <div class="col-md-4">
-      <label class="form-label" for="filiere">Filière @if (parcoursObligatoire()) { <span class="text-danger">*</span> }</label>
+      <label class="form-label" for="faculte">Faculté <span class="text-danger">*</span></label>
+      <input id="faculte" type="text" formControlName="faculte" class="form-control"
+        [class.is-invalid]="champInvalide('faculte')" placeholder="Ex : Faculté des sciences">
+      @if (champInvalide('faculte')) { <div class="invalid-feedback">La faculté est requise.</div> }
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="filiere">Filière <span class="text-danger">*</span></label>
       <input id="filiere" type="text" formControlName="filiere" class="form-control"
         [class.is-invalid]="champInvalide('filiere')" placeholder="Ex : Génie informatique">
       @if (champInvalide('filiere')) { <div class="invalid-feedback">La filière est requise.</div> }
     </div>
     <div class="col-md-4">
-      <label class="form-label" for="etablissement">Établissement @if (parcoursObligatoire()) { <span class="text-danger">*</span> }</label>
-      <input id="etablissement" type="text" formControlName="etablissement" class="form-control"
-        [class.is-invalid]="champInvalide('etablissement')" placeholder="Ex : IST Mamou">
-      @if (champInvalide('etablissement')) { <div class="invalid-feedback">L'établissement est requis.</div> }
+      <label class="form-label" for="niveau">Niveau en cours <span class="text-danger">*</span></label>
+      <select id="niveau" formControlName="niveau_etude" class="form-select" [class.is-invalid]="champInvalide('niveau_etude')">
+        <option value="">Choisir…</option>
+        @for (n of NIVEAUX_ETUDIANT; track n.valeur) { <option [value]="n.valeur">{{ n.valeur }}</option> }
+      </select>
+      @if (champInvalide('niveau_etude')) { <div class="invalid-feedback">Ce champ est requis.</div> }
     </div>
+    }
+    @case ('diplome') {
+    <div class="col-md-4">
+      <label class="form-label" for="diplome">Diplôme obtenu <span class="text-danger">*</span></label>
+      <select id="diplome" formControlName="niveau_etude" class="form-select" [class.is-invalid]="champInvalide('niveau_etude')">
+        <option value="">Choisir…</option>
+        @for (d of DIPLOMES; track d) { <option [value]="d">{{ d }}</option> }
+      </select>
+      @if (champInvalide('niveau_etude')) { <div class="invalid-feedback">Ce champ est requis.</div> }
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="annee">Année d'obtention <span class="text-danger">*</span></label>
+      <select id="annee" formControlName="annee_diplome" class="form-select" [class.is-invalid]="champInvalide('annee_diplome')">
+        <option value="">Choisir…</option>
+        @for (a of ANNEES; track a) { <option [value]="a">{{ a }}</option> }
+      </select>
+      @if (champInvalide('annee_diplome')) { <div class="invalid-feedback">Ce champ est requis.</div> }
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="domaine">Domaine <span class="text-danger">*</span></label>
+      <input id="domaine" type="text" formControlName="domaine" class="form-control" list="liste-domaines"
+        [class.is-invalid]="champInvalide('domaine')" placeholder="Ex : Finance et comptabilité">
+      @if (champInvalide('domaine')) { <div class="invalid-feedback">Le domaine est requis.</div> }
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="etablissement-d">Établissement <span class="facultatif">facultatif</span></label>
+      <input id="etablissement-d" type="text" formControlName="etablissement" class="form-control" placeholder="Université ou école du diplôme">
+    </div>
+    }
+    @case ('professionnel') {
+    <div class="col-md-8">
+      <label class="form-label" for="poste">Métier ou poste <span class="text-danger">*</span></label>
+      <input id="poste" type="text" formControlName="poste" class="form-control"
+        [class.is-invalid]="champInvalide('poste')" placeholder="Ex : Comptable">
+      @if (champInvalide('poste')) { <div class="invalid-feedback">Le métier est requis.</div> }
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="domaine-p">Domaine <span class="text-danger">*</span></label>
+      <input id="domaine-p" type="text" formControlName="domaine" class="form-control" list="liste-domaines"
+        [class.is-invalid]="champInvalide('domaine')" placeholder="Ex : Informatique">
+      @if (champInvalide('domaine')) { <div class="invalid-feedback">Le domaine est requis.</div> }
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="experience">Années d'expérience <span class="text-danger">*</span></label>
+      <select id="experience" formControlName="experience" class="form-select" [class.is-invalid]="champInvalide('experience')">
+        <option value="">Choisir…</option>
+        @for (e of EXPERIENCES; track e.valeur) { <option [value]="e.valeur">{{ e.libelle }}</option> }
+      </select>
+      @if (champInvalide('experience')) { <div class="invalid-feedback">Ce champ est requis.</div> }
+    </div>
+    }
+    }
+    <datalist id="liste-domaines">@for (d of DOMAINES; track d) { <option [value]="d"></option> }</datalist>
   </div>
 
   <h5 class="section-form"><i class="ri-lightbulb-flash-line"></i> Compétences et disponibilité</h5>
@@ -118,7 +187,7 @@
     </div>
     <div class="col-md-6">
       <label class="form-label" for="ville">Ville</label>
-      <input id="ville" type="text" formControlName="ville" class="form-control" placeholder="Ex : Conakry" maxlength="100" autocomplete="address-level2">
+      <input id="ville" type="text" formControlName="ville" class="form-control" placeholder="Ex : Dakar, Abidjan, Conakry…" maxlength="100" autocomplete="address-level2">
     </div>
     <div class="col-md-6">
       <label class="form-label" for="disponibilite">Disponibilité</label>

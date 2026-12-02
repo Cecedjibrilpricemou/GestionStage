@@ -26,7 +26,7 @@
       <thead>
         <tr>
           <th scope="col">Étudiant</th>
-          <th scope="col">Formation</th>
+          <th scope="col">Profil</th>
           <th scope="col">Candidatures</th>
           <th scope="col">Inscription</th>
           <th scope="col" class="text-end">Actions</th>
@@ -37,8 +37,8 @@
         <tr>
           <td><div class="titre">{{ nom(e) }}</div><div class="meta">{{ e.email }}</div></td>
           <td>
-            <div>{{ e.profile?.filiere || '—' }}</div>
-            <div class="meta">{{ e.profile?.niveau_etude }}@if (e.profile?.etablissement) { · {{ e.profile?.etablissement }} }</div>
+            <div>{{ libelleTypeProfil(e.profile?.type_profil) }}@if (e.profile?.pays) { <span class="meta"> · {{ e.profile?.pays }}</span> }</div>
+            <div class="meta">{{ resume(e.profile) || '—' }}</div>
           </td>
           <td><span class="fw-semibold">{{ e.candidatures_count ?? 0 }}</span><span class="meta ms-1">candidature(s)</span></td>
           <td class="meta text-nowrap">{{ e.created_at | date: 'dd/MM/yyyy' }}</td>

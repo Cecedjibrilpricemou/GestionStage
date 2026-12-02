@@ -4,7 +4,12 @@ import { UserService } from '../../services/user/user-service';
 import { NotificationService } from '../../services/notification/notification-service';
 import { enregistrerFichier } from '../../services/candidature/candidature-service';
 import { messageErreurApi } from '../../shared/statut-candidature';
-import { TYPES_PROFIL } from '../../shared/type-offre';
+import { DOMAINES, TYPES_PROFIL } from '../../shared/type-offre';
+import {
+  anneesDiplome, CHAMPS_FACULTATIFS, CHAMPS_PAR_TYPE, DIPLOMES, EXPERIENCES, NIVEAUX_ETUDIANT, PAYS, PROFILS, TypeProfil,
+} from '../../shared/profil-candidat';
+
+const CHAMPS_PROFIL = ['etablissement', 'faculte', 'filiere', 'niveau_etude', 'domaine', 'annee_diplome', 'poste', 'experience'];
 import { erreurFichierCv } from '../../shared/fichier-cv';
 
 const COMPETENCES_MAX = 20;
@@ -13,7 +18,7 @@ const PRESENTATION_MAX = 1500;
 /**
  * Profil du candidat.
  * Lot 3 :
- *  - le téléphone accepte le format international (+224 620 00 00 00) ;
+ *  - le téléphone accepte le format international (indicatif + numéro) ;
  *  - retours visibles : chargement, enregistrement, succès / erreur ;
  *  - les champs vides renvoyés par l'API (null) ne cassent plus le formulaire.
  *
@@ -40,16 +45,29 @@ export class Profil implements OnInit {
   readonly TYPES_PROFIL = TYPES_PROFIL;
   readonly PRESENTATION_MAX = PRESENTATION_MAX;
 
-  readonly niveaux = ['Bac', 'Licence 1', 'Licence 2', 'Licence 3', 'Master 1', 'Master 2', 'Doctorat', 'Autre'];
+  readonly PAYS = PAYS;
+  readonly NIVEAUX_ETUDIANT = NIVEAUX_ETUDIANT;
+  readonly DIPLOMES = DIPLOMES;
+  readonly EXPERIENCES = EXPERIENCES;
+  readonly DOMAINES = DOMAINES;
+  readonly ANNEES = anneesDiplome();
+  readonly PROFILS = PROFILS;
   readonly disponibilites = ['Immédiate', 'Sous 1 mois', 'Sous 3 mois', 'Pendant les vacances', 'Week-ends uniquement'];
 
   profilForm: FormGroup = this.fb.group({
     type_profil: ['etudiant'],
     nom: ['', Validators.required],
     prenom: ['', Validators.required],
+    // Informations propres au type (activées selon le profil choisi)
+    pays: ['', Validators.required],
     niveau_etude: [''],
-    filiere: [''],
-    etablissement: [''],
+    filiere: ['', Validators.maxLength(150)],
+    faculte: ['', Validators.maxLength(150)],
+    etablissement: ['', Validators.maxLength(150)],
+    domaine: ['', Validators.maxLength(100)],
+    annee_diplome: [''],
+    poste: ['', Validators.maxLength(150)],
+    experience: [''],
     sexe: ['', Validators.required],
     age: [null as number | null, [Validators.min(14), Validators.max(100)]],
     // Même règle que l'API : chiffres et espaces, "+" optionnel, 8 à 20 caractères
@@ -68,9 +86,9 @@ export class Profil implements OnInit {
   readonly cvEnCours = signal(false);
   readonly erreurCv = signal<string | null>(null);
 
-  /** Le parcours scolaire n'est exigé que pour un étudiant ou un jeune diplômé */
-  readonly typeProfil = signal<string>('etudiant');
-  readonly parcoursObligatoire = computed(() => this.typeProfil() !== 'professionnel');
+  /** Type de profil : décide des champs du parcours affichés et exigés */
+  readonly typeProfil = signal<TypeProfil>('etudiant');
+  readonly profil = computed(() => PROFILS[this.typeProfil()]);
 
   ngOnInit(): void {
     this.profilForm.get('type_profil')!.valueChanges.subscribe((t) => this.appliquerType(t));
@@ -83,8 +101,11 @@ export class Profil implements OnInit {
           Object.entries(reste).map(([cle, valeur]) => [cle, valeur ?? (cle === 'age' ? null : '')])
         );
         if (!propre['type_profil']) propre['type_profil'] = 'etudiant';
-        this.profilForm.patchValue(propre);
-        this.appliquerType(propre['type_profil'] as string);
+        // Valeur héritée de l'ancien formulaire (ex. "Bac") : à choisir à nouveau
+        const niveaux = propre['type_profil'] === 'diplome' ? DIPLOMES : NIVEAUX_ETUDIANT.map((n) => n.valeur);
+        if (!niveaux.includes(propre['niveau_etude'] as string)) propre['niveau_etude'] = '';
+        this.profilForm.patchValue(propre, { emitEvent: false });
+        this.appliquerType(propre['type_profil'] as TypeProfil, false);
         this.competences.set(competences ?? []);
         this.aUnCv.set(!!a_un_cv);
         this.chargement.set(false);
@@ -93,11 +114,26 @@ export class Profil implements OnInit {
     });
   }
 
-  private appliquerType(type: string): void {
+  /**
+   * Active les champs du type choisi (obligatoires sauf exception) et désactive
+   * les autres : ils ne sont pas envoyés, l'API les vide au changement de type.
+   */
+  private appliquerType(type: TypeProfil, changement = true): void {
+    const ancien = this.typeProfil();
     this.typeProfil.set(type);
-    for (const nom of ['niveau_etude', 'filiere', 'etablissement']) {
+    const utiles = CHAMPS_PAR_TYPE[type];
+    const facultatifs = CHAMPS_FACULTATIFS[type] ?? [];
+    for (const nom of CHAMPS_PROFIL) {
       const champ = this.profilForm.get(nom)!;
-      champ.setValidators(type === 'professionnel' ? [] : [Validators.required]);
+      if (utiles.includes(nom)) {
+        champ.enable({ emitEvent: false });
+        if (facultatifs.includes(nom)) champ.removeValidators(Validators.required);
+        else champ.addValidators(Validators.required);
+      } else {
+        champ.disable({ emitEvent: false });
+      }
+      // Étudiant <-> diplômé : le niveau n'a pas les mêmes valeurs
+      if (changement && nom === 'niveau_etude' && ancien !== type) champ.setValue('', { emitEvent: false });
       champ.updateValueAndValidity({ emitEvent: false });
     }
   }
@@ -147,9 +183,11 @@ export class Profil implements OnInit {
     }
 
     // Les champs facultatifs vides sont envoyés à null (pour pouvoir les effacer)
+    // .value : seulement les champs actifs (ceux du type choisi)
     const valeurs: Record<string, unknown> = Object.fromEntries(
       Object.entries(this.profilForm.value).map(([cle, v]) => [cle, v === '' ? null : v])
     );
+    if (valeurs['annee_diplome']) valeurs['annee_diplome'] = Number(valeurs['annee_diplome']);
     valeurs['competences'] = this.competences();
 
     this.enregistrement.set(true);

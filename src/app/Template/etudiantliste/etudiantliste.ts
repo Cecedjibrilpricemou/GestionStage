@@ -13,12 +13,18 @@ import { messageErreurApi } from '../../shared/statut-candidature';
  * si un étudiant n'avait pas de profil (item.profile.nom sur null).
  * Maintenant : formation, nombre de candidatures, recherche, suppression.
  */
+import { libelleTypeProfil } from '../../shared/type-offre';
+import { resumeProfil } from '../../shared/profil-candidat';
+
 @Component({
   selector: 'app-etudiantliste',
   imports: [DatePipe, Confirmation],
   templateUrl: './etudiantliste.html',
 })
 export class Etudiantliste implements OnInit {
+  readonly libelleTypeProfil = libelleTypeProfil;
+  readonly resume = resumeProfil;
+
   private etudiantService = inject(EtudiantService);
   private userService = inject(UserService);
   private notifications = inject(NotificationService);

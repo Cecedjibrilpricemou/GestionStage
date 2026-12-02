@@ -44,10 +44,10 @@ export interface ParametresSite {
  * est injoignable). Identiques aux défauts de l'API.
  */
 export const PARAMETRES_PAR_DEFAUT: ParametresSite = {
-  nom_plateforme: 'DevStage',
-  slogan: 'Stages et premiers emplois en Guinée',
-  description_courte: 'La plateforme guinéenne qui rapproche étudiants, jeunes diplômés et entreprises autour des stages et des premiers emplois.',
-  titre_onglet: 'DevStage — Stages et emplois en Guinée',
+  nom_plateforme: 'EmploiStage',
+  slogan: 'Stages et premiers emplois en Afrique',
+  description_courte: 'La plateforme panafricaine qui rapproche étudiants, jeunes diplômés et entreprises autour des stages et des premiers emplois.',
+  titre_onglet: 'EmploiStage — Stages et emplois en Afrique',
   logo_url: null,
   telephone: '+224 627 08 26 01',
   email_contact: 'DevStage@gmail.com',
