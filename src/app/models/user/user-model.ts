@@ -19,7 +19,8 @@ export interface ProfilUtilisateur {
     filiere: string | null;
     etablissement: string | null;
     sexe: string | null;
-    age: number | null;
+    /** AAAA-MM-JJ — jamais montrée aux entreprises */
+    date_naissance?: string | null;
     telephone: string | null;
     /** Priorité 2 : profil enrichi */
     type_profil?: 'etudiant' | 'diplome' | 'professionnel' | null;
