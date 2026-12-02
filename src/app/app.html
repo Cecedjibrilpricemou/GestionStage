@@ -1,3 +1,6 @@
+@if (preproduction()) {
+<div class="bandeau-preprod" role="note"><i class="ri-flask-line"></i> Préproduction : données de test, les emails partent vers l'équipe</div>
+}
 <router-outlet></router-outlet>
 <!-- Notifications globales (succès / erreurs) -->
 <app-toasts></app-toasts>

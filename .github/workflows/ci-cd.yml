@@ -1,14 +1,20 @@
 # ---------------------------------------------------------------------------
 # CI/CD du front (Angular)
 #
-# Sur chaque pull request vers main et chaque push sur main :
+# Deux environnements (point 10) :
+#   - develop -> PRÉPRODUCTION (preprod.votre-domaine.com)
+#   - main    -> PRODUCTION
+#
+# Sur chaque pull request et chaque push vers develop ou main :
 #   1. build     : build de production (erreurs de types et de templates
 #                  bloquantes) + dépendances vulnérables livrées au navigateur
 #   2. securite  : Semgrep (failles dans le code) + Gitleaks (secrets commités)
 #   3. sonarqube : analyse et "quality gate" (si SONAR_TOKEN est configuré)
-# Puis, uniquement sur push sur main et si tout est vert :
-#   4. image     : l'image Docker de production se construit et sert l'application
-#   5. deploiement via l'API de Dokploy (si la variable DEPLOY_ACTIVE vaut "true")
+# Puis, uniquement sur push et si tout est vert :
+#   4. image     : l'image Docker se construit et sert l'application
+#   5. deploiement via l'API de Dokploy :
+#        develop -> préproduction (si la variable DEPLOY_PREPROD_ACTIVE vaut "true")
+#        main    -> production    (si la variable DEPLOY_ACTIVE vaut "true")
 #
 # Secrets et préparation du VPS : voir deploy/README.md du dépôt de l'API.
 # ---------------------------------------------------------------------------
@@ -16,9 +22,9 @@ name: CI/CD Front
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   push:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
 
 permissions:
@@ -105,6 +111,11 @@ jobs:
           curl -fsS http://127.0.0.1:8080/ | grep -q 'ng-server-context' || { docker logs front-ci; exit 1; }
           # Espace connecté : rendu dans le navigateur, l'application est bien servie
           curl -fsS http://127.0.0.1:8080/connexion | grep -q '<app-root' || { docker logs front-ci; exit 1; }
+          # Préproduction (INDEXATION=non) : robots exclus et en-tête noindex
+          docker run -d --name front-preprod -e INDEXATION=non -p 8081:8080 gestionstage-front:ci
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8081/robots.txt > /dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8081/robots.txt | grep -q 'Disallow: /$' || { docker logs front-preprod; exit 1; }
+          curl -fsSI http://127.0.0.1:8081/connexion | grep -qi 'x-robots-tag: noindex' || { docker logs front-preprod; exit 1; }
 
   deploiement:
     name: Déploiement (Dokploy)
@@ -121,6 +132,28 @@ jobs:
           DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
           DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
           APPLICATION_ID: ${{ secrets.DOKPLOY_FRONT_APPLICATION_ID }}
+        run: |
+          code=$(curl -sS -o reponse.json -w '%{http_code}' -X POST "$DOKPLOY_URL/api/application.deploy" \
+            -H "x-api-key: $DOKPLOY_API_KEY" -H "Content-Type: application/json" \
+            -d "{\"applicationId\": \"$APPLICATION_ID\"}")
+          echo "Dokploy a répondu $code"
+          [ "$code" -ge 200 ] && [ "$code" -lt 300 ] || { cat reponse.json; exit 1; }
+
+  deploiement-preprod:
+    name: Déploiement préproduction (Dokploy)
+    runs-on: ubuntu-latest
+    needs: [build, securite, sonarqube, image]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop' && vars.DEPLOY_PREPROD_ACTIVE == 'true'
+    environment: preproduction
+    concurrency:
+      group: deploiement-front-preprod
+      cancel-in-progress: false
+    steps:
+      - name: Déclencher le déploiement de la préproduction sur Dokploy
+        env:
+          DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
+          DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+          APPLICATION_ID: ${{ secrets.DOKPLOY_PREPROD_FRONT_APPLICATION_ID }}
         run: |
           code=$(curl -sS -o reponse.json -w '%{http_code}' -X POST "$DOKPLOY_URL/api/application.deploy" \
             -H "x-api-key: $DOKPLOY_API_KEY" -H "Content-Type: application/json" \

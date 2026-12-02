@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { ParametresService } from './services/parametres/parametres-service';
 import { RouterOutlet } from '@angular/router';
 import { Toasts } from './shared/toasts/toasts';
 
@@ -14,4 +15,8 @@ import { Toasts } from './shared/toasts/toasts';
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App {}
+export class App {
+  /** Point 10 : bandeau visible partout en préproduction (évite de confondre avec la production) */
+  private readonly parametres = inject(ParametresService);
+  readonly preproduction = computed(() => this.parametres.p().environnement === 'staging');
+}
