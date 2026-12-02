@@ -2,10 +2,12 @@ import { ApplicationConfig, ErrorHandler, LOCALE_ID, inject, provideAppInitializ
 import { registerLocaleData } from '@angular/common';
 import localeFr from '@angular/common/locales/fr';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 
 import { routes } from './app.routes';
 import { authInterceptor } from './interceptors/auth-interceptor';
+import { apiServeurInterceptor } from './interceptors/api-serveur';
+import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { ParametresService } from './services/parametres/parametres-service';
 import { Surveillance } from './shared/surveillance';
 
@@ -22,7 +24,10 @@ export const appConfig: ApplicationConfig = {
       // étudiant) et remonte en haut de page à chaque changement d'écran.
       withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' })
     ),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    // Point 2 : fetch (requis par le rendu serveur) ; côté serveur, l'API est appelée en adresse absolue
+    provideHttpClient(withFetch(), withInterceptors([authInterceptor, apiServeurInterceptor])),
+    // Point 2 : reprise de la page rendue par le serveur (les données déjà chargées ne sont pas redemandées)
+    provideClientHydration(withEventReplay()),
     { provide: LOCALE_ID, useValue: 'fr' },
     // Paramètres du site (nom, contact, textes...) chargés au démarrage
     provideAppInitializer(() => inject(ParametresService).charger()),

@@ -1,7 +1,8 @@
 import {
-  AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, computed, inject, signal,
+  AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, PLATFORM_ID, computed, inject, signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, isPlatformBrowser } from '@angular/common';
+import { Seo } from '../../shared/seo';
 import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { catchError, forkJoin, of } from 'rxjs';
@@ -47,6 +48,9 @@ import { infoMode, LieuOffrePipe, MODES_TRAVAIL, MontantPipe } from '../../share
 @Component({
   selector: 'app-acceuil',
   standalone: true,
+  // Point 2 : la page est rendue par le serveur (robots), puis redessinée dans le
+  // navigateur, qui connaît la session (Se connecter / Mon espace)
+  host: { ngSkipHydration: 'true' },
   imports: [RouterLink, ReactiveFormsModule, DatePipe, Logo, LieuOffrePipe],
   templateUrl: './acceuil.html',
   styleUrl: './acceuil.css',
@@ -54,6 +58,8 @@ import { infoMode, LieuOffrePipe, MODES_TRAVAIL, MontantPipe } from '../../share
 export class Acceuil implements OnInit, AfterViewInit, OnDestroy {
   private offreService = inject(OffreService);
   private messageService = inject(Messagesservice);
+  private seo = inject(Seo);
+  private navigateur = isPlatformBrowser(inject(PLATFORM_ID));
   private notifications = inject(NotificationService);
   private etudiantService = inject(EtudiantService);
   private entrepriseService = inject(EntrepriseService);
@@ -160,6 +166,17 @@ export class Acceuil implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit(): void {
     this.chargerOffres();
+    // Point 2 : description et aperçu de partage de la page d'accueil
+    const p = this.p();
+    this.seo.definir({ titre: p.titre_onglet, titreComplet: true, description: p.description_courte, chemin: '/' }, p.nom_plateforme);
+    this.seo.donneesStructurees('ld-site', {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: p.nom_plateforme,
+      url: this.seo.origine() + '/',
+      description: p.description_courte,
+      inLanguage: 'fr',
+    });
   }
 
   chargerOffres(): void {
@@ -243,10 +260,12 @@ export class Acceuil implements OnInit, AfterViewInit, OnDestroy {
   /** Barre de navigation : transparente sur le bandeau, colorée après 50 px */
   @HostListener('window:scroll')
   surDefilement(): void {
+    if (!this.navigateur) return;
     this.navCollante.set(window.scrollY >= 50);
   }
 
   ngAfterViewInit(): void {
+    if (!this.navigateur) return; // rien à animer pendant le rendu serveur
     this.surDefilement();
     this.demarrerEtoiles();
   }
