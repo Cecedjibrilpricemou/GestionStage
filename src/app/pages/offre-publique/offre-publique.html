@@ -18,6 +18,9 @@
     <div class="container">
       <div class="d-flex flex-wrap gap-2 mb-3">
         <span [class]="type().badge + ' sur-fonce'"><i [class]="type().icone"></i>{{ type().libelle }}</span>
+        @if (o.mode_travail && o.mode_travail !== 'sur_site') {
+        <span class="badge-type sur-fonce"><i [class]="infoMode(o.mode_travail).icone"></i>{{ infoMode(o.mode_travail).libelle }}</span>
+        }
         <span [class]="statut().badge"><i [class]="statut().icone"></i>{{ statut().libelle }}</span>
       </div>
       <h1>{{ o.titre }}</h1>
@@ -26,11 +29,11 @@
         <i class="ri-verified-badge-fill gs-verifiee" title="Entreprise vérifiée" aria-label="Entreprise vérifiée"></i>
       </a>
       <ul class="infos">
-        <li><i class="ri-map-pin-line"></i> {{ o.location }}</li>
+        <li><i class="ri-map-pin-line"></i> {{ o | lieuOffre }}</li>
         <li><i class="ri-time-line"></i> {{ o.duree }}</li>
         <li><i class="ri-calendar-line"></i> Du {{ o.date_debut | date: 'd MMM yyyy' }} au {{ o.date_fin | date: 'd MMM yyyy' }}</li>
         @if (o.salaire) {
-        <li><i class="ri-money-dollar-circle-line"></i> {{ o.salaire | number: '1.0-0' }} GNF{{ o.type === 'stage' ? ' de gratification' : '' }}</li>
+        <li><i class="ri-money-dollar-circle-line"></i> {{ o.salaire | montant: o.devise }}{{ o.type === 'stage' ? ' de gratification' : '' }}</li>
         }
       </ul>
     </div>

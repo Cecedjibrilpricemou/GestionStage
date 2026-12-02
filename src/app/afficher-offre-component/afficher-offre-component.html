@@ -13,11 +13,11 @@
       <span [class]="infoStatutOffre(o.statut).badge">{{ infoStatutOffre(o.statut).libelle }}</span>
       <h2 class="gs-titre-page mt-2">{{ o.titre }}</h2>
       <ul class="list-inline mb-0" style="color: var(--gs-texte-doux)">
-        <li class="list-inline-item me-3"><i class="ri-map-pin-line"></i> {{ o.location }}</li>
+        <li class="list-inline-item me-3"><i class="ri-map-pin-line"></i> {{ o | lieuOffre }}</li>
         <li class="list-inline-item me-3"><i class="ri-time-line"></i> {{ o.duree }}</li>
         <li class="list-inline-item me-3"><i class="ri-calendar-line"></i> {{ o.date_debut | date: 'dd/MM/yyyy' }} → {{ o.date_fin | date: 'dd/MM/yyyy' }}</li>
         <li class="list-inline-item"><i class="ri-money-dollar-circle-line"></i>
-          {{ o.salaire ? 'Gratification : ' + (o.salaire | number: '1.0-0') + ' GNF' : 'Gratification non précisée' }}</li>
+          {{ o.salaire ? 'Gratification : ' + (o.salaire | montant: o.devise) : 'Gratification non précisée' }}</li>
       </ul>
     </div>
     <div class="d-flex gap-2 align-self-start">

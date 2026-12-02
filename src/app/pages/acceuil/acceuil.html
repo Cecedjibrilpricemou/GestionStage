@@ -147,7 +147,7 @@
       <div class="entete-section">
         <span class="surtitre">Stages, emplois et missions</span>
         <h2 id="titre-offres">Les opportunités du moment</h2>
-        <p>Filtrez par type, mot-clé ou ville. Les offres ouvertes apparaissent en premier.</p>
+        <p>Filtrez par type, mot-clé, pays ou télétravail. Les offres ouvertes apparaissent en premier.</p>
       </div>
 
       <!-- Priorité 2 : filtre par type d'offre -->
@@ -165,15 +165,23 @@
         <div class="champ-filtre flex-grow-1">
           <i class="ri-search-line" aria-hidden="true"></i>
           <label for="filtre-recherche" class="visually-hidden">Mot-clé</label>
-          <input id="filtre-recherche" type="search" placeholder="Mot-clé : Angular, comptabilité, Kaloum Digital…"
+          <input id="filtre-recherche" type="search" placeholder="Mot-clé : Angular, comptabilité, Dakar…"
             [value]="recherche()" (input)="recherche.set($any($event.target).value); limite.set(8)">
         </div>
         <div class="champ-filtre">
-          <i class="ri-map-pin-line" aria-hidden="true"></i>
-          <label for="filtre-lieu" class="visually-hidden">Ville</label>
-          <select id="filtre-lieu" [value]="lieu()" (change)="lieu.set($any($event.target).value); limite.set(8)">
-            <option value="">Toutes les villes</option>
-            @for (l of lieux(); track l) { <option [value]="l">{{ l }}</option> }
+          <i class="ri-earth-line" aria-hidden="true"></i>
+          <label for="filtre-pays" class="visually-hidden">Pays</label>
+          <select id="filtre-pays" [value]="pays()" (change)="pays.set($any($event.target).value); limite.set(8)">
+            <option value="">Tous les pays</option>
+            @for (p of paysOffres(); track p) { <option [value]="p">{{ p }}</option> }
+          </select>
+        </div>
+        <div class="champ-filtre">
+          <i class="ri-home-wifi-line" aria-hidden="true"></i>
+          <label for="filtre-mode" class="visually-hidden">Mode de travail</label>
+          <select id="filtre-mode" [value]="mode()" (change)="mode.set($any($event.target).value); limite.set(8)">
+            <option value="">Sur site ou à distance</option>
+            @for (m of MODES_TRAVAIL; track m.valeur) { <option [value]="m.valeur">{{ m.libelle }}</option> }
           </select>
         </div>
         <label class="interrupteur">
@@ -223,14 +231,19 @@
                 <i [class]="infoStatutOffre(offre.statut).icone"></i>{{ infoStatutOffre(offre.statut).libelle }}
               </span>
             </div>
-            <span [class]="infoTypeOffre(offre.type).badge + ' align-self-start mb-2'">
-              <i [class]="infoTypeOffre(offre.type).icone"></i>{{ infoTypeOffre(offre.type).libelle }}
-            </span>
+            <div class="d-flex flex-wrap gap-1 mb-2">
+              <span [class]="infoTypeOffre(offre.type).badge">
+                <i [class]="infoTypeOffre(offre.type).icone"></i>{{ infoTypeOffre(offre.type).libelle }}
+              </span>
+              @if (offre.mode_travail && offre.mode_travail !== 'sur_site') {
+              <span class="badge-type badge-type-alternance"><i [class]="infoMode(offre.mode_travail).icone"></i>{{ infoMode(offre.mode_travail).libelle }}</span>
+              }
+            </div>
             <!-- Le titre mène à la page publique de l'offre (partageable) -->
             <h3 class="titre-offre"><a [routerLink]="['/offres', offre.id]" class="lien-etendu">{{ offre.titre }}</a></h3>
             <p class="entreprise-offre">{{ offre.entreprise_nom }}</p>
             <ul class="infos-offre">
-              <li><i class="ri-map-pin-line"></i> {{ offre.location }}</li>
+              <li><i class="ri-map-pin-line"></i> {{ offre | lieuOffre }}</li>
               <li><i class="ri-time-line"></i> {{ offre.duree }}</li>
               <li><i class="ri-calendar-line"></i> Dès le {{ offre.date_debut | date: 'd MMM yyyy' }}</li>
             </ul>

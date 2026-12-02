@@ -30,10 +30,28 @@
       <div class="invalid-feedback">Le titre est obligatoire.</div>
     </div>
     <div class="col-md-4">
-      <label for="location" class="form-label fw-semibold">Lieu <span class="text-danger">*</span></label>
+      <label for="pays" class="form-label fw-semibold">Pays <span class="text-danger">*</span></label>
+      <select id="pays" class="form-select" formControlName="pays" [class.is-invalid]="invalide('pays')">
+        <option value="" disabled>Choisir…</option>
+        @for (p of PAYS; track p) { <option [value]="p">{{ p }}</option> }
+      </select>
+      <div class="invalid-feedback">Le pays est obligatoire.</div>
+    </div>
+
+    <div class="col-md-8">
+      <span class="form-label fw-semibold d-block" id="libelle-mode">Mode de travail <span class="text-danger">*</span></span>
+      <div class="gs-choix" role="radiogroup" aria-labelledby="libelle-mode">
+        @for (m of MODES_TRAVAIL; track m.valeur) {
+        <input type="radio" [id]="'mode-' + m.valeur" formControlName="mode_travail" [value]="m.valeur">
+        <label [for]="'mode-' + m.valeur"><i [class]="m.icone"></i>{{ m.libelle }}</label>
+        }
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="location" class="form-label fw-semibold">Ville @if (!teletravail) { <span class="text-danger">*</span> } @else { <small class="fw-normal" style="color: var(--gs-gris)">facultatif</small> }</label>
       <input id="location" type="text" class="form-control" formControlName="location" [class.is-invalid]="invalide('location')"
-        placeholder="Ex : Plateau, Dakar">
-      <div class="invalid-feedback">Le lieu est obligatoire.</div>
+        [placeholder]="teletravail ? 'Facultatif en télétravail' : 'Ex : Plateau, Dakar'">
+      <div class="invalid-feedback">La ville est obligatoire (sauf en télétravail).</div>
     </div>
 
     <div class="col-md-6">
@@ -73,10 +91,15 @@
       <div class="invalid-feedback">Durée obligatoire (10 caractères max).</div>
     </div>
     <div class="col-md-3">
-      <label for="salaire" class="form-label fw-semibold">{{ libelleRemuneration }} (GNF)</label>
-      <input id="salaire" type="number" min="0" step="1000" class="form-control" formControlName="salaire"
-        [class.is-invalid]="invalide('salaire')" placeholder="Facultatif">
-      <div class="invalid-feedback">Montant invalide.</div>
+      <label for="salaire" class="form-label fw-semibold">{{ libelleRemuneration }}</label>
+      <div class="input-group">
+        <input id="salaire" type="number" min="0" step="1000" class="form-control" formControlName="salaire"
+          [class.is-invalid]="invalide('salaire')" placeholder="Facultatif">
+        <select class="form-select flex-grow-0 w-auto" formControlName="devise" aria-label="Devise">
+          @for (d of DEVISES; track d) { <option [value]="d">{{ libelleDevise(d) === d ? d : libelleDevise(d) + ' (' + d + ')' }}</option> }
+        </select>
+      </div>
+      <div class="invalid-feedback d-block" [class.d-none]="!invalide('salaire')">Montant invalide.</div>
     </div>
 
     <div class="col-12">

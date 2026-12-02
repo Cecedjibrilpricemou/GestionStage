@@ -1,0 +1,77 @@
+import { Pipe, PipeTransform } from '@angular/core';
+
+/**
+ * Offres panafricaines : mode de travail, devise selon le pays, affichage du
+ * lieu et de la rémunération. Mêmes valeurs que Offre::MODES / DEVISES (API).
+ */
+export type ModeTravail = 'sur_site' | 'hybride' | 'teletravail';
+
+export const MODES_TRAVAIL: { valeur: ModeTravail; libelle: string; icone: string }[] = [
+  { valeur: 'sur_site', libelle: 'Sur site', icone: 'ri-building-line' },
+  { valeur: 'hybride', libelle: 'Hybride', icone: 'ri-git-merge-line' },
+  { valeur: 'teletravail', libelle: 'Télétravail', icone: 'ri-home-wifi-line' },
+];
+
+export function infoMode(mode?: string | null) {
+  return MODES_TRAVAIL.find((m) => m.valeur === mode) ?? MODES_TRAVAIL[0];
+}
+
+/** Devise proposée par défaut selon le pays de l'offre */
+export const DEVISE_PAR_PAYS: Record<string, string> = {
+  'Bénin': 'XOF', 'Burkina Faso': 'XOF', "Côte d'Ivoire": 'XOF', 'Guinée-Bissau': 'XOF', 'Mali': 'XOF', 'Niger': 'XOF',
+  'Sénégal': 'XOF', 'Togo': 'XOF',
+  'Cameroun': 'XAF', 'Congo': 'XAF', 'Gabon': 'XAF', 'Guinée équatoriale': 'XAF', 'République centrafricaine': 'XAF', 'Tchad': 'XAF',
+  'Guinée': 'GNF', 'Nigeria': 'NGN', 'Ghana': 'GHS', 'Kenya': 'KES', 'Maroc': 'MAD', 'Algérie': 'DZD', 'Tunisie': 'TND',
+  'Égypte': 'EGP', 'Afrique du Sud': 'ZAR', 'RD Congo': 'CDF', 'Rwanda': 'RWF', 'Ouganda': 'UGX', 'Tanzanie': 'TZS',
+  'Éthiopie': 'ETB', 'Madagascar': 'MGA', 'Mauritanie': 'MRU', 'Sierra Leone': 'SLE', 'Libéria': 'LRD', 'Gambie': 'GMD',
+  'Cabo Verde': 'CVE', 'Burundi': 'BIF', 'Djibouti': 'DJF', 'Érythrée': 'ERN', 'Eswatini': 'SZL', 'Lesotho': 'LSL',
+  'Namibie': 'NAD', 'Botswana': 'BWP', 'Malawi': 'MWK', 'Mozambique': 'MZN', 'Zambie': 'ZMW', 'Angola': 'AOA',
+  'Comores': 'KMF', 'Maurice': 'MUR', 'Seychelles': 'SCR', 'Soudan': 'SDG', 'Soudan du Sud': 'SSP', 'Somalie': 'SOS',
+  'Libye': 'LYD', 'Sao Tomé-et-Principe': 'STN', 'Zimbabwe': 'USD', 'Autre pays': 'USD',
+};
+
+/** Devises proposées dans le formulaire (les plus courantes d'abord) */
+export const DEVISES = [
+  'XOF', 'XAF', 'GNF', 'NGN', 'GHS', 'KES', 'MAD', 'DZD', 'TND', 'EGP', 'ZAR', 'CDF', 'RWF', 'UGX', 'TZS', 'ETB', 'MGA', 'MRU',
+  'SLE', 'LRD', 'GMD', 'CVE', 'BIF', 'DJF', 'ERN', 'SZL', 'LSL', 'NAD', 'BWP', 'MWK', 'MZN', 'ZMW', 'AOA', 'KMF', 'MUR', 'SCR',
+  'SDG', 'SSP', 'SOS', 'LYD', 'STN', 'EUR', 'USD',
+];
+
+/** Noms lisibles des devises les plus utilisées (sinon : le code) */
+const NOMS_DEVISES: Record<string, string> = { XOF: 'FCFA', XAF: 'FCFA' };
+
+export function libelleDevise(devise?: string | null): string {
+  return NOMS_DEVISES[devise ?? ''] ?? devise ?? '';
+}
+
+/** "Plateau, Sénégal", "Télétravail · Sénégal", "Hybride · Dakar, Sénégal" */
+export function lieuOffre(o: { location?: string | null; pays?: string | null; mode_travail?: string | null }): string {
+  const lieu = [o.location, o.pays].filter(Boolean).join(', ');
+  if (o.mode_travail === 'teletravail') return o.pays ? `Télétravail · ${o.pays}` : 'Télétravail';
+  if (o.mode_travail === 'hybride') return lieu ? `Hybride · ${lieu}` : 'Hybride';
+  return lieu;
+}
+
+/** Montant avec séparateurs français et devise : "250 000 FCFA" */
+export function montant(valeur: number | string | null | undefined, devise?: string | null): string {
+  if (valeur === null || valeur === undefined || valeur === '') return '';
+  const nombre = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(Number(valeur));
+  return `${nombre} ${libelleDevise(devise ?? 'GNF')}`.trim();
+}
+
+
+/** {{ offre | lieuOffre }} -> "Plateau, Sénégal", "Télétravail · Sénégal"… */
+@Pipe({ name: 'lieuOffre' })
+export class LieuOffrePipe implements PipeTransform {
+  transform(o: Parameters<typeof lieuOffre>[0] | null | undefined): string {
+    return o ? lieuOffre(o) : '';
+  }
+}
+
+/** {{ offre.salaire | montant: offre.devise }} -> "250 000 FCFA" */
+@Pipe({ name: 'montant' })
+export class MontantPipe implements PipeTransform {
+  transform(valeur: number | string | null | undefined, devise?: string | null): string {
+    return montant(valeur, devise);
+  }
+}

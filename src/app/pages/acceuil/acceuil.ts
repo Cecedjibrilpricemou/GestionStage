@@ -42,10 +42,11 @@ const OFFRES_PAR_PAGE = 8;
  *  - barre de navigation qui s'adapte à la session (Se connecter / Mon espace) ;
  *  - plus aucun lien mort (#!) ni forfait payant fictif sans paiement derrière.
  */
+import { infoMode, LieuOffrePipe, MODES_TRAVAIL, MontantPipe } from '../../shared/lieu-offre';
 @Component({
   selector: 'app-acceuil',
   standalone: true,
-  imports: [RouterLink, ReactiveFormsModule, DatePipe, Logo],
+  imports: [RouterLink, ReactiveFormsModule, DatePipe, Logo, LieuOffrePipe],
   templateUrl: './acceuil.html',
   styleUrl: './acceuil.css',
 })
@@ -84,7 +85,11 @@ export class Acceuil implements OnInit, AfterViewInit, OnDestroy {
   readonly chargementOffres = signal(true);
   readonly erreurOffres = signal(false);
   readonly recherche = signal('');
-  readonly lieu = signal('');
+  /** Filtres panafricains : pays et mode de travail */
+  readonly pays = signal('');
+  readonly mode = signal('');
+  readonly MODES_TRAVAIL = MODES_TRAVAIL;
+  readonly infoMode = infoMode;
   /** Priorité 2 : filtre par type (stage, emploi, alternance, freelance) */
   readonly typeFiltre = signal<'' | TypeOffre>('');
   /** Par défaut on masque les offres expirées (candidatures closes) */
@@ -92,8 +97,9 @@ export class Acceuil implements OnInit, AfterViewInit, OnDestroy {
   readonly limite = signal(OFFRES_PAR_PAGE);
 
   /** Lieux proposés dans le filtre (tirés des offres existantes) */
-  readonly lieux = computed(() =>
-    [...new Set(this.offres().map((o) => o.location?.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'))
+  /** Pays présents dans les offres (filtre) */
+  readonly paysOffres = computed(() =>
+    [...new Set(this.offres().map((o) => o.pays).filter((p): p is string => !!p))].sort((a, b) => a.localeCompare(b, 'fr'))
   );
 
   /** Offres filtrées : ouvertes (en cours, à venir) d'abord, puis par date de publication */
@@ -102,13 +108,14 @@ export class Acceuil implements OnInit, AfterViewInit, OnDestroy {
     const ordre: Record<string, number> = { en_cours: 0, en_attente: 1, expire: 2 };
     return this.offres()
       .filter((o) => this.afficherExpirees() || o.statut !== 'expire')
-      .filter((o) => !this.lieu() || o.location === this.lieu())
+      .filter((o) => !this.pays() || o.pays === this.pays())
+      .filter((o) => !this.mode() || (o.mode_travail ?? 'sur_site') === this.mode())
       .filter((o) => !this.typeFiltre() || (o.type ?? 'stage') === this.typeFiltre())
-      .filter((o) => !terme || `${o.titre} ${o.description} ${o.entreprise_nom} ${o.domaine ?? ''}`.toLowerCase().includes(terme))
+      .filter((o) => !terme || `${o.titre} ${o.description} ${o.entreprise_nom} ${o.domaine ?? ''} ${o.location ?? ''}`.toLowerCase().includes(terme))
       .sort((a, b) => (ordre[a.statut] ?? 3) - (ordre[b.statut] ?? 3));
   });
   readonly offresAffichees = computed(() => this.offresFiltrees().slice(0, this.limite()));
-  readonly filtresActifs = computed(() => !!(this.recherche() || this.lieu() || this.typeFiltre() || this.afficherExpirees()));
+  readonly filtresActifs = computed(() => !!(this.recherche() || this.pays() || this.mode() || this.typeFiltre() || this.afficherExpirees()));
 
   /** Nombre d'offres ouvertes par type (affiché sur les pastilles du filtre) */
   compterType(type: '' | TypeOffre): number {
@@ -187,7 +194,8 @@ export class Acceuil implements OnInit, AfterViewInit, OnDestroy {
 
   reinitialiserFiltres(): void {
     this.recherche.set('');
-    this.lieu.set('');
+    this.pays.set('');
+    this.mode.set('');
     this.typeFiltre.set('');
     this.afficherExpirees.set(false);
     this.limite.set(OFFRES_PAR_PAGE);

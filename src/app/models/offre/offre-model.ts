@@ -7,9 +7,13 @@ export interface OffreModel {
     domaine: string | null;
     niveau_requis: string | null;
     description: string;
-    location: string;
+    location: string | null;
+    /** Offres panafricaines : pays, mode de travail, devise de la rémunération */
+    pays?: string | null;
+    mode_travail?: 'sur_site' | 'hybride' | 'teletravail';
     duree: string;
     salaire: number;
+    devise?: string | null;
     statut: string;
     date_debut: string;
     date_fin: string;

@@ -13,9 +13,10 @@ import { messageErreurApi } from '../../shared/statut-candidature';
  * existait mais n'était jamais appelée). Ajout : filtres, recherche et
  * suppression d'une offre (modération).
  */
+import { LieuOffrePipe } from '../../shared/lieu-offre';
 @Component({
   selector: 'app-offreliste',
-  imports: [DatePipe, Confirmation],
+  imports: [DatePipe, Confirmation, LieuOffrePipe],
   templateUrl: './offreliste.html',
 })
 export class Offreliste implements OnInit {

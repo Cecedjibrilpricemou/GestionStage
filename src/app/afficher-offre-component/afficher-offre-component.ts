@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { OffreService } from '../services/offre/offre-service';
@@ -13,10 +13,11 @@ import { infoStatutOffre } from '../shared/statut-offre';
  * Détail d'une offre + ses candidatures (espace entreprise) — lot 4.
  * Avant : simple fiche de l'offre, sans les candidatures reçues.
  */
+import { LieuOffrePipe, MontantPipe } from '../shared/lieu-offre';
 @Component({
   selector: 'app-afficher-offre-component',
   standalone: true,
-  imports: [RouterLink, DatePipe, DecimalPipe, TableauCandidatures],
+  imports: [RouterLink, DatePipe, TableauCandidatures, LieuOffrePipe, MontantPipe],
   templateUrl: './afficher-offre-component.html',
 })
 export class AfficherOffreComponent implements OnInit {

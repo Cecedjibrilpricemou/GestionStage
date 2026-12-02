@@ -59,7 +59,7 @@
             <span [class]="infoStatutOffre(o.statut).badge">{{ infoStatutOffre(o.statut).libelle }}</span>
           </div>
           <strong class="titre">{{ o.titre }}</strong>
-          <small><i class="ri-map-pin-line"></i> {{ o.location }} · <i class="ri-time-line"></i> {{ o.duree }}</small>
+          <small><i class="ri-map-pin-line"></i> {{ o | lieuOffre }} · <i class="ri-time-line"></i> {{ o.duree }}</small>
         </a>
       </div>
       }

@@ -74,7 +74,7 @@
       <a [routerLink]="['/offres', r.offre.id]" class="gs-carte carte-reco h-100">
         <span [class]="infoTypeOffre(r.offre.type).badge + ' align-self-start'"><i [class]="infoTypeOffre(r.offre.type).icone"></i>{{ infoTypeOffre(r.offre.type).libelle }}</span>
         <strong class="titre">{{ r.offre.titre }}</strong>
-        <span class="meta">{{ r.offre.entreprise_nom || r.offre.entreprise.nom_entreprise }} · {{ r.offre.location }}</span>
+        <span class="meta">{{ r.offre.entreprise_nom || r.offre.entreprise.nom_entreprise }} · {{ r.offre | lieuOffre }}</span>
         @if (r.raisons.length) {
         <span class="raisons"><i class="ri-thumb-up-line"></i> {{ r.raisons.join(' · ') }}</span>
         }

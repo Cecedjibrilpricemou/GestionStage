@@ -14,9 +14,10 @@ import { EntetePublique } from '../../shared/entete-publique/entete-publique';
  * Présentation, réseaux et offres de l'entreprise (validée par l'admin).
  * Elle rassure le candidat : il sait chez qui il postule.
  */
+import { LieuOffrePipe } from '../../shared/lieu-offre';
 @Component({
   selector: 'app-entreprise-publique',
-  imports: [RouterLink, DatePipe, EntetePublique],
+  imports: [RouterLink, DatePipe, EntetePublique, LieuOffrePipe],
   templateUrl: './entreprise-publique.html',
   styleUrl: './entreprise-publique.css',
 })

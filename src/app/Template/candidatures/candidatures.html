@@ -52,7 +52,7 @@
         } @else { <span class="titre">Offre supprimée</span> }
         <div class="meta">
           <i class="ri-building-line"></i> {{ c.offre?.entreprise?.nom_entreprise ?? '—' }}
-          @if (c.offre?.location) { · <i class="ri-map-pin-line"></i> {{ c.offre?.location }} }
+          @if (c.offre | lieuOffre; as lieu) { · <i class="ri-map-pin-line"></i> {{ lieu }} }
           · Postulé le {{ c.created_at | date: 'dd/MM/yyyy' }}
         </div>
       </div>

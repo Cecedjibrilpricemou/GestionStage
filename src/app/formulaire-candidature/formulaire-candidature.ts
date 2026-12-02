@@ -34,9 +34,10 @@ const LETTRE_MAX = 5000;
  *  - l'offre est lue par la route publique dédiée (plus toute la liste) ;
  *  - type d'offre affiché (stage, emploi, alternance, freelance).
  */
+import { LieuOffrePipe } from '../shared/lieu-offre';
 @Component({
   selector: 'app-formulaire-candidature',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, EntetePublique],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, EntetePublique, LieuOffrePipe],
   templateUrl: './formulaire-candidature.html',
   styleUrl: './formulaire-candidature.css',
 })

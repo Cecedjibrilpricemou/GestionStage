@@ -24,6 +24,9 @@ function datesCoherentes(groupe: AbstractControl): ValidationErrors | null {
  * longueur cohérent avec la règle, redirection après enregistrement,
  * notifications du thème au lieu de la librairie toastify chargée par CDN.
  */
+import { DEVISE_PAR_PAYS, DEVISES, libelleDevise, MODES_TRAVAIL } from '../../shared/lieu-offre';
+import { PAYS } from '../../shared/profil-candidat';
+
 @Component({
   selector: 'app-ajouteroffre',
   imports: [ReactiveFormsModule, RouterLink],
@@ -41,6 +44,11 @@ export class Ajouteroffre implements OnInit {
   readonly TYPES_OFFRE = TYPES_OFFRE;
   readonly DOMAINES = DOMAINES;
   readonly NIVEAUX = NIVEAUX;
+  // Offres panafricaines : pays, mode de travail, devise
+  readonly PAYS = PAYS;
+  readonly MODES_TRAVAIL = MODES_TRAVAIL;
+  readonly DEVISES = DEVISES;
+  readonly libelleDevise = libelleDevise;
   /** id de l'offre modifiée (null = création) */
   offreId: number | null = null;
   readonly chargement = signal(false);
@@ -52,7 +60,10 @@ export class Ajouteroffre implements OnInit {
       titre: ['', [Validators.required, Validators.maxLength(255)]],
       domaine: ['', Validators.maxLength(100)],
       niveau_requis: ['', Validators.maxLength(60)],
-      location: ['', Validators.required],
+      pays: ['', Validators.required],
+      mode_travail: ['sur_site', Validators.required],
+      location: ['', Validators.required], // facultatif en télétravail
+      devise: ['GNF'],
       duree: ['', [Validators.required, Validators.maxLength(10)]],
       salaire: [null as number | null, [Validators.min(0)]],
       date_debut: ['', Validators.required],
@@ -67,8 +78,28 @@ export class Ajouteroffre implements OnInit {
     return this.formajoutoffre.value.type === 'stage' ? 'Gratification' : 'Salaire';
   }
 
+  /** En télétravail, la ville n'est pas obligatoire */
+  get teletravail(): boolean {
+    return this.formajoutoffre.value.mode_travail === 'teletravail';
+  }
+
   get modeEdition(): boolean {
     return this.offreId !== null;
+  }
+
+  constructor() {
+    // Ville obligatoire sauf en télétravail
+    this.formajoutoffre.controls.mode_travail.valueChanges.subscribe((mode) => {
+      const ville = this.formajoutoffre.controls.location;
+      if (mode === 'teletravail') ville.removeValidators(Validators.required);
+      else ville.addValidators(Validators.required);
+      ville.updateValueAndValidity({ emitEvent: false });
+    });
+    // Devise proposée selon le pays (modifiable)
+    this.formajoutoffre.controls.pays.valueChanges.subscribe((pays) => {
+      const devise = DEVISE_PAR_PAYS[pays ?? ''];
+      if (devise) this.formajoutoffre.controls.devise.setValue(devise);
+    });
   }
 
   ngOnInit(): void {
@@ -85,7 +116,12 @@ export class Ajouteroffre implements OnInit {
           type: offre.type ?? 'stage',
           domaine: offre.domaine ?? '',
           niveau_requis: offre.niveau_requis ?? '',
-        } as any);
+          location: offre.location ?? '',
+          pays: offre.pays ?? '',
+          mode_travail: offre.mode_travail ?? 'sur_site',
+        } as any, { emitEvent: false });
+        this.formajoutoffre.controls.devise.setValue(offre.devise ?? DEVISE_PAR_PAYS[offre.pays ?? ''] ?? 'GNF');
+        this.formajoutoffre.controls.mode_travail.updateValueAndValidity();
         this.chargement.set(false);
       },
       error: () => {
@@ -107,7 +143,8 @@ export class Ajouteroffre implements OnInit {
     }
 
     const valeurs = { ...this.formajoutoffre.getRawValue() } as any;
-    if (valeurs.salaire === '' || valeurs.salaire === null) delete valeurs.salaire;
+    if (valeurs.salaire === '' || valeurs.salaire === null) { delete valeurs.salaire; valeurs.devise = null; }
+    valeurs.location = valeurs.location?.trim() || null;
     // Champs facultatifs vides -> null (effacés côté API en modification)
     valeurs.domaine = valeurs.domaine?.trim() || null;
     valeurs.niveau_requis = valeurs.niveau_requis || null;

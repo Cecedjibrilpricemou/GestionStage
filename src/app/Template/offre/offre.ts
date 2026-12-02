@@ -18,9 +18,10 @@ import { messageErreurApi } from '../../shared/statut-candidature';
  *  - recherche, filtre par statut, nombre de candidatures par offre ;
  *  - suppression après confirmation, retirée de la liste sans recharger.
  */
+import { LieuOffrePipe } from '../../shared/lieu-offre';
 @Component({
   selector: 'app-offre',
-  imports: [RouterLink, DatePipe, Confirmation],
+  imports: [RouterLink, DatePipe, Confirmation, LieuOffrePipe],
   templateUrl: './offre.html',
 })
 export class Offre implements OnInit {
