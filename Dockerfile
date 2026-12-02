@@ -10,7 +10,10 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-RUN npx ng build --configuration production
+# Clé Sentry du front (publique, facultative) : argument de construction dans Dokploy
+ARG SENTRY_DSN=""
+RUN if [ -n "$SENTRY_DSN" ]; then sed -i "s|sentryDsn: ''|sentryDsn: '$SENTRY_DSN'|" src/environments/environment.ts; fi \
+    && npx ng build --configuration production
 
 FROM nginxinc/nginx-unprivileged:1.27-alpine
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
