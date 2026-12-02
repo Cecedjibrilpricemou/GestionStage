@@ -1,25 +1,31 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, debounceTime, distinctUntilChanged, filter, map, of, switchMap } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, filter, map, of, pairwise, startWith, switchMap } from 'rxjs';
 import { EtudiantService } from '../../services/Inscription/etudiant-service';
 import { DOMAINES, TYPES_PROFIL } from '../../shared/type-offre';
 import { ArgumentAuth, AuthLayout, forceMotDePasse } from '../../shared/auth-layout/auth-layout';
 import {
-  anneesDiplome, CHAMPS_FACULTATIFS, CHAMPS_PAR_TYPE, DIPLOMES, EXPERIENCES, NIVEAUX_ETUDIANT, PAYS, PROFILS, TypeProfil,
+  AGE_MIN, ageSuffisant, anneesDiplome, anneesNaissance, CHAMPS_FACULTATIFS, CHAMPS_PAR_TYPE, dateValide, DIPLOMES, EXPERIENCES,
+  GENRES, INDICATIFS, MOIS, NIVEAUX_ETUDIANT, PAYS, PROFILS, TypeProfil,
 } from '../../shared/profil-candidat';
 
 const CHAMPS_PROFIL = ['etablissement', 'faculte', 'filiere', 'niveau_etude', 'domaine', 'annee_diplome', 'poste', 'experience'] as const;
 
+/** Champs vérifiés à chaque étape (le parcours dépend du profil choisi). */
+const CHAMPS_ETAPE_VOUS = ['type_profil', 'prenom', 'nom', 'sexe', 'jour', 'mois', 'annee_naissance', 'pays', 'telephone'];
+const CHAMPS_ETAPE_ACCES = ['email', 'password'];
+
 /**
- * Inscription d'un candidat — étudiant, jeune diplômé ou professionnel.
- * Le choix du profil change le formulaire et son identité :
- *  - étudiant      : pays, université, faculté, filière, niveau (L1 → Doctorat) ;
- *  - jeune diplômé : pays, diplôme, domaine, année d'obtention, établissement (facultatif) ;
- *  - professionnel : pays, domaine, métier, années d'expérience.
- * Universités en saisie libre (plateforme panafricaine), avec suggestions
- * des établissements déjà saisis par d'autres membres.
+ * Inscription d'un candidat en 3 étapes, une seule visible à la fois :
+ *  1. Vous : profil (étudiant / jeune diplômé / professionnel), identité,
+ *     pays et téléphone (indicatif pré-rempli selon le pays) ;
+ *  2. Votre parcours : champs propres au profil choisi ;
+ *  3. Vos accès : email et mot de passe.
+ * "Suivant" vérifie l'étape en cours ; "Retour" ne perd rien. Si l'API refuse
+ * un champ, le formulaire revient à l'étape concernée.
+ * Le genre et la date de naissance ne sont jamais montrés aux entreprises.
  */
 @Component({
   selector: 'app-etudiant',
@@ -34,26 +40,42 @@ export class Etudiant {
   private destroyRef = inject(DestroyRef);
 
   readonly TYPES_PROFIL = TYPES_PROFIL;
-  readonly PROFILS = PROFILS;
   readonly PAYS = PAYS;
+  readonly GENRES = GENRES;
+  readonly MOIS = MOIS;
+  readonly JOURS = Array.from({ length: 31 }, (_, i) => i + 1);
+  readonly ANNEES_NAISSANCE = anneesNaissance();
+  readonly AGE_MIN = AGE_MIN;
   readonly NIVEAUX_ETUDIANT = NIVEAUX_ETUDIANT;
   readonly DIPLOMES = DIPLOMES;
   readonly EXPERIENCES = EXPERIENCES;
   readonly DOMAINES = DOMAINES;
   readonly ANNEES = anneesDiplome();
+  readonly ETAPES = ['Vous', 'Votre parcours', 'Vos accès'];
   readonly arguments: ArgumentAuth[] = [
     { icone: 'ri-briefcase-4-line', titre: 'Stages, emplois, alternances', texte: 'Des offres d’entreprises vérifiées, partout en Afrique.' },
     { icone: 'ri-file-list-3-line', titre: 'Un profil, un CV, c’est tout', texte: 'Enregistrez-les une fois et postulez en un clic.' },
-    { icone: 'ri-calendar-check-line', titre: 'Réponses suivies', texte: 'Entretiens et décisions arrivent directement dans votre espace.' },
+    { icone: 'ri-shield-user-line', titre: 'Recrutement équitable', texte: 'Votre genre et votre âge ne sont jamais montrés aux entreprises.' },
   ];
 
+  readonly etape = signal(0);
   readonly envoiEnCours = signal(false);
   readonly erreur = signal<string | null>(null);
+  readonly erreurDate = signal<string | null>(null);
   showPassword = false;
 
   readonly formulaire = this.fb.nonNullable.group({
     type_profil: ['etudiant' as TypeProfil, Validators.required],
+    // 1. Vous
+    prenom: ['', [Validators.required, Validators.maxLength(100)]],
+    nom: ['', [Validators.required, Validators.maxLength(100)]],
+    sexe: ['', Validators.required],
+    jour: ['', Validators.required],
+    mois: ['', Validators.required],
+    annee_naissance: ['', Validators.required],
     pays: ['', Validators.required],
+    telephone: ['', [Validators.required, Validators.pattern(/^\+?[0-9 ]{8,20}$/)]],
+    // 2. Parcours (activés selon le profil)
     etablissement: ['', Validators.maxLength(150)],
     faculte: ['', Validators.maxLength(150)],
     filiere: ['', Validators.maxLength(150)],
@@ -62,12 +84,14 @@ export class Etudiant {
     annee_diplome: [''],
     poste: ['', Validators.maxLength(150)],
     experience: [''],
+    // 3. Accès
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8)]],
   });
 
   readonly type = toSignal(this.formulaire.controls.type_profil.valueChanges, { initialValue: 'etudiant' as TypeProfil });
   readonly profil = computed(() => PROFILS[this.type()]);
+  readonly libelleType = computed(() => TYPES_PROFIL.find((t) => t.valeur === this.type())?.libelle ?? '');
   private readonly mdp = toSignal(this.formulaire.controls.password.valueChanges, { initialValue: '' });
   readonly force = computed(() => forceMotDePasse(this.mdp()));
 
@@ -91,6 +115,15 @@ export class Etudiant {
     this.formulaire.controls.type_profil.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((t) => { this.erreur.set(null); this.appliquerType(t); });
+
+    // Indicatif pré-rempli selon le pays, tant que le numéro n'a pas été saisi
+    this.formulaire.controls.pays.valueChanges
+      .pipe(startWith(''), pairwise(), takeUntilDestroyed(this.destroyRef))
+      .subscribe(([ancien, pays]) => {
+        const tel = this.formulaire.controls.telephone;
+        const valeur = tel.value.trim();
+        if (!valeur || valeur === (INDICATIFS[ancien] ?? '')) tel.setValue(INDICATIFS[pays] ? INDICATIFS[pays] + ' ' : '');
+      });
   }
 
   /** Active les champs du profil choisi (obligatoires sauf exception), désactive les autres. */
@@ -106,8 +139,7 @@ export class Etudiant {
       } else {
         champ.disable({ emitEvent: false });
       }
-      // Le niveau n'a pas les mêmes valeurs pour un étudiant et un diplômé
-      if (nom === 'niveau_etude') champ.setValue('', { emitEvent: false });
+      if (nom === 'niveau_etude') champ.setValue('', { emitEvent: false }); // valeurs différentes selon le profil
       champ.markAsUntouched();
       champ.updateValueAndValidity({ emitEvent: false });
     }
@@ -118,17 +150,60 @@ export class Etudiant {
     return c.enabled && c.touched && c.invalid;
   }
 
-  onsubmit(): void {
-    this.formulaire.markAllAsTouched();
+  private champsEtape(etape: number): string[] {
+    return etape === 0 ? CHAMPS_ETAPE_VOUS : etape === 1 ? CHAMPS_PAR_TYPE[this.type()] : CHAMPS_ETAPE_ACCES;
+  }
+
+  private controle(nom: string): AbstractControl {
+    return this.formulaire.get(nom)!;
+  }
+
+  /** Date de naissance complète, réelle et âge minimum atteint (étape 1). */
+  private verifierDate(): string | null {
+    const v = this.formulaire.getRawValue();
+    if (!v.jour || !v.mois || !v.annee_naissance) { this.erreurDate.set('Indiquez votre date de naissance.'); return null; }
+    const date = dateValide(v.jour, v.mois, v.annee_naissance);
+    if (!date) { this.erreurDate.set("Cette date n'existe pas."); return null; }
+    if (!ageSuffisant(date)) { this.erreurDate.set(`Vous devez avoir au moins ${AGE_MIN} ans pour vous inscrire.`); return null; }
+    this.erreurDate.set(null);
+    return date;
+  }
+
+  /** Vérifie l'étape affichée ; true si elle est complète. */
+  private etapeValide(etape: number): boolean {
+    const champs = this.champsEtape(etape).map((n) => this.controle(n));
+    champs.forEach((c) => c.markAsTouched());
+    const dateOk = etape !== 0 || this.verifierDate() !== null;
+    return champs.every((c) => c.disabled || c.valid) && dateOk;
+  }
+
+  suivant(): void {
     this.erreur.set(null);
-    if (this.formulaire.invalid || this.envoiEnCours()) {
-      if (this.formulaire.invalid) this.erreur.set('Complétez les champs signalés en rouge.');
+    if (!this.etapeValide(this.etape())) {
+      this.erreur.set('Complétez les champs signalés en rouge.');
+      return;
+    }
+    this.etape.update((e) => e + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  precedent(): void {
+    this.erreur.set(null);
+    this.etape.update((e) => Math.max(0, e - 1));
+  }
+
+  onsubmit(): void {
+    if (this.etape() < 2) { this.suivant(); return; }
+    this.erreur.set(null);
+    if (!this.etapeValide(2) || this.envoiEnCours()) {
+      if (!this.envoiEnCours()) this.erreur.set('Complétez les champs signalés en rouge.');
       return;
     }
 
     this.envoiEnCours.set(true);
-    // .value : seulement les champs du profil choisi (les autres sont désactivés)
-    const valeurs: Record<string, unknown> = { ...this.formulaire.value };
+    // .value : seulement les champs actifs (ceux du profil choisi)
+    const { jour, mois, annee_naissance, ...reste } = this.formulaire.value;
+    const valeurs: Record<string, unknown> = { ...reste, date_naissance: this.verifierDate() };
     for (const [cle, v] of Object.entries(valeurs)) {
       if (typeof v === 'string') valeurs[cle] = v.trim() === '' ? null : v.trim();
     }
@@ -138,10 +213,15 @@ export class Etudiant {
       next: () => this.router.navigate(['/connexion'], { queryParams: { inscription: 'ok', email: valeurs['email'] } }),
       error: (err) => {
         this.envoiEnCours.set(false);
-        // L'API renvoie { champ: ["message"] } (code 400)
-        const corps = err?.error ?? {};
-        const premier = Object.values(corps).find((v) => Array.isArray(v)) as string[] | undefined;
-        this.erreur.set(premier?.[0] ?? corps.message ?? "L'inscription a échoué. Réessayez.");
+        // L'API renvoie { champ: ["message"] } (code 400) : retour à l'étape du champ refusé
+        const corps = (err?.error ?? {}) as Record<string, unknown>;
+        const champ = Object.keys(corps).find((k) => Array.isArray(corps[k]));
+        this.erreur.set(champ ? (corps[champ] as string[])[0] : (corps['message'] as string) ?? "L'inscription a échoué. Réessayez.");
+        if (champ) {
+          const cible = champ === 'date_naissance' ? 'jour' : champ;
+          const index = [0, 1, 2].find((e) => this.champsEtape(e).includes(cible));
+          if (index !== undefined) this.etape.set(index);
+        }
       },
     });
   }

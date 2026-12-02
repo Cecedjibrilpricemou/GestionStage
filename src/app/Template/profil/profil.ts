@@ -6,7 +6,7 @@ import { enregistrerFichier } from '../../services/candidature/candidature-servi
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { DOMAINES, TYPES_PROFIL } from '../../shared/type-offre';
 import {
-  anneesDiplome, CHAMPS_FACULTATIFS, CHAMPS_PAR_TYPE, DIPLOMES, EXPERIENCES, NIVEAUX_ETUDIANT, PAYS, PROFILS, TypeProfil,
+  AGE_MIN, anneesDiplome, CHAMPS_FACULTATIFS, CHAMPS_PAR_TYPE, DIPLOMES, EXPERIENCES, NIVEAUX_ETUDIANT, PAYS, PROFILS, TypeProfil,
 } from '../../shared/profil-candidat';
 
 const CHAMPS_PROFIL = ['etablissement', 'faculte', 'filiere', 'niveau_etude', 'domaine', 'annee_diplome', 'poste', 'experience'];
@@ -52,6 +52,9 @@ export class Profil implements OnInit {
   readonly DOMAINES = DOMAINES;
   readonly ANNEES = anneesDiplome();
   readonly PROFILS = PROFILS;
+  readonly AGE_MIN = AGE_MIN;
+  /** Date de naissance la plus récente acceptée (âge minimum) */
+  readonly dateMax = (() => { const d = new Date(); d.setFullYear(d.getFullYear() - AGE_MIN); return d.toISOString().slice(0, 10); })();
   readonly disponibilites = ['Immédiate', 'Sous 1 mois', 'Sous 3 mois', 'Pendant les vacances', 'Week-ends uniquement'];
 
   profilForm: FormGroup = this.fb.group({
@@ -69,9 +72,9 @@ export class Profil implements OnInit {
     poste: ['', Validators.maxLength(150)],
     experience: [''],
     sexe: ['', Validators.required],
-    age: [null as number | null, [Validators.min(14), Validators.max(100)]],
+    date_naissance: ['', Validators.required],
     // Même règle que l'API : chiffres et espaces, "+" optionnel, 8 à 20 caractères
-    telephone: ['', [Validators.pattern(/^\+?[0-9 ]{8,20}$/)]],
+    telephone: ['', [Validators.required, Validators.pattern(/^\+?[0-9 ]{8,20}$/)]],
     ville: ['', Validators.maxLength(100)],
     disponibilite: ['', Validators.maxLength(100)],
     presentation: ['', Validators.maxLength(PRESENTATION_MAX)],
@@ -98,7 +101,7 @@ export class Profil implements OnInit {
         const { competences, a_un_cv, ...reste } = data ?? ({} as any);
         // On remplace les null par des valeurs vides pour les champs texte
         const propre = Object.fromEntries(
-          Object.entries(reste).map(([cle, valeur]) => [cle, valeur ?? (cle === 'age' ? null : '')])
+          Object.entries(reste).map(([cle, valeur]) => [cle, valeur ?? ''])
         );
         if (!propre['type_profil']) propre['type_profil'] = 'etudiant';
         // Valeur héritée de l'ancien formulaire (ex. "Bac") : à choisir à nouveau

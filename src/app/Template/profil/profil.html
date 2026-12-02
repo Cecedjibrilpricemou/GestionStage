@@ -42,6 +42,7 @@
   </div>
 
   <h5 class="section-form"><i class="ri-user-3-line"></i> Identité</h5>
+  <p class="aide mb-3"><i class="ri-lock-line"></i> Votre genre et votre date de naissance ne sont jamais montrés aux entreprises.</p>
   <div class="row g-3 mb-4">
     <div class="col-md-6">
       <label class="form-label" for="nom">Nom <span class="text-danger">*</span></label>
@@ -56,22 +57,22 @@
       @if (champInvalide('prenom')) { <div class="invalid-feedback">Le prénom est requis.</div> }
     </div>
     <div class="col-md-4">
-      <label class="form-label" for="sexe">Sexe <span class="text-danger">*</span></label>
+      <label class="form-label" for="sexe">Genre <span class="text-danger">*</span></label>
       <select id="sexe" formControlName="sexe" class="form-select" [class.is-invalid]="champInvalide('sexe')">
         <option value="" disabled>Choisir…</option>
-        <option value="Masculin">Masculin</option>
-        <option value="Féminin">Féminin</option>
+        <option value="Féminin">Femme</option>
+        <option value="Masculin">Homme</option>
       </select>
       @if (champInvalide('sexe')) { <div class="invalid-feedback">Ce champ est requis.</div> }
     </div>
     <div class="col-md-4">
-      <label class="form-label" for="age">Âge</label>
-      <input id="age" type="number" formControlName="age" class="form-control" [class.is-invalid]="champInvalide('age')"
-        placeholder="Ex : 22" min="14" max="100">
-      @if (champInvalide('age')) { <div class="invalid-feedback">Âge invalide (14 à 100).</div> }
+      <label class="form-label" for="naissance">Date de naissance <span class="text-danger">*</span></label>
+      <input id="naissance" type="date" formControlName="date_naissance" class="form-control" [class.is-invalid]="champInvalide('date_naissance')"
+        min="1940-01-01" [max]="dateMax" autocomplete="bday">
+      @if (champInvalide('date_naissance')) { <div class="invalid-feedback">Date invalide ({{ AGE_MIN }} ans minimum).</div> }
     </div>
     <div class="col-md-4">
-      <label class="form-label" for="telephone">Téléphone</label>
+      <label class="form-label" for="telephone">Téléphone <span class="text-danger">*</span></label>
       <input id="telephone" type="tel" formControlName="telephone" class="form-control"
         [class.is-invalid]="champInvalide('telephone')" placeholder="Indicatif et numéro, ex. +221 77 000 00 00" autocomplete="tel">
       @if (champInvalide('telephone')) { <div class="invalid-feedback">Numéro invalide (chiffres, + et espaces).</div> }

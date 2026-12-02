@@ -39,3 +39,11 @@ form.profil-professionnel { --profil: #8a6800; --profil-fond: rgba(228, 171, 0, 
 
 @keyframes apparition { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .panneau-profil { animation: none; } }
+
+/* Une étape à la fois */
+.etape { animation: apparition .25s ease-out; }
+/* Date de naissance : jour / mois / année côte à côte */
+.date-naissance { display: grid; grid-template-columns: 1fr 1.6fr 1.2fr; gap: .5rem; }
+.date-naissance .auth-saisie select { padding-left: .9rem; }
+.segments label i { margin-right: .2rem; }
+@media (prefers-reduced-motion: reduce) { .etape { animation: none; } }
