@@ -17,6 +17,8 @@ export interface QuestionFaq {
 export interface ParametresSite {
   nom_plateforme: string;
   slogan: string;
+  /** Point 10 : environnement de l'API (« staging » = préproduction, bandeau affiché) */
+  environnement?: string;
   description_courte: string;
   titre_onglet: string;
   logo_url: string | null;
@@ -144,6 +146,7 @@ export class ParametresService {
   }
 
   private appliquer(p: ParametresSite): void {
-    this._p.set({ ...PARAMETRES_PAR_DEFAUT, ...p });
+    // L'environnement n'est renvoyé que par la lecture publique : on le garde après une modification
+    this._p.set({ ...PARAMETRES_PAR_DEFAUT, environnement: this._p().environnement, ...p });
   }
 }

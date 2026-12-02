@@ -7,6 +7,7 @@
 #   SITE_URL    adresse publique, ex. https://emploistage.com (liens canoniques,
 #               aperçus de partage, domaine autorisé pour le rendu serveur)
 #   API_INTERNE adresse de l'API sur le réseau Docker, ex. http://api:8080
+#   INDEXATION  « non » en préproduction : robots exclus, aucune page indexée
 # ---------------------------------------------------------------------------
 FROM node:22-alpine AS construction
 WORKDIR /app
