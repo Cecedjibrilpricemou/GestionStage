@@ -12,6 +12,7 @@ const CLES = {
   role: 'user_role',
   email: 'user_email',
   expiration: 'token_expires_at',
+  statutEntreprise: 'statut_entreprise',
 } as const;
 
 /** Informations de session conservées côté navigateur. */
@@ -77,7 +78,23 @@ export class AuthService {
     // expires_in est en secondes -> on stocke l'instant d'expiration (ms)
     const dureeMs = Number(reponse.expires_in) * 1000;
     localStorage.setItem(CLES.expiration, String(Date.now() + dureeMs));
+    this.majStatutEntreprise(reponse.statut_entreprise ?? null);
     this._session.set({ email: reponse.email, role: reponse.role });
+  }
+
+  /**
+   * KYC : statut du dossier de l'entreprise connectée. Tant qu'il n'est pas
+   * "valider", l'espace entreprise se limite à "Mon dossier" (simple confort
+   * d'affichage : l'API refuse de toute façon les actions réservées).
+   */
+  private readonly _statutEntreprise = signal<string | null>(localStorage.getItem(CLES.statutEntreprise));
+  readonly statutEntreprise = this._statutEntreprise.asReadonly();
+  readonly entrepriseValidee = computed(() => this._statutEntreprise() === 'valider');
+
+  majStatutEntreprise(statut: string | null): void {
+    if (statut) localStorage.setItem(CLES.statutEntreprise, statut);
+    else localStorage.removeItem(CLES.statutEntreprise);
+    this._statutEntreprise.set(statut);
   }
 
   /**
@@ -146,6 +163,7 @@ export class AuthService {
     Object.values(CLES).forEach((cle) => localStorage.removeItem(cle));
     localStorage.removeItem('user_id'); // ancienne clé jamais remplie
     this._session.set(null);
+    this._statutEntreprise.set(null);
   }
 
   changerMotDePasse(data: { ancien_mot_de_passe: string; nouveau_mot_de_passe: string }) {

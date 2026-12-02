@@ -15,6 +15,7 @@ import { ConnexionEnAttente, ESPACE_PAR_ROLE, lireConnexion, majConnexion, oubli
  *  - code faux : message avec les essais restants ; code expiré ou trop
  *    d'essais : retour à la connexion avec explication.
  */
+import { PAGE_DOSSIER } from '../../guards/entreprise-validee.guard';
 @Component({
   selector: 'app-verification-otp',
   imports: [RouterLink, AuthLayout, SaisieCode],
@@ -78,6 +79,11 @@ export class VerificationOtp implements OnInit {
         const espace = ESPACE_PAR_ROLE[reponse.role];
         if (!espace) {
           this.router.navigate(['/unauthorized']);
+          return;
+        }
+        // KYC : une entreprise pas encore validée arrive sur son dossier
+        if (reponse.role === 'entreprise' && reponse.statut_entreprise !== 'valider') {
+          this.router.navigateByUrl(PAGE_DOSSIER);
           return;
         }
         this.router.navigateByUrl(connexion.returnUrl ?? espace);

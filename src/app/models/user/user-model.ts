@@ -94,4 +94,6 @@ export type TokenUser = {
     expires_in: string | number
     role: string;
     email: string;
+    /** Entreprise : statut du dossier KYC (brouillon, en_cours, a_completer, valider, annuler) */
+    statut_entreprise?: string | null;
 }

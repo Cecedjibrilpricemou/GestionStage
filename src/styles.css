@@ -214,3 +214,7 @@ body { margin: 0; }
   .gs-stat .valeur { font-size: 1.35rem; }
   .gs-stat .libelle { font-size: .8rem; overflow-wrap: anywhere; }
 }
+
+/* KYC : badge « Entreprise vérifiée » (pages publiques) */
+.gs-verifiee { color: var(--gs-accent); }
+.gs-verifiee-texte { color: #3d9a2b; font-weight: 600; font-size: .8rem; }

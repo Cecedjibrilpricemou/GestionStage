@@ -164,6 +164,23 @@
 .auth-etape { display: inline-block; margin-bottom: .6rem; font-size: .78rem; font-weight: 700; letter-spacing: .06em;
               text-transform: uppercase; color: #3d9a2b; }
 
+/* Formulaire en plusieurs étapes (inscription entreprise) */
+.auth-progression { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; padding: 0; margin: 0 0 1.5rem; }
+.auth-progression li { font-size: .78rem; font-weight: 600; color: var(--gs-texte-doux); display: grid; gap: .4rem; }
+.auth-progression li::before { content: ''; height: 4px; border-radius: 2px; background: var(--gs-bordure); transition: background .2s; }
+.auth-progression li.fait::before { background: var(--gs-accent); }
+.auth-progression li.actif { color: var(--gs-primaire); }
+.auth-progression li.actif::before { background: var(--gs-primaire); }
+.auth-case { display: flex; gap: .7rem; align-items: flex-start; padding: .85rem 1rem; border: 1.5px solid var(--gs-bordure); border-radius: 12px;
+             background: #fff; cursor: pointer; margin-bottom: 1.1rem; font-size: .92rem; }
+.auth-case input { width: 18px; height: 18px; margin-top: .15rem; accent-color: var(--gs-primaire); flex-shrink: 0; }
+.auth-case small { display: block; color: var(--gs-texte-doux); }
+.auth-navigation { display: flex; gap: .75rem; }
+.auth-navigation .auth-bouton { flex: 1; }
+.auth-bouton.secondaire { background: #fff; color: var(--gs-primaire); border: 1.5px solid var(--gs-bordure); flex: 0 0 auto; width: auto; padding: 0 1.25rem; }
+.auth-bouton.secondaire:hover:not(:disabled) { background: var(--gs-fond); box-shadow: none; }
+.auth-bouton.secondaire i { color: var(--gs-primaire); }
+
 /* ---------- Identité des portails ---------- */
 /* Espace professionnel : dégradé plus profond, liseré vert à gauche du formulaire */
 .theme-pro .auth-marque { background: radial-gradient(circle at 85% 15%, rgba(129, 216, 111, .14), transparent 45%),

@@ -1,5 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { EntrepriseService } from '../../services/Inscription/entreprise-service';
 import { UserService } from '../../services/user/user-service';
 import { NotificationService } from '../../services/notification/notification-service';
@@ -20,7 +21,7 @@ type Action = { type: 'refuser' | 'supprimer'; compte: mesentreprise };
  */
 @Component({
   selector: 'app-entrepriseliste',
-  imports: [DatePipe, FormsModule, Confirmation],
+  imports: [DatePipe, FormsModule, Confirmation, RouterLink],
   templateUrl: './entrepriseliste.html',
 })
 export class Entrepriseliste implements OnInit {
@@ -39,7 +40,9 @@ export class Entrepriseliste implements OnInit {
 
   readonly filtres = [
     { valeur: '', libelle: 'Toutes' },
-    { valeur: 'en_cours', libelle: 'À valider' },
+    { valeur: 'en_cours', libelle: 'À examiner' },
+    { valeur: 'a_completer', libelle: 'À compléter' },
+    { valeur: 'brouillon', libelle: 'Incomplets' },
     { valeur: 'valider', libelle: 'Validées' },
     { valeur: 'annuler', libelle: 'Refusées' },
   ];
@@ -73,18 +76,6 @@ export class Entrepriseliste implements OnInit {
         this.erreur.set(true);
         this.chargement.set(false);
       },
-    });
-  }
-
-  valider(compte: mesentreprise): void {
-    this.enCours.set(compte.id);
-    this.entrepriseService.ValidateEntreprise(compte.id).subscribe({
-      next: (reponse) => {
-        this.majStatut(compte, 'valider');
-        // Le message indique si l'email avec le lien de l'espace pro est bien parti
-        reponse.email_envoye ? this.notifications.succes(reponse.message) : this.notifications.avertissement(reponse.message);
-      },
-      error: (err) => this.echec(err),
     });
   }
 
