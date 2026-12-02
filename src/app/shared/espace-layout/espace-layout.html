@@ -59,3 +59,24 @@
   [message]="'Vous allez quitter votre ' + libelleEspace().toLowerCase() + ' (' + (session()?.email ?? '') + '). Les modifications non enregistrées seront perdues.'"
   libelleConfirmer="Se déconnecter" [danger]="true" [enCours]="deconnexionEnCours()"
   (confirmer)="onLogout()" (annuler)="confirmationDeconnexion.set(false)" />
+
+<!-- Nouvelle version des conditions d'utilisation : à accepter pour continuer -->
+@if (conditionsAAccepter()) {
+<div class="gs-modale-fond"></div>
+<div class="gs-modale gs-carte p-4" role="alertdialog" aria-modal="true" aria-labelledby="titre-conditions">
+  <h5 id="titre-conditions" class="text-primary fw-semibold"><i class="ri-file-shield-2-line me-1"></i> Conditions d'utilisation</h5>
+  <p>Nos <a routerLink="/conditions" target="_blank">conditions d'utilisation</a> et notre
+    <a routerLink="/confidentialite" target="_blank">politique de confidentialité</a> ont été mises à jour
+    (ou n'avaient pas encore été acceptées pour ce compte). Merci de les lire et de les accepter pour continuer.</p>
+  <div class="form-check mb-4">
+    <input id="accepter-cgu" type="checkbox" class="form-check-input" [checked]="cguCochee()" (change)="cguCochee.set($any($event.target).checked)">
+    <label for="accepter-cgu" class="form-check-label">J'accepte les conditions d'utilisation et la politique de confidentialité.</label>
+  </div>
+  <div class="d-flex justify-content-end gap-2">
+    <button type="button" class="btn btn-light border" (click)="onLogout()">Se déconnecter</button>
+    <button type="button" class="btn btn-primary" [disabled]="!cguCochee() || acceptationEnCours()" (click)="accepterConditions()">
+      @if (acceptationEnCours()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+      Continuer</button>
+  </div>
+</div>
+}

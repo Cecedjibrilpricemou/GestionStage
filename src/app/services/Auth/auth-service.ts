@@ -13,6 +13,7 @@ const CLES = {
   email: 'user_email',
   expiration: 'token_expires_at',
   statutEntreprise: 'statut_entreprise',
+  cguAAccepter: 'cgu_a_accepter',
 } as const;
 
 /** Informations de session conservées côté navigateur. */
@@ -79,6 +80,7 @@ export class AuthService {
     const dureeMs = Number(reponse.expires_in) * 1000;
     localStorage.setItem(CLES.expiration, String(Date.now() + dureeMs));
     this.majStatutEntreprise(reponse.statut_entreprise ?? null);
+    this.majConditions(!!reponse.cgu_a_accepter);
     this._session.set({ email: reponse.email, role: reponse.role });
   }
 
@@ -90,6 +92,32 @@ export class AuthService {
   private readonly _statutEntreprise = signal<string | null>(localStorage.getItem(CLES.statutEntreprise));
   readonly statutEntreprise = this._statutEntreprise.asReadonly();
   readonly entrepriseValidee = computed(() => this._statutEntreprise() === 'valider');
+
+  /** Conditions d'utilisation à accepter avant de continuer (fenêtre dans l'espace connecté) */
+  private readonly _conditions = signal<boolean>(localStorage.getItem(CLES.cguAAccepter) === '1');
+  readonly conditionsAAccepter = this._conditions.asReadonly();
+
+  majConditions(aAccepter: boolean): void {
+    if (aAccepter) localStorage.setItem(CLES.cguAAccepter, '1');
+    else localStorage.removeItem(CLES.cguAAccepter);
+    this._conditions.set(aAccepter);
+  }
+
+  accepterConditions(): Observable<{ message: string }> {
+    return this.httpClient.post<{ message: string }>(`${this.apiUrl}/compte/conditions`, { cgu: true }).pipe(
+      tap(() => this.majConditions(false))
+    );
+  }
+
+  /** Toutes les données du compte (fichier JSON) */
+  exporterDonnees(): Observable<Blob> {
+    return this.httpClient.get(`${this.apiUrl}/compte/export`, { responseType: 'blob' });
+  }
+
+  /** Suppression définitive du compte (mot de passe demandé) */
+  supprimerCompte(password: string): Observable<{ message: string }> {
+    return this.httpClient.delete<{ message: string }>(`${this.apiUrl}/compte`, { body: { password } });
+  }
 
   majStatutEntreprise(statut: string | null): void {
     if (statut) localStorage.setItem(CLES.statutEntreprise, statut);
@@ -164,6 +192,7 @@ export class AuthService {
     localStorage.removeItem('user_id'); // ancienne clé jamais remplie
     this._session.set(null);
     this._statutEntreprise.set(null);
+    this._conditions.set(false);
   }
 
   changerMotDePasse(data: { ancien_mot_de_passe: string; nouveau_mot_de_passe: string }) {

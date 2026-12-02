@@ -18,10 +18,12 @@ const URL_WEB = /^https?:\/\/.+/;
  *  - l'email s'affiche en lecture seule (non modifiable ici) ;
  *  - retours visibles (avant : console.log) + changement de mot de passe.
  */
+import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
+
 @Component({
   selector: 'app-parametreentreprise',
   standalone: true,
-  imports: [ReactiveFormsModule, MotDePasse],
+  imports: [ReactiveFormsModule, MotDePasse, MesDonnees],
   templateUrl: './parametreentreprise.html',
 })
 export class Parametreentreprise implements OnInit {

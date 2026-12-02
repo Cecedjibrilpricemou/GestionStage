@@ -48,6 +48,22 @@ export class EspaceLayout {
   readonly menuOuvert = signal(false);
   /** Fenêtre "Se déconnecter ?" ouverte, et déconnexion en cours */
   readonly confirmationDeconnexion = signal(false);
+
+  /** Conditions d'utilisation à accepter (nouvelle version ou compte créé avant) */
+  readonly conditionsAAccepter = this.authService.conditionsAAccepter;
+  readonly cguCochee = signal(false);
+  readonly acceptationEnCours = signal(false);
+
+  accepterConditions(): void {
+    this.acceptationEnCours.set(true);
+    this.authService.accepterConditions().subscribe({
+      next: () => this.acceptationEnCours.set(false),
+      error: () => {
+        this.acceptationEnCours.set(false);
+        this.notifications.erreur("L'acceptation n'a pas pu être enregistrée. Réessayez.");
+      },
+    });
+  }
   readonly deconnexionEnCours = signal(false);
 
   fermerMenu(): void {

@@ -21,9 +21,11 @@ const TYPES_ACCEPTES = ['application/pdf', 'image/jpeg', 'image/png'];
  * 5 Mo max) et soumet son dossier. Elle y suit ensuite l'examen : pièces
  * conformes / à remplacer, compléments demandés, décision et historique.
  */
+import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
+
 @Component({
   selector: 'app-dossier-entreprise',
-  imports: [DatePipe, ReactiveFormsModule],
+  imports: [DatePipe, ReactiveFormsModule, MesDonnees],
   templateUrl: './dossier-entreprise.html',
   styleUrl: '../../shared/kyc/kyc.css',
 })

@@ -175,6 +175,8 @@
              background: #fff; cursor: pointer; margin-bottom: 1.1rem; font-size: .92rem; }
 .auth-case input { width: 18px; height: 18px; margin-top: .15rem; accent-color: var(--gs-primaire); flex-shrink: 0; }
 .auth-case small { display: block; color: var(--gs-texte-doux); }
+.auth-case.invalide { border-color: var(--gs-danger); }
+.auth-case a { color: var(--gs-primaire); font-weight: 600; }
 .auth-navigation { display: flex; gap: .75rem; }
 .auth-navigation .auth-bouton { flex: 1; }
 .auth-bouton.secondaire { background: #fff; color: var(--gs-primaire); border: 1.5px solid var(--gs-bordure); flex: 0 0 auto; width: auto; padding: 0 1.25rem; }
