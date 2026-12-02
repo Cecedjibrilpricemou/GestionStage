@@ -12,4 +12,7 @@
 export const environment = {
   production: true,
   API_BASE: '/api', // même domaine : Nginx sert le front et transmet /api à Laravel
+  /** Surveillance des erreurs (Sentry). Vide = désactivée. Remplie à la construction
+   * de l'image Docker par l'argument SENTRY_DSN (voir Dockerfile). */
+  sentryDsn: '',
 };

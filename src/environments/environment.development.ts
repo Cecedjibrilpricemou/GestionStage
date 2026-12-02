@@ -10,4 +10,6 @@
 export const environment = {
   production: false,
   API_BASE: '/api',
+  /** Surveillance des erreurs (Sentry) : vide = désactivée */
+  sentryDsn: '',
 };
