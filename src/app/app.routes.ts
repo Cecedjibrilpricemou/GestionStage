@@ -59,6 +59,7 @@ export const routes: Routes = [
         children: [
             { path: 'tableau-de-bord', loadComponent: () => import('./Template/tableau-etudiant/tableau-etudiant').then(m => m.TableauEtudiant) },
             { path: 'profil', loadComponent: () => import('./Template/profil/profil').then(m => m.Profil) },
+            { path: 'mon-cv', loadComponent: () => import('./Template/mon-cv/mon-cv').then(m => m.MonCv) },
             { path: 'candidature', loadComponent: () => import('./Template/candidatures/candidatures').then(m => m.Candidatures) },
             { path: '', redirectTo: 'tableau-de-bord', pathMatch: 'full' }
         ]

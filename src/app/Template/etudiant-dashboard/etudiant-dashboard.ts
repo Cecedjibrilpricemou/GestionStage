@@ -19,6 +19,7 @@ export class EtudiantDashboard {
     { route: 'tableau-de-bord', libelle: 'Tableau de bord', icone: 'ri-dashboard-line' },
     { route: 'candidature', libelle: 'Mes candidatures', icone: 'ri-briefcase-4-line' },
     { route: 'profil', libelle: 'Mon profil', icone: 'ri-user-3-line' },
+    { route: 'mon-cv', libelle: 'Mon CV', icone: 'ri-file-user-line' },
     { route: '/', fragment: 'stages', libelle: 'Trouver une offre', icone: 'ri-search-line' },
   ];
 }

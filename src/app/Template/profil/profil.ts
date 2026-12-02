@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { UserService } from '../../services/user/user-service';
 import { NotificationService } from '../../services/notification/notification-service';
@@ -33,7 +34,7 @@ import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
  */
 @Component({
   selector: 'app-profil',
-  imports: [ReactiveFormsModule, MesDonnees],
+  imports: [ReactiveFormsModule, MesDonnees, RouterLink],
   templateUrl: './profil.html',
   styleUrl: './profil.css'
 })
