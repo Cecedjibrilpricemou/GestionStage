@@ -3,12 +3,15 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
-/** Point 5 — suivi des stages (mêmes adresses pour le stagiaire et l'entreprise) */
+/** Points 5 et 5 bis — dossiers stage / embauche / mission (mêmes adresses pour le candidat et l'entreprise) */
 export type StatutStage = 'convention' | 'en_cours' | 'evalue' | 'annule';
+export type NatureDossier = 'stage' | 'emploi' | 'mission';
 
 export interface ResumeStage {
   id: number;
   statut: StatutStage;
+  nature: NatureDossier;
+  type_contrat: string | null;
   offre: { id: number; titre: string; type: string };
   entreprise: { id: number; nom: string; localisation?: string | null };
   stagiaire: { prenom: string | null; nom: string | null; email?: string; telephone?: string | null;
@@ -22,6 +25,7 @@ export interface ResumeStage {
 }
 
 export interface ConventionStage {
+  type_contrat?: string | null;
   date_debut: string | null;
   date_fin: string | null;
   lieu: string | null;
@@ -67,6 +71,10 @@ export interface DossierStage extends ResumeStage {
   motif_annulation: string | null;
   criteres: Record<string, string>;
   notes: Record<string, string>;
+  contrats: string[];
+  /** Textes propres à la nature : « convention » / « confirmation d'embauche » / « fiche de mission »… */
+  libelles: { dossier: string; document: string; document_titre: string; personne: string; responsable: string;
+    periode: string; attestation: string; cloture: string };
 }
 
 export interface AttestationVerifiee {
@@ -77,6 +85,9 @@ export interface AttestationVerifiee {
   entreprise_id: number;
   intitule: string;
   type: string;
+  nature: NatureDossier;
+  document: string;
+  type_contrat: string | null;
   date_debut: string;
   date_fin: string;
   emise_le: string;
@@ -86,8 +97,8 @@ type Reponse = { message: string; stage: DossierStage };
 
 /** Libellés et couleurs des statuts (badges du thème) */
 export const STATUTS_STAGE: Record<StatutStage, { libelle: string; icone: string; badge: string }> = {
-  convention: { libelle: 'Convention à finaliser', icone: 'ri-file-edit-line', badge: 'badge-statut badge-attente' },
-  en_cours: { libelle: 'Stage en cours', icone: 'ri-play-circle-line', badge: 'badge-statut badge-entretien' },
+  convention: { libelle: 'À finaliser', icone: 'ri-file-edit-line', badge: 'badge-statut badge-attente' },
+  en_cours: { libelle: 'En cours', icone: 'ri-play-circle-line', badge: 'badge-statut badge-entretien' },
   evalue: { libelle: 'Terminé · attestation disponible', icone: 'ri-award-line', badge: 'badge-statut badge-acceptee' },
   annule: { libelle: 'Annulé', icone: 'ri-close-circle-line', badge: 'badge-statut badge-refusee' },
 };
@@ -125,7 +136,8 @@ export class StageService {
     return this.http.put<Reponse>(`${this.url}/${id}/suivis/${suivi}/commentaire`, { commentaire });
   }
 
-  evaluer(id: number, evaluation: EvaluationStage & { date_fin_effective: string }): Observable<Reponse> {
+  /** Clôture : évaluation (stage, mission) ou simple fin de contrat (emploi) */
+  evaluer(id: number, evaluation: Partial<EvaluationStage> & { date_fin_effective: string }): Observable<Reponse> {
     return this.http.post<Reponse>(`${this.url}/${id}/evaluation`, evaluation);
   }
 

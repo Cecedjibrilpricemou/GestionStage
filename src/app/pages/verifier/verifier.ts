@@ -18,9 +18,9 @@ import { Seo } from '../../shared/seo';
     <div class="page-publique">
       <app-entete-publique />
       <main class="container py-4 py-md-5" style="max-width: 640px">
-        <h1 class="gs-titre-page">Vérifier une attestation de stage</h1>
+        <h1 class="gs-titre-page">Vérifier une attestation</h1>
         <div class="gs-trait"></div>
-        <p class="gs-sous-titre">Saisissez le code imprimé en bas de l'attestation (12 caractères, par exemple ABCD-2345-EFGH).</p>
+        <p class="gs-sous-titre">Attestation de stage, certificat de travail ou attestation de mission : saisissez le code imprimé en bas du document (12 caractères, par exemple ABCD-2345-EFGH).</p>
 
         <form class="gs-carte p-3 p-md-4 mb-3 d-flex flex-wrap gap-2" (ngSubmit)="verifier()">
           <label class="visually-hidden" for="code">Code de vérification</label>
@@ -34,11 +34,12 @@ import { Seo } from '../../shared/seo';
 
         @if (resultat(); as r) {
         <section class="gs-carte p-3 p-md-4 valide" role="status">
-          <p class="etat"><i class="ri-shield-check-fill"></i> Attestation authentique</p>
+          <p class="etat"><i class="ri-shield-check-fill"></i> Document authentique : {{ r.document }}</p>
           <dl class="fiche">
-            <dt>Stagiaire</dt><dd><strong>{{ r.stagiaire }}</strong></dd>
+            <dt>{{ r.nature === 'emploi' ? 'Salarié(e)' : r.nature === 'mission' ? 'Prestataire' : 'Stagiaire' }}</dt><dd><strong>{{ r.stagiaire }}</strong></dd>
             <dt>Entreprise</dt><dd><a [routerLink]="['/entreprises', r.entreprise_id]">{{ r.entreprise }}</a></dd>
-            <dt>{{ r.type === 'alternance' ? 'Alternance' : 'Stage' }}</dt><dd>{{ r.intitule }}</dd>
+            <dt>{{ r.nature === 'emploi' ? 'Poste' : r.nature === 'mission' ? 'Mission' : r.type === 'alternance' ? 'Alternance' : 'Stage' }}</dt>
+            <dd>{{ r.intitule }}@if (r.type_contrat) { · {{ r.type_contrat }} }</dd>
             <dt>Période</dt><dd>du {{ r.date_debut | date: 'd MMMM y' }} au {{ r.date_fin | date: 'd MMMM y' }}</dd>
             <dt>Délivrée le</dt><dd>{{ r.emise_le | date: 'd MMMM y' }}</dd>
             <dt>Code</dt><dd class="code">{{ r.code }}</dd>
@@ -47,7 +48,7 @@ import { Seo } from '../../shared/seo';
         </section>
         } @else if (inconnu()) {
         <section class="gs-carte p-3 p-md-4 invalide" role="alert">
-          <p class="etat mb-1"><i class="ri-error-warning-fill"></i> Aucune attestation ne correspond à ce code</p>
+          <p class="etat mb-1"><i class="ri-error-warning-fill"></i> Aucun document ne correspond à ce code</p>
           <p class="mb-0">Vérifiez la saisie. Si le code est exact, le document n'a pas été délivré par {{ parametres.p().nom_plateforme }}.</p>
         </section>
         }
@@ -82,8 +83,8 @@ export class Verifier implements OnInit {
   ngOnInit(): void {
     const code = this.route.snapshot.paramMap.get('code') ?? '';
     this.seo.definir({
-      titre: 'Vérifier une attestation de stage',
-      description: 'Contrôlez en ligne l’authenticité d’une attestation de stage délivrée sur la plateforme.',
+      titre: 'Vérifier une attestation',
+      description: 'Contrôlez en ligne l’authenticité d’une attestation de stage, d’un certificat de travail ou d’une attestation de mission délivrés sur la plateforme.',
       chemin: '/verifier',
       indexable: !code, // les pages de résultat ne sont pas indexées
     }, this.parametres.p().nom_plateforme);

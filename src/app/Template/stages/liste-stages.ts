@@ -5,20 +5,20 @@ import { ResumeStage, STATUTS_STAGE, StageService } from '../../services/stage/s
 import { infoTypeOffre } from '../../shared/type-offre';
 
 /**
- * Point 5 — liste des dossiers de stage.
- * Même écran pour le stagiaire (« Mes stages ») et l'entreprise (« Stagiaires ») :
+ * Points 5 et 5 bis — liste des dossiers (stage, embauche, mission).
+ * Même écran pour le candidat (« Mes stages et emplois ») et l'entreprise (« Recrues ») :
  * le texte change selon data.espace de la route.
  */
 @Component({
   selector: 'app-liste-stages',
   imports: [RouterLink, DatePipe],
   template: `
-    <h2 class="gs-titre-page">{{ entreprise ? 'Stagiaires' : 'Mes stages' }}</h2>
+    <h2 class="gs-titre-page">{{ entreprise ? 'Recrues' : 'Mes stages et emplois' }}</h2>
     <div class="gs-trait"></div>
     <p class="gs-sous-titre">
       {{ entreprise
-        ? 'Les stagiaires que vous avez retenus : convention, suivi, évaluation et attestation.'
-        : 'Vos stages acceptés : convention, points d’étape, évaluation et attestation.' }}
+        ? 'Les personnes que vous avez retenues (stage, emploi, mission) : document à valider, suivi, clôture et attestation.'
+        : 'Vos candidatures acceptées : document à valider, suivi, clôture et attestation vérifiable.' }}
     </p>
 
     @if (chargement()) {
@@ -27,11 +27,11 @@ import { infoTypeOffre } from '../../shared/type-offre';
     <div class="gs-carte gs-vide">
       <i class="ri-graduation-cap-line"></i>
       @if (entreprise) {
-      <p class="mb-3">Aucun stagiaire pour l'instant. Quand vous acceptez une candidature à un stage ou une alternance, son dossier apparaît ici.</p>
+      <p class="mb-3">Personne pour l'instant. Quand vous acceptez une candidature, son dossier (convention, embauche ou mission) apparaît ici.</p>
       <a routerLink="../listecandidature" class="btn btn-primary">Voir les candidatures reçues</a>
       } @else {
-      <p class="mb-3">Quand une entreprise accepte votre candidature à un stage ou une alternance, votre dossier de stage apparaît ici.</p>
-      <a routerLink="/" fragment="stages" class="btn btn-primary">Trouver un stage</a>
+      <p class="mb-3">Quand une entreprise accepte votre candidature, votre dossier (convention de stage, embauche ou mission) apparaît ici.</p>
+      <a routerLink="/" fragment="stages" class="btn btn-primary">Trouver une offre</a>
       }
     </div>
     } @else {
@@ -50,7 +50,7 @@ import { infoTypeOffre } from '../../shared/type-offre';
           <strong class="titre">{{ entreprise ? nom(s) : s.offre.titre }}</strong>
           <span class="meta">{{ entreprise ? s.offre.titre : s.entreprise.nom }}</span>
           @if (s.date_debut) {
-          <span class="meta"><i class="ri-calendar-line"></i> {{ s.date_debut | date: 'd MMM y' }} → {{ s.date_fin | date: 'd MMM y' }}</span>
+          <span class="meta"><i class="ri-calendar-line"></i> {{ s.date_debut | date: 'd MMM y' }} → {{ s.date_fin ? (s.date_fin | date: 'd MMM y') : (s.type_contrat ?? 'sans date de fin') }}</span>
           }
           @if (s.a_faire) {
           <span class="action"><i class="ri-arrow-right-circle-line"></i> {{ s.a_faire }}</span>
@@ -90,6 +90,6 @@ export class ListeStages implements OnInit {
   }
 
   nom(s: ResumeStage): string {
-    return `${s.stagiaire.prenom ?? ''} ${s.stagiaire.nom ?? ''}`.trim() || 'Stagiaire';
+    return `${s.stagiaire.prenom ?? ''} ${s.stagiaire.nom ?? ''}`.trim() || 'Candidat';
   }
 }
