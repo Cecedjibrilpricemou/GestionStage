@@ -144,7 +144,7 @@ export class TableauCandidatures {
         const textes: Record<Decision, string> = {
           entretien: `Entretien programmé avec ${this.nomCandidat(c)}.`,
           acceptee: reponse.stage_id
-            ? `Candidature de ${this.nomCandidat(c)} acceptée : son dossier de stage est ouvert, complétez la convention.`
+            ? `${reponse.message} (${this.nomCandidat(c)})`
             : `Candidature de ${this.nomCandidat(c)} acceptée.`,
           refusee: 'Candidature refusée. Le candidat est informé dans son espace.',
         };

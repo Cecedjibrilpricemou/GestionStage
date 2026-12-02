@@ -1,11 +1,11 @@
-<a routerLink=".." class="retour"><i class="ri-arrow-left-line"></i> {{ entreprise() ? 'Stagiaires' : 'Mes stages' }}</a>
+<a routerLink=".." class="retour"><i class="ri-arrow-left-line"></i> {{ entreprise() ? 'Recrues' : 'Stages et emplois' }}</a>
 
 @if (chargement()) {
 <div class="gs-carte p-5 text-center mt-3"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
 } @else if (introuvable() || !dossier()) {
 <div class="gs-carte gs-vide mt-3">
   <i class="ri-file-search-line"></i>
-  <p class="mb-3">Ce dossier de stage n'existe pas ou ne vous concerne pas.</p>
+  <p class="mb-3">Ce dossier n'existe pas ou ne vous concerne pas.</p>
   <a routerLink=".." class="btn btn-primary">Retour à la liste</a>
 </div>
 } @else {
@@ -19,16 +19,17 @@
   </div>
   <h2 class="gs-titre-page mb-1">{{ d.offre.titre }}</h2>
   <p class="aide mb-3">
-    @if (entreprise()) { Stagiaire : <strong>{{ nomStagiaire() }}</strong> }
+    @if (entreprise()) { {{ maj(L()?.personne) }} : <strong>{{ nomStagiaire() }}</strong> }
     @else { Entreprise : <a [routerLink]="['/entreprises', d.entreprise.id]"><strong>{{ d.entreprise.nom }}</strong></a> }
-    @if (d.date_debut) { · du {{ d.date_debut | date: 'd MMM y' }} au {{ d.date_fin | date: 'd MMM y' }} }
+    @if (d.type_contrat) { · {{ d.type_contrat }} }
+    @if (d.date_debut) { · {{ d.date_fin ? 'du' : 'depuis le' }} {{ d.date_debut | date: 'd MMM y' }}@if (d.date_fin) { au {{ d.date_fin | date: 'd MMM y' }}} }
   </p>
 
   @if (d.statut === 'annule') {
   <div class="encart refus" role="status"><i class="ri-close-circle-line"></i>
-    <div><strong>Stage annulé</strong> le {{ d.annule_le | date: 'd MMM y' }}<br>Motif : {{ d.motif_annulation }}</div></div>
+    <div><strong>{{ maj(L()?.periode) }} annulé</strong> le {{ d.annule_le | date: 'd MMM y' }}<br>Motif : {{ d.motif_annulation }}</div></div>
   } @else {
-  <ol class="frise" aria-label="Étapes du stage">
+  <ol class="frise" aria-label="Étapes du dossier">
     @for (e of etapes(); track e.libelle) {
     <li [class]="e.etat"><i [class]="e.etat === 'fait' ? 'ri-checkbox-circle-fill' : e.icone"></i><span>{{ e.libelle }}</span></li>
     }
@@ -42,7 +43,7 @@
     <!-- 1. Convention -->
     <section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-convention">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h5 class="section-form mb-0" id="titre-convention"><i class="ri-file-text-line"></i> Convention de stage</h5>
+        <h5 class="section-form mb-0" id="titre-convention"><i class="ri-file-text-line"></i> {{ L()?.document_titre }}</h5>
         @if (d.statut !== 'annule') {
         <button type="button" class="btn btn-light border btn-sm" (click)="telechargerConvention()" [disabled]="enCours() === 'pdf-convention'">
           @if (enCours() === 'pdf-convention') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i class="ri-download-2-line me-1"></i> }
@@ -56,24 +57,36 @@
       <p class="aide">Pré-remplie avec votre offre. Toute modification annule les validations déjà données : chacun devra valider à nouveau.</p>
       <form [formGroup]="conventionForm" (ngSubmit)="enregistrerConvention()" novalidate>
         <div class="row g-2">
+          @if (nature() === 'emploi') {
+          <div class="col-md-6">
+            <label class="form-label" for="c-contrat">Type de contrat *</label>
+            <select id="c-contrat" class="form-select" formControlName="type_contrat" [class.is-invalid]="invalide(conventionForm, 'type_contrat')">
+              <option value="">Choisir…</option>
+              @for (ct of d.contrats; track ct) { <option [value]="ct">{{ ct }}</option> }
+            </select>
+          </div>
+          <div class="col-md-6 d-none d-md-block"></div>
+          }
           <div class="col-6 col-md-3">
-            <label class="form-label" for="c-debut">Début *</label>
+            <label class="form-label" for="c-debut">{{ nature() === 'emploi' ? 'Prise de poste' : 'Début' }} *</label>
             <input type="date" id="c-debut" class="form-control" formControlName="date_debut" [class.is-invalid]="invalide(conventionForm, 'date_debut')">
           </div>
           <div class="col-6 col-md-3">
-            <label class="form-label" for="c-fin">Fin *</label>
+            <label class="form-label" for="c-fin">{{ nature() === 'mission' ? 'Livraison' : 'Fin' }}{{ nature() !== 'emploi' || conventionForm.get('type_contrat')?.value === 'CDD' ? ' *' : '' }}</label>
             <input type="date" id="c-fin" class="form-control" formControlName="date_fin" [class.is-invalid]="invalide(conventionForm, 'date_fin')">
           </div>
           <div class="col-md-6">
-            <label class="form-label" for="c-lieu">Lieu *</label>
+            <label class="form-label" for="c-lieu">Lieu{{ nature() === 'mission' ? '' : ' *' }}</label>
             <input id="c-lieu" class="form-control" formControlName="lieu" placeholder="Adresse, ou Télétravail" [class.is-invalid]="invalide(conventionForm, 'lieu')">
           </div>
+          @if (nature() !== 'mission') {
           <div class="col-md-6">
             <label class="form-label" for="c-horaires">Horaires</label>
             <input id="c-horaires" class="form-control" formControlName="horaires" placeholder="8 h – 17 h, du lundi au vendredi">
           </div>
+          }
           <div class="col-7 col-md-3">
-            <label class="form-label" for="c-grat">Gratification / mois</label>
+            <label class="form-label" for="c-grat">{{ libelleMontant() }}</label>
             <input type="number" min="0" id="c-grat" class="form-control" formControlName="gratification" placeholder="0">
           </div>
           <div class="col-5 col-md-3">
@@ -84,12 +97,12 @@
             </select>
           </div>
           <div class="col-12">
-            <label class="form-label" for="c-missions">Missions *</label>
+            <label class="form-label" for="c-missions">{{ libelleMissions() }} *</label>
             <textarea id="c-missions" rows="5" class="form-control" formControlName="missions" maxlength="3000" [class.is-invalid]="invalide(conventionForm, 'missions')"></textarea>
           </div>
-          <div class="col-12"><p class="sous-section"><i class="ri-user-star-line"></i> Tuteur dans l'entreprise</p></div>
+          <div class="col-12"><p class="sous-section"><i class="ri-user-star-line"></i> {{ titreResponsable() }}</p></div>
           <div class="col-md-6">
-            <label class="form-label" for="c-tnom">Nom du tuteur *</label>
+            <label class="form-label" for="c-tnom">Nom *</label>
             <input id="c-tnom" class="form-control" formControlName="tuteur_nom" [class.is-invalid]="invalide(conventionForm, 'tuteur_nom')">
           </div>
           <div class="col-md-6">
@@ -97,7 +110,7 @@
             <input id="c-tfonction" class="form-control" formControlName="tuteur_fonction">
           </div>
           <div class="col-md-6">
-            <label class="form-label" for="c-temail">Email du tuteur *</label>
+            <label class="form-label" for="c-temail">Email *</label>
             <input type="email" id="c-temail" class="form-control" formControlName="tuteur_email" [class.is-invalid]="invalide(conventionForm, 'tuteur_email')">
           </div>
           <div class="col-md-6">
@@ -107,19 +120,20 @@
         </div>
         <button type="submit" class="btn btn-light border mt-3" [disabled]="enCours() === 'convention' || conventionForm.pristine">
           @if (enCours() === 'convention') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
-          <i class="ri-save-3-line me-1"></i>Enregistrer la convention
+          <i class="ri-save-3-line me-1"></i>Enregistrer
         </button>
       </form>
       } @else {
       <!-- Lecture seule -->
       @let c = d.convention;
       <dl class="fiche">
-        <dt>Période</dt><dd>{{ c.date_debut ? (c.date_debut | date: 'd MMMM y') : '—' }} → {{ c.date_fin ? (c.date_fin | date: 'd MMMM y') : '—' }}</dd>
+        @if (c.type_contrat) {<dt>Contrat</dt><dd>{{ c.type_contrat }}</dd>}
+        <dt>Période</dt><dd>{{ c.date_debut ? (c.date_debut | date: 'd MMMM y') : '—' }} → {{ c.date_fin ? (c.date_fin | date: 'd MMMM y') : (nature() === 'emploi' ? 'sans date de fin' : '—') }}</dd>
         <dt>Lieu</dt><dd>{{ c.lieu || '—' }}</dd>
-        <dt>Horaires</dt><dd>{{ c.horaires || 'Horaires de l’entreprise' }}</dd>
-        <dt>Gratification</dt><dd>{{ c.gratification ? ((nombre(c.gratification) | number: '1.0-0') + ' ' + (c.devise ?? '') + ' / mois') : 'Aucune' }}</dd>
-        <dt>Missions</dt><dd class="texte">{{ c.missions || '—' }}</dd>
-        <dt>Tuteur</dt><dd>{{ c.tuteur_nom || 'À désigner' }}@if (c.tuteur_fonction) {, {{ c.tuteur_fonction }}}</dd>
+        @if (nature() !== 'mission') {<dt>Horaires</dt><dd>{{ c.horaires || 'Horaires de l’entreprise' }}</dd>}
+        <dt>{{ libelleMontant() }}</dt><dd>{{ c.gratification ? ((nombre(c.gratification) | number: '1.0-0') + ' ' + (c.devise ?? '') + (nature() === 'mission' ? '' : ' / mois')) : (nature() === 'stage' ? 'Aucune' : 'Non précisé') }}</dd>
+        <dt>{{ libelleMissions() }}</dt><dd class="texte">{{ c.missions || '—' }}</dd>
+        <dt>{{ maj(L()?.responsable) }}</dt><dd>{{ c.tuteur_nom || 'À désigner' }}@if (c.tuteur_fonction) {, {{ c.tuteur_fonction }}}</dd>
         @if (c.tuteur_email) {<dt>Contact</dt><dd><a [href]="'mailto:' + c.tuteur_email">{{ c.tuteur_email }}</a>@if (c.tuteur_telephone) { · {{ c.tuteur_telephone }}}</dd>}
       </dl>
       }
@@ -135,7 +149,7 @@
         </div>
         <div class="validation" [class.ok]="d.valide_etudiant_le">
           <i [class]="d.valide_etudiant_le ? 'ri-checkbox-circle-fill' : 'ri-time-line'"></i>
-          <div><strong>Stagiaire</strong><br>
+          <div><strong>{{ maj(L()?.personne) }}</strong><br>
             @if (d.valide_etudiant_le) { Validée le {{ d.valide_etudiant_le | date: 'd MMM y à HH:mm' }} } @else { En attente }
           </div>
         </div>
@@ -145,7 +159,7 @@
       @if (d.statut === 'convention') {
         @if (manquants().length) {
         <p class="encart attente mt-3 mb-0"><i class="ri-error-warning-line"></i>
-          <span>{{ entreprise() ? 'À compléter avant de valider' : 'L’entreprise complète la convention' }} : {{ manquants().join(', ') }}.</span></p>
+          <span>{{ entreprise() ? 'À compléter avant de valider' : 'L’entreprise complète la ' + L()?.document }} : {{ manquants().join(', ') }}.</span></p>
         } @else if (entreprise() && !d.valide_entreprise_le) {
         <div class="bloc-validation mt-3">
           <label class="form-label" for="c-signataire">Nom et fonction de la personne qui valide pour l'entreprise *</label>
@@ -154,20 +168,20 @@
               [class.is-invalid]="signataire.invalid && signataire.touched">
             <button type="button" class="btn btn-primary" (click)="validerConvention()" [disabled]="enCours() === 'valider'">
               @if (enCours() === 'valider') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i class="ri-quill-pen-line me-1"></i> }
-              Valider la convention
+              Valider la {{ L()?.document }}
             </button>
           </div>
-          <p class="aide mt-1 mb-0">La date et l'heure de votre validation sont inscrites sur la convention.</p>
+          <p class="aide mt-1 mb-0">La date et l'heure de votre validation sont inscrites sur le document.</p>
         </div>
         } @else if (!entreprise() && !d.valide_etudiant_le) {
         <div class="bloc-validation mt-3">
           <div class="form-check mb-2">
             <input class="form-check-input" type="checkbox" id="c-lu" [checked]="confirmationLue()" (change)="confirmationLue.set($any($event.target).checked)">
-            <label class="form-check-label" for="c-lu">J'ai relu la convention (dates, lieu, missions, tuteur) et j'en accepte les conditions.</label>
+            <label class="form-check-label" for="c-lu">J'ai relu la {{ L()?.document }} (dates, lieu, missions, conditions) et j'en accepte les termes.</label>
           </div>
           <button type="button" class="btn btn-primary" (click)="validerConvention()" [disabled]="!confirmationLue() || enCours() === 'valider'">
             @if (enCours() === 'valider') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i class="ri-quill-pen-line me-1"></i> }
-            Valider la convention
+            Valider la {{ L()?.document }}
           </button>
         </div>
         }
@@ -175,7 +189,7 @@
     </section>
 
     <!-- 2. Suivi -->
-    @if (d.statut === 'en_cours' || d.statut === 'evalue') {
+    @if (nature() === 'stage' && (d.statut === 'en_cours' || d.statut === 'evalue')) {
     <section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-suivi">
       <h5 class="section-form" id="titre-suivi"><i class="ri-route-line"></i> Points d'étape</h5>
 
@@ -219,10 +233,15 @@
     }
 
     <!-- 3. Évaluation -->
-    @if (d.statut === 'evalue' && d.evaluation) {
+    @if (d.statut === 'evalue' && !d.evaluation) {
     <section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-eval">
-      <h5 class="section-form" id="titre-eval"><i class="ri-award-line"></i> Évaluation de fin de stage</h5>
-      <p class="aide">Stage terminé le {{ d.date_fin_effective | date: 'd MMMM y' }} · évalué le {{ d.evalue_le | date: 'd MMMM y' }}
+      <h5 class="section-form" id="titre-eval"><i class="ri-award-line"></i> Fin de contrat</h5>
+      <p class="mb-0">Contrat terminé le {{ d.date_fin_effective | date: 'd MMMM y' }}. Le {{ L()?.attestation }} est disponible.</p>
+    </section>
+    } @else if (d.statut === 'evalue' && d.evaluation) {
+    <section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-eval">
+      <h5 class="section-form" id="titre-eval"><i class="ri-award-line"></i> Évaluation de fin de {{ L()?.periode }}</h5>
+      <p class="aide">{{ maj(L()?.periode) }} terminé{{ nature() === 'mission' ? 'e' : '' }} le {{ d.date_fin_effective | date: 'd MMMM y' }} · évalué le {{ d.evalue_le | date: 'd MMMM y' }}
         @if (moyenne(); as m) { · moyenne {{ m | number: '1.1-1' }} / 4 }</p>
       <ul class="grille">
         @for (cr of criteres(); track cr[0]) {
@@ -231,21 +250,22 @@
         }
       </ul>
       <p class="texte mb-2"><strong>Appréciation :</strong> {{ d.evaluation.appreciation }}</p>
-      <p class="mb-0">@if (d.evaluation.recommande) { <i class="ri-thumb-up-line text-success"></i> L'entreprise recommande ce stagiaire. }
+      <p class="mb-0">@if (d.evaluation.recommande) { <i class="ri-thumb-up-line text-success"></i> L'entreprise recommande ce / cette {{ L()?.personne }}. }
         @else { <i class="ri-information-line"></i> L'entreprise ne se prononce pas sur une recommandation. }</p>
     </section>
     } @else if (entreprise() && d.statut === 'en_cours') {
     <section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-eval">
-      <h5 class="section-form" id="titre-eval"><i class="ri-award-line"></i> Évaluation de fin de stage</h5>
+      <h5 class="section-form" id="titre-eval"><i class="ri-award-line"></i> {{ nature() === 'emploi' ? 'Fin de contrat' : 'Évaluation de fin de ' + L()?.periode }}</h5>
       @if (!d.peut_evaluer) {
-      <p class="aide mb-0">L'évaluation sera possible dès le début du stage ({{ d.date_debut | date: 'd MMMM y' }}).</p>
+      <p class="aide mb-0">La clôture sera possible dès le début du {{ L()?.periode }} ({{ d.date_debut | date: 'd MMMM y' }}).</p>
       } @else {
-      <p class="aide">À remplir à la fin du stage (ou s'il s'arrête plus tôt). L'attestation, avec son code de vérification, est alors délivrée au stagiaire.</p>
+      <p class="aide">À remplir à la fin du {{ L()?.periode }} (ou s'il s'arrête plus tôt). Le / la {{ L()?.personne }} reçoit alors son {{ L()?.attestation }}, avec un code de vérification.</p>
       <form [formGroup]="evaluationForm" (ngSubmit)="evaluer()" novalidate>
         <div class="mb-3" style="max-width: 240px">
           <label class="form-label" for="e-fin">Date de fin réelle *</label>
           <input type="date" id="e-fin" class="form-control" formControlName="date_fin_effective" [min]="d.convention.date_debut" [max]="aujourdhui">
         </div>
+        @if (nature() !== 'emploi') {
         <div formGroupName="notes" class="mb-3">
           @for (cr of criteres(); track cr[0]) {
           <fieldset class="critere">
@@ -263,15 +283,16 @@
         <textarea id="e-app" class="form-control mb-3" rows="4" maxlength="1500" formControlName="appreciation"
           placeholder="Points forts, axes de progrès…" [class.is-invalid]="invalide(evaluationForm, 'appreciation')"></textarea>
         <fieldset class="critere">
-          <legend>Recommanderiez-vous ce stagiaire ? *</legend>
+          <legend>Recommanderiez-vous ce / cette {{ L()?.personne }} ? *</legend>
           <div class="gs-choix">
             <input type="radio" id="e-oui" formControlName="recommande" [value]="true"><label for="e-oui"><i class="ri-thumb-up-line"></i>Oui</label>
             <input type="radio" id="e-non" formControlName="recommande" [value]="false"><label for="e-non">Je ne me prononce pas</label>
           </div>
         </fieldset>
+        }
         <button type="submit" class="btn btn-primary mt-2" [disabled]="enCours() === 'evaluation'">
           @if (enCours() === 'evaluation') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i class="ri-award-line me-1"></i> }
-          Valider l'évaluation et délivrer l'attestation
+          {{ nature() === 'emploi' ? 'Clore le contrat et délivrer le certificat' : 'Valider l’évaluation et délivrer l’attestation' }}
         </button>
       </form>
       }
@@ -283,12 +304,12 @@
   <aside class="col-lg-4">
     @if (d.statut === 'evalue' && d.attestation_code) {
     <section class="gs-carte p-3 mb-3 attestation">
-      <h6 class="fw-semibold text-primary"><i class="ri-award-fill me-1"></i>Attestation de stage</h6>
+      <h6 class="fw-semibold text-primary"><i class="ri-award-fill me-1"></i>{{ maj(L()?.attestation) }}</h6>
       <p class="aide mb-2">Code de vérification</p>
       <p class="code">{{ d.attestation_code }}</p>
       <button type="button" class="btn btn-primary btn-sm w-100 mb-2" (click)="telechargerAttestation()" [disabled]="enCours() === 'pdf-attestation'">
         @if (enCours() === 'pdf-attestation') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i class="ri-download-2-line me-1"></i> }
-        Télécharger l'attestation
+        Télécharger (PDF)
       </button>
       <a [routerLink]="lienVerification()" target="_blank" class="aide">Page de vérification publique <i class="ri-external-link-line"></i></a>
     </section>
@@ -296,7 +317,7 @@
 
     <section class="gs-carte p-3 mb-3">
       @if (entreprise()) {
-      <h6 class="fw-semibold text-primary"><i class="ri-user-3-line me-1"></i>Stagiaire</h6>
+      <h6 class="fw-semibold text-primary"><i class="ri-user-3-line me-1"></i>{{ maj(L()?.personne) }}</h6>
       <p class="mb-1"><strong>{{ nomStagiaire() }}</strong></p>
       @if (d.stagiaire.email) { <p class="mb-1 small"><a [href]="'mailto:' + d.stagiaire.email">{{ d.stagiaire.email }}</a></p> }
       @if (d.stagiaire.telephone) { <p class="mb-1 small">{{ d.stagiaire.telephone }}</p> }
@@ -306,7 +327,7 @@
       <p class="mb-1"><strong>{{ d.entreprise.nom }}</strong></p>
       @if (d.entreprise.localisation) { <p class="mb-2 small aide">{{ d.entreprise.localisation }}</p> }
       @if (d.convention.tuteur_nom) {
-      <p class="mb-1 small">Tuteur : <strong>{{ d.convention.tuteur_nom }}</strong></p>
+      <p class="mb-1 small">{{ maj(L()?.responsable) }} : <strong>{{ d.convention.tuteur_nom }}</strong></p>
       @if (d.convention.tuteur_email) { <p class="mb-0 small"><a [href]="'mailto:' + d.convention.tuteur_email">{{ d.convention.tuteur_email }}</a></p> }
       }
       }
@@ -316,14 +337,14 @@
     <section class="gs-carte p-3 mb-3">
       @if (!annulationOuverte()) {
       <button type="button" class="btn btn-link text-danger p-0 small" (click)="annulationOuverte.set(true)">
-        <i class="ri-close-circle-line me-1"></i>Annuler ce stage</button>
+        <i class="ri-close-circle-line me-1"></i>Annuler ce {{ L()?.periode }}</button>
       } @else {
-      <label class="form-label small" for="a-motif">Motif de l'annulation (transmis {{ entreprise() ? 'au stagiaire' : 'à l’entreprise' }}) *</label>
+      <label class="form-label small" for="a-motif">Motif de l'annulation (transmis {{ entreprise() ? 'au candidat' : 'à l’entreprise' }}) *</label>
       <textarea id="a-motif" class="form-control form-control-sm mb-2" rows="3" maxlength="500" [formControl]="motif"
         [class.is-invalid]="motif.invalid && motif.touched"></textarea>
       <div class="d-flex gap-2">
         <button type="button" class="btn btn-danger btn-sm" (click)="annuler()" [disabled]="enCours() === 'annuler'">Confirmer l'annulation</button>
-        <button type="button" class="btn btn-light border btn-sm" (click)="annulationOuverte.set(false)">Garder le stage</button>
+        <button type="button" class="btn btn-light border btn-sm" (click)="annulationOuverte.set(false)">Ne pas annuler</button>
       </div>
       }
     </section>

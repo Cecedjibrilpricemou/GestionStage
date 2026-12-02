@@ -10,14 +10,16 @@ import { infoTypeOffre } from '../../shared/type-offre';
 import { DEVISES, libelleDevise } from '../../shared/lieu-offre';
 
 const LIBELLES_CHAMPS: Record<string, string> = {
-  date_debut: 'date de début', date_fin: 'date de fin', lieu: 'lieu', missions: 'missions', tuteur_nom: 'nom du tuteur', tuteur_email: 'email du tuteur',
+  type_contrat: 'type de contrat', date_debut: 'date de début', date_fin: 'date de fin', lieu: 'lieu', missions: 'missions',
+  tuteur_nom: 'nom du {responsable}', tuteur_email: 'email du {responsable}',
 };
 
 /**
- * Point 5 — dossier de stage (stagiaire et entreprise, même écran).
- *  1. Convention : l'entreprise la complète, puis chacun la valide.
- *  2. Suivi : le stagiaire écrit ses points d'étape, le tuteur les commente.
- *  3. Évaluation : l'entreprise note le stage, l'attestation (avec code) devient disponible.
+ * Points 5 et 5 bis — dossier (candidat et entreprise, même écran), selon la nature :
+ *  - stage   : convention, points d'étape commentés par le tuteur, évaluation, attestation de stage ;
+ *  - emploi  : confirmation d'embauche, fin de contrat, certificat de travail ;
+ *  - mission : fiche de mission, évaluation, attestation de mission.
+ * Les textes viennent de l'API (d.libelles) pour rester identiques aux emails et aux PDF.
  */
 @Component({
   selector: 'app-dossier-stage',
@@ -46,19 +48,31 @@ export class DossierStage implements OnInit {
   readonly commentaires = signal<Partial<Record<number, string>>>({});
 
   readonly entreprise = computed(() => this.dossier()?.role === 'entreprise');
+  readonly nature = computed(() => this.dossier()?.nature ?? 'stage');
+  readonly L = computed(() => this.dossier()?.libelles);
+  /** « Stagiaire », « Salarié(e) », « Prestataire »… (majuscule initiale) */
+  readonly maj = (texte: string | undefined) => (texte ? texte.charAt(0).toUpperCase() + texte.slice(1) : '');
+  readonly titreResponsable = computed(() =>
+    ({ stage: "Tuteur dans l'entreprise", emploi: 'Responsable hiérarchique', mission: 'Interlocuteur côté client' })[this.nature()]);
+  readonly libelleMontant = computed(() =>
+    ({ stage: 'Gratification / mois', emploi: 'Salaire brut / mois', mission: 'Prix de la mission' })[this.nature()]);
+  readonly libelleMissions = computed(() =>
+    ({ stage: 'Missions', emploi: 'Description du poste', mission: 'Mission et livrables' })[this.nature()]);
   readonly nomStagiaire = computed(() => {
     const s = this.dossier()?.stagiaire;
     return `${s?.prenom ?? ''} ${s?.nom ?? ''}`.trim() || 'Le stagiaire';
   });
-  readonly manquants = computed(() => (this.dossier()?.champs_manquants ?? []).map((c) => LIBELLES_CHAMPS[c] ?? c));
+  readonly manquants = computed(() => (this.dossier()?.champs_manquants ?? [])
+    .map((c) => (LIBELLES_CHAMPS[c] ?? c).replace('{responsable}', this.L()?.responsable ?? 'tuteur')));
   /** Frise : convention -> stage -> évaluation */
   readonly etapes = computed(() => {
     const st = this.dossier()?.statut;
     const pos = st === 'convention' ? 0 : st === 'en_cours' ? 1 : st === 'evalue' ? 3 : -1;
+    const nature = this.nature();
     return [
-      { libelle: 'Convention', icone: 'ri-file-text-line' },
-      { libelle: 'Stage et suivi', icone: 'ri-route-line' },
-      { libelle: 'Évaluation et attestation', icone: 'ri-award-line' },
+      { libelle: this.L()?.document_titre ?? 'Convention', icone: 'ri-file-text-line' },
+      { libelle: nature === 'stage' ? 'Stage et suivi' : nature === 'emploi' ? 'Contrat en cours' : 'Mission en cours', icone: 'ri-route-line' },
+      { libelle: nature === 'emploi' ? 'Fin de contrat et certificat' : 'Évaluation et attestation', icone: 'ri-award-line' },
     ].map((e, i) => ({ ...e, etat: pos === -1 ? 'avenir' : i < pos ? 'fait' : i === pos ? 'actuel' : 'avenir' }));
   });
   readonly moyenne = computed(() => {
@@ -67,9 +81,10 @@ export class DossierStage implements OnInit {
   });
 
   readonly conventionForm: FormGroup = this.fb.group({
+    type_contrat: [''],
     date_debut: ['', Validators.required],
-    date_fin: ['', Validators.required],
-    lieu: ['', [Validators.required, Validators.maxLength(150)]],
+    date_fin: [''],
+    lieu: ['', Validators.maxLength(150)],
     horaires: ['', Validators.maxLength(150)],
     gratification: [null as number | null, [Validators.min(0)]],
     devise: [''],
@@ -80,6 +95,16 @@ export class DossierStage implements OnInit {
     tuteur_telephone: ['', Validators.maxLength(30)],
   });
   readonly signataire = this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(150)]);
+
+  constructor() {
+    // CDD : la date de fin devient obligatoire
+    this.conventionForm.get('type_contrat')!.valueChanges.subscribe((type) => {
+      const fin = this.conventionForm.get('date_fin')!;
+      if (this.nature() !== 'emploi') return;
+      fin.setValidators(type === 'CDD' ? [Validators.required] : []);
+      fin.updateValueAndValidity({ emitEvent: false });
+    });
+  }
   readonly suiviForm = this.fb.nonNullable.group({
     titre: ['', [Validators.required, Validators.maxLength(100)]],
     contenu: ['', [Validators.required, Validators.maxLength(3000)]],
@@ -130,9 +155,13 @@ export class DossierStage implements OnInit {
     const v = this.conventionForm.getRawValue();
     const texte = (t: string | null) => (t ?? '').trim() || null;
     const montant = v.gratification === null || v.gratification === '' ? null : Number(v.gratification);
+    const { type_contrat, ...reste } = v;
     this.action('convention', this.stageService.enregistrerConvention(this.id, {
-      ...v, horaires: texte(v.horaires), tuteur_fonction: texte(v.tuteur_fonction), tuteur_telephone: texte(v.tuteur_telephone),
+      ...reste, horaires: texte(v.horaires), tuteur_fonction: texte(v.tuteur_fonction), tuteur_telephone: texte(v.tuteur_telephone),
+      lieu: texte(v.lieu), date_fin: v.date_fin || null,
       gratification: montant, devise: montant ? v.devise || null : null,
+      // Le type de contrat ne concerne que l'emploi
+      ...(this.nature() === 'emploi' ? { type_contrat } : {}),
     }));
   }
 
@@ -189,9 +218,10 @@ export class DossierStage implements OnInit {
       return;
     }
     const v = this.evaluationForm.getRawValue();
-    this.action('evaluation', this.stageService.evaluer(this.id, {
-      date_fin_effective: v.date_fin_effective, notes: v.notes, appreciation: v.appreciation.trim(), recommande: !!v.recommande,
-    }));
+    // Emploi : simple fin de contrat, sans grille
+    this.action('evaluation', this.stageService.evaluer(this.id, this.nature() === 'emploi'
+      ? { date_fin_effective: v.date_fin_effective }
+      : { date_fin_effective: v.date_fin_effective, notes: v.notes, appreciation: v.appreciation.trim(), recommande: !!v.recommande }));
   }
 
   telechargerAttestation(): void {
@@ -243,7 +273,17 @@ export class DossierStage implements OnInit {
       horaires: c.horaires ?? '', tuteur_fonction: c.tuteur_fonction ?? '', tuteur_telephone: c.tuteur_telephone ?? '',
       tuteur_nom: c.tuteur_nom ?? '', tuteur_email: c.tuteur_email ?? '', lieu: c.lieu ?? '', missions: c.missions ?? '',
       gratification: c.gratification === null ? null : Number(c.gratification), devise: c.devise ?? '',
+      type_contrat: c.type_contrat ?? '', date_fin: c.date_fin ?? '',
     });
+    // Champs obligatoires selon la nature (comme l'API)
+    const requis = (champ: string, oui: boolean) => {
+      const c = this.conventionForm.get(champ)!;
+      c.setValidators(oui ? [Validators.required, Validators.maxLength(150)] : [Validators.maxLength(150)]);
+      c.updateValueAndValidity({ emitEvent: false });
+    };
+    requis('type_contrat', d.nature === 'emploi');
+    requis('lieu', d.nature !== 'mission');
+    requis('date_fin', d.nature !== 'emploi' || this.conventionForm.get('type_contrat')!.value === 'CDD');
     if (d.role === 'entreprise' && d.statut === 'convention') this.conventionForm.enable();
     else this.conventionForm.disable();
 
@@ -251,6 +291,11 @@ export class DossierStage implements OnInit {
     const notes = this.evaluationForm.get('notes') as FormGroup;
     for (const cle of Object.keys(d.criteres)) {
       if (!notes.contains(cle)) notes.addControl(cle, this.fb.control<number | null>(null, Validators.required));
+    }
+    // Emploi : pas de grille ni d'appréciation, seulement la date de fin du contrat
+    for (const champ of ['appreciation', 'recommande']) {
+      const c = this.evaluationForm.get(champ)!;
+      if (d.nature === 'emploi') c.disable(); else c.enable();
     }
     if (!this.evaluationForm.get('date_fin_effective')!.value) {
       const fin = d.convention.date_fin ?? this.aujourdhui;
