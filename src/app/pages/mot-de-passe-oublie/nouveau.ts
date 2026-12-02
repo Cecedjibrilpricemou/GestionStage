@@ -8,6 +8,7 @@ import { AuthLayout, forceMotDePasse } from '../../shared/auth-layout/auth-layou
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { ARGUMENTS_REINITIALISATION } from './arguments';
 import { EtatReinitialisation, lireReinitialisation, oublierReinitialisation } from './etat-reinitialisation';
+import { Espace, PAGE_CONNEXION } from '../../shared/connexion';
 
 /** Les deux saisies doivent être identiques (même règle que "confirmed" côté API). */
 function confirmationIdentique(groupe: AbstractControl): ValidationErrors | null {
@@ -74,7 +75,7 @@ function confirmationIdentique(groupe: AbstractControl): ValidationErrors | null
           }
         </button>
       </form>
-      <p class="auth-mention"><a routerLink="/authentification" class="auth-lien" (click)="annuler()">Annuler</a></p>
+      <p class="auth-mention"><a [routerLink]="PAGE_CONNEXION[espaceOrigine]" class="auth-lien" (click)="annuler()">Annuler</a></p>
     </app-auth-layout>
   `,
   styles: `.confirme { position: absolute; left: auto; right: .95rem; color: #3d9a2b; font-size: 1.15rem; }`,
@@ -90,6 +91,10 @@ export class MdpNouveau implements OnInit {
   readonly erreur = signal<string | null>(null);
   afficher = false;
   private etat: EtatReinitialisation | null = null;
+  readonly PAGE_CONNEXION = PAGE_CONNEXION;
+  get espaceOrigine(): Espace {
+    return this.etat?.espace ?? 'candidat';
+  }
 
   readonly formulaire = this.fb.nonNullable.group(
     {
@@ -136,14 +141,16 @@ export class MdpNouveau implements OnInit {
     this.service.reinitialiser(this.etat.jeton, password, password_confirmation).subscribe({
       next: (reponse) => {
         oublierReinitialisation();
-        this.router.navigate(['/authentification'], { queryParams: { mdp: 'modifie', email: reponse.email } });
+        // Retour vers le portail du compte (indiqué par l'API : candidat, pro ou admin)
+        const page = PAGE_CONNEXION[(reponse.espace as Espace) ?? 'candidat'] ?? PAGE_CONNEXION.candidat;
+        this.router.navigate([page], { queryParams: { mdp: 'modifie', email: reponse.email } });
       },
       error: (err) => {
         this.enCours.set(false);
         if (err?.error?.recommencer) {
           oublierReinitialisation();
           this.notifications.avertissement(err.error.error);
-          this.router.navigate(['/mot-de-passe-oublie'], { queryParams: { email: this.etat?.email } });
+          this.router.navigate(['/mot-de-passe-oublie'], { queryParams: { email: this.etat?.email, espace: this.espaceOrigine } });
           return;
         }
         if (err.status !== 0) this.erreur.set(messageErreurApi(err, "Le mot de passe n'a pas pu être modifié."));

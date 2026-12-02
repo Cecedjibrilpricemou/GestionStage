@@ -4,6 +4,7 @@ import { AuthService } from '../../services/Auth/auth-service';
 import { NotificationService } from '../../services/notification/notification-service';
 import { Logo } from '../logo/logo';
 import { Confirmation } from '../confirmation/confirmation';
+import { pageConnexionDuRole } from '../connexion';
 
 /** Un lien du menu latéral. "fragment" permet de viser une section (ex. accueil#stages). */
 export interface LienMenu {
@@ -62,12 +63,16 @@ export class EspaceLayout {
   onLogout(): void {
     if (this.deconnexionEnCours()) return;
     this.deconnexionEnCours.set(true);
+    // Après la déconnexion : le candidat revient sur le site public, l'entreprise
+    // et l'admin sur leur propre page de connexion (rôle lu avant l'effacement).
+    const role = this.authService.getRole();
+    const destination = role === 'entreprise' || role === 'admin' ? pageConnexionDuRole(role) : '/';
     // La session locale est nettoyée même si l'API ne répond pas (AuthService.logout)
     this.authService.logout().subscribe({ error: () => {} }).add(() => {
       this.deconnexionEnCours.set(false);
       this.confirmationDeconnexion.set(false);
       this.notifications.info('Vous êtes déconnecté. À bientôt !');
-      this.router.navigate(['/']);
+      this.router.navigate([destination]);
     });
   }
 }

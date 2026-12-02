@@ -2,7 +2,7 @@
   [arguments]="arguments">
 
   <h2 class="auth-titre">Créer mon compte</h2>
-  <p class="auth-sous-titre">Gratuit, en 30 secondes. Déjà inscrit ? <a routerLink="/authentification">Se connecter</a></p>
+  <p class="auth-sous-titre">Gratuit, en 30 secondes. Déjà inscrit ? <a routerLink="/connexion">Se connecter</a></p>
 
   @if (erreur()) {
   <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() }}</span></div>
@@ -66,7 +66,7 @@
   </form>
 
   <div class="auth-separateur">Vous recrutez ?</div>
-  <a routerLink="/inscriptionEntreprise" class="auth-raccourci">
+  <a routerLink="/pro/inscription" class="auth-raccourci">
     <i class="ri-building-4-line"></i>
     <span class="flex-grow-1"><strong>Créer un compte entreprise</strong><small>Publiez vos offres gratuitement</small></span>
     <i class="ri-arrow-right-s-line"></i>

@@ -28,8 +28,8 @@ export class EntrepriseService {
   }
 
   //  Validation d'une entreprise
-  ValidateEntreprise(id: string): Observable<EntrepriseModel> {
-    return this.httpclient.put<EntrepriseModel>(`${this.urlbase}/validerentreprise/${id}`, {},
+  ValidateEntreprise(id: string): Observable<{ message: string; email_envoye: boolean }> {
+    return this.httpclient.put<{ message: string; email_envoye: boolean }>(`${this.urlbase}/validerentreprise/${id}`, {},
       { headers: this.authservice.getAuthHeaders() }
 
     );
@@ -37,8 +37,9 @@ export class EntrepriseService {
 
 
   // Annulation/refus d'une entreprise
-  CancelEntreprise(id: string): Observable<EntrepriseModel> {
-    return this.httpclient.put<EntrepriseModel>(`${this.urlbase}/refuserentreprise/${id}`, {},
+  // "motif" est repris dans l'email envoyé à l'entreprise
+  CancelEntreprise(id: string, motif: string | null = null): Observable<{ message: string; email_envoye: boolean }> {
+    return this.httpclient.put<{ message: string; email_envoye: boolean }>(`${this.urlbase}/refuserentreprise/${id}`, { motif },
       { headers: this.authservice.getAuthHeaders() }
     );
   }

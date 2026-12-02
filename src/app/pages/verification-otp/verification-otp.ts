@@ -4,7 +4,7 @@ import { AuthService } from '../../services/Auth/auth-service';
 import { NotificationService } from '../../services/notification/notification-service';
 import { ArgumentAuth, AuthLayout } from '../../shared/auth-layout/auth-layout';
 import { SaisieCode } from '../../shared/saisie-code/saisie-code';
-import { ConnexionEnAttente, ESPACE_PAR_ROLE, lireConnexion, majConnexion, oublierConnexion } from '../../shared/connexion';
+import { ConnexionEnAttente, ESPACE_PAR_ROLE, lireConnexion, majConnexion, oublierConnexion, PAGE_CONNEXION } from '../../shared/connexion';
 
 /**
  * Connexion — étape 2 : saisie du code à 6 chiffres reçu par email.
@@ -26,6 +26,7 @@ export class VerificationOtp implements OnInit {
   private notifications = inject(NotificationService);
   private destroyRef = inject(DestroyRef);
 
+  readonly PAGE_CONNEXION = PAGE_CONNEXION;
   readonly arguments: ArgumentAuth[] = [
     { icone: 'ri-shield-check-line', titre: 'Compte protégé', texte: 'Même avec votre mot de passe, personne ne peut entrer sans ce code.' },
     { icone: 'ri-time-line', titre: 'Code temporaire', texte: 'Il expire au bout de 10 minutes et ne sert qu’une seule fois.' },
@@ -49,7 +50,7 @@ export class VerificationOtp implements OnInit {
     const connexion = lireConnexion();
     if (!connexion) {
       // Accès direct sans être passé par la connexion
-      this.router.navigate(['/authentification']);
+      this.router.navigate([PAGE_CONNEXION.candidat]);
       return;
     }
     this.connexion.set(connexion);
@@ -127,9 +128,10 @@ export class VerificationOtp implements OnInit {
 
   /** Code expiré, trop d'essais ou trop de renvois : retour à la connexion. */
   private recommencer(message?: string): void {
+    const page = PAGE_CONNEXION[this.connexion()?.espace ?? 'candidat'];
     oublierConnexion();
     if (message) this.notifications.avertissement(message);
-    this.router.navigate(['/authentification'], { queryParams: { otp: 'recommencer' } });
+    this.router.navigate([page], { queryParams: { otp: 'recommencer' } });
   }
 
   changerDeCompte(): void {

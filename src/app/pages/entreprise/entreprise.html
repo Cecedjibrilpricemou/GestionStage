@@ -6,14 +6,14 @@
   <div class="auth-succes" role="status">
     <div class="auth-succes-icone"><i class="ri-mail-send-line"></i></div>
     <h2 class="auth-titre">Demande envoyée !</h2>
-    <p class="auth-sous-titre mb-0">Le compte <strong>{{ email }}</strong> est en cours de vérification.</p>
+    <p class="auth-sous-titre mb-0">Le compte <strong>{{ email }}</strong> est en cours de vérification. Un email de confirmation vient de vous être envoyé.</p>
     <ol class="auth-etapes">
       <li><i class="ri-checkbox-circle-fill"></i><span><strong>Inscription reçue</strong><small>Vos informations sont enregistrées.</small></span></li>
       <li><i class="ri-time-line"></i><span><strong>Vérification par notre équipe</strong><small>Nous confirmons l'existence de votre entreprise.</small></span></li>
-      <li><i class="ri-login-circle-line"></i><span><strong>Connexion et publication</strong><small>Une fois validé, connectez-vous et publiez vos offres.</small></span></li>
+      <li><i class="ri-login-circle-line"></i><span><strong>Connexion et publication</strong><small>Vous recevrez par email le lien de connexion à votre espace professionnel.</small></span></li>
     </ol>
-    <a routerLink="/authentification" [queryParams]="{ email }" class="auth-bouton text-decoration-none">
-      Aller à la connexion <i class="ri-arrow-right-line"></i>
+    <a routerLink="/pro/connexion" [queryParams]="{ email }" class="auth-bouton text-decoration-none">
+      Espace professionnel <i class="ri-arrow-right-line"></i>
     </a>
     @if (parametres.lienWhatsapp(); as wa) {
     <p class="auth-mention">Une question ? <a [href]="wa" target="_blank" rel="noopener" class="auth-lien">Écrivez-nous sur WhatsApp</a></p>
@@ -22,7 +22,7 @@
   } @else {
 
   <h2 class="auth-titre auth-large">Inscrire mon entreprise</h2>
-  <p class="auth-sous-titre">Gratuit. Déjà inscrit ? <a routerLink="/authentification">Se connecter</a></p>
+  <p class="auth-sous-titre">Gratuit. Déjà inscrit ? <a routerLink="/pro/connexion">Se connecter à l'espace pro</a></p>
 
   @if (erreur()) {
   <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() }}</span></div>

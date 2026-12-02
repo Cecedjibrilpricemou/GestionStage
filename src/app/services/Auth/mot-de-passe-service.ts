@@ -34,7 +34,7 @@ export class MotDePasseService {
     return this.http.post<{ message: string; expire_dans: number; renvoi_dans: number }>(`${this.url}/renvoyer`, { challenge });
   }
 
-  reinitialiser(jeton: string, password: string, password_confirmation: string): Observable<{ message: string; email: string }> {
-    return this.http.post<{ message: string; email: string }>(`${this.url}/reinitialiser`, { jeton, password, password_confirmation });
+  reinitialiser(jeton: string, password: string, password_confirmation: string): Observable<{ message: string; email: string; espace: string }> {
+    return this.http.post<{ message: string; email: string; espace: string }>(`${this.url}/reinitialiser`, { jeton, password, password_confirmation });
   }
 }

@@ -70,4 +70,10 @@
 <app-confirmation [ouvert]="!!action()"
   [titre]="action()?.type === 'refuser' ? 'Refuser cette entreprise ?' : 'Supprimer ce compte ?'"
   [message]="messageConfirmation()" [libelleConfirmer]="action()?.type === 'refuser' ? 'Refuser' : 'Supprimer'"
-  [danger]="true" [enCours]="enCours() !== null" (confirmer)="confirmerAction()" (annuler)="action.set(null)" />
+  [danger]="true" [enCours]="enCours() !== null" (confirmer)="confirmerAction()" (annuler)="action.set(null); motifRefus = ''">
+  @if (action()?.type === 'refuser') {
+  <label for="motif-refus" class="form-label small fw-semibold">Motif <span class="fw-normal" style="color: var(--gs-texte-doux)">(facultatif, envoyé à l'entreprise)</span></label>
+  <textarea id="motif-refus" class="form-control mb-4" rows="3" maxlength="1000" [(ngModel)]="motifRefus"
+    placeholder="Ex : informations incomplètes, entreprise introuvable au registre du commerce…"></textarea>
+  }
+</app-confirmation>

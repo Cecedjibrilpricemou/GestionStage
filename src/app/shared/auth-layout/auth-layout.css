@@ -110,6 +110,9 @@
 .auth-alerte.info i { color: #3d9a2b; }
 .auth-alerte.erreur { background: rgba(220, 53, 69, .08); color: #9b1c2a; }
 .auth-alerte.erreur i { color: var(--gs-danger); }
+.auth-alerte a { color: var(--gs-primaire); text-decoration: none; }
+.auth-alerte a:hover { text-decoration: underline; }
+.auth-alerte a i { color: inherit; }
 
 /* Séparateur "ou" */
 .auth-separateur { display: flex; align-items: center; gap: .75rem; color: var(--gs-texte-doux); font-size: .85rem; margin: 1.75rem 0 1.1rem; }
@@ -160,6 +163,19 @@
 /* Indicateur d'étape (mot de passe oublié) */
 .auth-etape { display: inline-block; margin-bottom: .6rem; font-size: .78rem; font-weight: 700; letter-spacing: .06em;
               text-transform: uppercase; color: #3d9a2b; }
+
+/* ---------- Identité des portails ---------- */
+/* Espace professionnel : dégradé plus profond, liseré vert à gauche du formulaire */
+.theme-pro .auth-marque { background: radial-gradient(circle at 85% 15%, rgba(129, 216, 111, .14), transparent 45%),
+                                      linear-gradient(160deg, #052a35 0%, #021b22 100%); }
+.theme-pro .auth-surtitre { background: rgba(245, 253, 255, .1); color: var(--gs-fond); }
+.theme-pro .auth-carte { border-left: 3px solid var(--gs-accent); padding-left: 1.5rem; }
+/* Back-office : sobre, sans effet ni motif */
+.theme-admin .auth-marque { background: #141822; }
+.theme-admin .auth-marque::before { display: none; }
+.theme-admin .auth-surtitre { background: rgba(245, 253, 255, .08); color: #c9d3da; }
+.theme-admin .auth-argument-icone { color: #c9d3da; }
+.theme-admin .auth-zone { background: #f3f5f7; }
 
 /* Grand écran : le panneau reste visible quand le formulaire défile */
 @media (min-width: 992px) { .auth-marque { position: sticky; top: 0; height: 100vh; align-self: start; } }

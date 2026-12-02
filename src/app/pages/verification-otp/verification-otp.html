@@ -48,7 +48,7 @@
 
   <p class="auth-mention">
     Ce n'est pas votre compte ?
-    <a routerLink="/authentification" class="auth-lien" (click)="changerDeCompte()">Changer de compte</a>
+    <a [routerLink]="PAGE_CONNEXION[connexion()?.espace ?? 'candidat']" class="auth-lien" (click)="changerDeCompte()">Changer de compte</a>
   </p>
   }
 </app-auth-layout>

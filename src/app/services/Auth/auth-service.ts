@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Observable, finalize, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { DemandeOtp, LoginUser, TokenUser } from '../../models/user/user-model';
+import { pageConnexionDuRole } from '../../shared/connexion';
 
 /** Clés utilisées dans le localStorage (centralisées pour éviter les fautes). */
 const CLES = {
@@ -92,8 +93,9 @@ export class AuthService {
 
   /** Déconnexion locale + redirection (utilisée quand la session expire). */
   terminerSession(raison: 'expiree' | 'deconnexion' = 'deconnexion'): void {
+    const page = pageConnexionDuRole(this.getRole()); // portail du rôle, lu avant l'effacement
     this.clearSession();
-    this.router.navigate(['/authentification'], {
+    this.router.navigate([page], {
       queryParams: raison === 'expiree' ? { session: 'expiree' } : {},
     });
   }

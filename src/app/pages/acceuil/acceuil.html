@@ -25,7 +25,7 @@
       @if (session()) {
       <a [routerLink]="lienEspace()" class="btn btn-success btn-nav"><i class="ri-dashboard-line me-1"></i> Mon espace</a>
       } @else {
-      <a routerLink="/authentification" class="btn btn-nav btn-contour-clair">Se connecter</a>
+      <a routerLink="/connexion" class="btn btn-nav btn-contour-clair">Se connecter</a>
       <a routerLink="/InscriptionEtudiant" class="btn btn-success btn-nav">Créer un compte</a>
       }
     </div>
@@ -48,9 +48,9 @@
         @if (session()) {
         <a [routerLink]="lienEspace()" class="btn btn-success">Mon espace</a>
         } @else {
-        <a routerLink="/authentification" class="btn btn-contour-clair">Se connecter</a>
+        <a routerLink="/connexion" class="btn btn-contour-clair">Se connecter</a>
         <a routerLink="/InscriptionEtudiant" class="btn btn-success">Créer un compte étudiant</a>
-        <a routerLink="/inscriptionEntreprise" class="btn btn-contour-clair">Inscrire mon entreprise</a>
+        <a routerLink="/pro/inscription" class="btn btn-contour-clair">Inscrire mon entreprise</a>
         }
       </div>
     </div>
@@ -83,7 +83,7 @@
 
           <p class="lien-entreprise">
             Vous recrutez ?
-            <a [routerLink]="session()?.role === 'entreprise' ? '/entreprisedashboard/ajoutoffre' : '/inscriptionEntreprise'">
+            <a [routerLink]="session()?.role === 'entreprise' ? '/entreprisedashboard/ajoutoffre' : '/pro/inscription'">
               Publiez une offre gratuitement <i class="ri-arrow-right-line"></i>
             </a>
           </p>
@@ -132,8 +132,8 @@
               @for (point of p().entreprises_points; track $index) { <li><i class="ri-check-line"></i> {{ point }}</li> }
             </ul>
             <div class="d-flex flex-wrap gap-2 mt-auto">
-              <a routerLink="/inscriptionEntreprise" class="btn btn-success">Inscrire mon entreprise</a>
-              <a routerLink="/authentification" class="btn btn-lien clair">J'ai déjà un compte <i class="ri-arrow-right-line"></i></a>
+              <a routerLink="/pro/inscription" class="btn btn-success">Inscrire mon entreprise</a>
+              <a routerLink="/pro/connexion" class="btn btn-lien clair">Espace professionnel <i class="ri-arrow-right-line"></i></a>
             </div>
           </article>
         </div>
@@ -358,7 +358,7 @@
       @if (p().cta_texte) { <p>{{ p().cta_texte }}</p> }
       <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
         <a routerLink="/InscriptionEtudiant" class="btn btn-success btn-lg">Je cherche un stage</a>
-        <a routerLink="/inscriptionEntreprise" class="btn btn-contour-clair btn-lg">Je recrute</a>
+        <a routerLink="/pro/inscription" class="btn btn-contour-clair btn-lg">Je recrute</a>
       </div>
     </div>
   </section>
@@ -393,9 +393,9 @@
       <div class="col-6 col-lg-2">
         <h3>Compte</h3>
         <ul>
-          <li><a routerLink="/authentification">Se connecter</a></li>
+          <li><a routerLink="/connexion">Se connecter</a></li>
           <li><a routerLink="/InscriptionEtudiant">Inscription étudiant</a></li>
-          <li><a routerLink="/inscriptionEntreprise">Inscription entreprise</a></li>
+          <li><a routerLink="/pro/inscription">Inscription entreprise</a></li>
         </ul>
       </div>
       @if (p().telephone || p().email_contact || p().adresse) {

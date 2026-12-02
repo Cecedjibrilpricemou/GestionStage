@@ -55,7 +55,7 @@ export class Etudiant {
     this.envoiEnCours.set(true);
     const valeurs = this.formulaire.getRawValue();
     this.etudiantservice.InscriptionEtudiant(valeurs as any).subscribe({
-      next: () => this.router.navigate(['/authentification'], { queryParams: { inscription: 'ok', email: valeurs.email } }),
+      next: () => this.router.navigate(['/connexion'], { queryParams: { inscription: 'ok', email: valeurs.email } }),
       error: (err) => {
         this.envoiEnCours.set(false);
         // L'API renvoie { email: ["L'email existe déjà."] } (code 400)

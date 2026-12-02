@@ -55,7 +55,7 @@ import { EtatReinitialisation, lireReinitialisation, majReinitialisation, oublie
         <button type="button" class="auth-lien-bouton" (click)="renvoyer()" [disabled]="renvoiEnCours()">Renvoyer un code</button>
         }
       </div>
-      <p class="auth-mention">Mauvaise adresse ? <a routerLink="/mot-de-passe-oublie" class="auth-lien">Modifier l'email</a></p>
+      <p class="auth-mention">Mauvaise adresse ? <a routerLink="/mot-de-passe-oublie" [queryParams]="{ espace: e.espace }" class="auth-lien">Modifier l'email</a></p>
       }
     </app-auth-layout>
   `,
@@ -144,6 +144,6 @@ export class MdpCode implements OnInit {
     const email = this.etat()?.email;
     oublierReinitialisation();
     if (message) this.notifications.avertissement(message);
-    this.router.navigate(['/mot-de-passe-oublie'], { queryParams: email ? { email } : {} });
+    this.router.navigate(['/mot-de-passe-oublie'], { queryParams: { ...(email ? { email } : {}), espace: this.etat()?.espace ?? 'candidat' } });
   }
 }

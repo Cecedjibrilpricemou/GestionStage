@@ -6,6 +6,7 @@ import { AuthLayout } from '../../shared/auth-layout/auth-layout';
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { ARGUMENTS_REINITIALISATION } from './arguments';
 import { ecrireReinitialisation, oublierReinitialisation } from './etat-reinitialisation';
+import { Espace, PAGE_CONNEXION } from '../../shared/connexion';
 
 /**
  * Mot de passe oublié — étape 1 : l'adresse email.
@@ -48,7 +49,7 @@ import { ecrireReinitialisation, oublierReinitialisation } from './etat-reinitia
         </button>
       </form>
 
-      <p class="auth-mention">Vous vous en souvenez ? <a routerLink="/authentification" class="auth-lien">Retour à la connexion</a></p>
+      <p class="auth-mention">Vous vous en souvenez ? <a [routerLink]="PAGE_CONNEXION[espace]" class="auth-lien">Retour à la connexion</a></p>
     </app-auth-layout>
   `,
 })
@@ -59,6 +60,9 @@ export class MdpDemande implements OnInit {
   private route = inject(ActivatedRoute);
 
   readonly arguments = ARGUMENTS_REINITIALISATION;
+  readonly PAGE_CONNEXION = PAGE_CONNEXION;
+  /** Portail d'où vient la demande (lien "Mot de passe oublié ?" de chaque connexion) */
+  espace: Espace = 'candidat';
   readonly enCours = signal(false);
   readonly erreur = signal<string | null>(null);
   readonly formulaire = this.fb.nonNullable.group({ email: ['', [Validators.required, Validators.email]] });
@@ -66,6 +70,8 @@ export class MdpDemande implements OnInit {
   ngOnInit(): void {
     oublierReinitialisation(); // nouveau parcours
     // Email déjà saisi sur la page de connexion : on le reprend
+    const espace = this.route.snapshot.queryParamMap.get('espace') as Espace | null;
+    if (espace && espace in PAGE_CONNEXION) this.espace = espace;
     const email = this.route.snapshot.queryParamMap.get('email');
     if (email) this.formulaire.patchValue({ email });
   }
@@ -87,6 +93,7 @@ export class MdpDemande implements OnInit {
         const maintenant = Date.now();
         ecrireReinitialisation({
           email,
+          espace: this.espace,
           email_masque: reponse.email_masque,
           challenge: reponse.challenge,
           expireA: maintenant + reponse.expire_dans * 1000,

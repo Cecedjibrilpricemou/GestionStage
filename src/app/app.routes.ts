@@ -12,11 +12,18 @@ import { RoleGuard } from './guards/role.guard';
 export const routes: Routes = [
     // ----- Pages publiques -----
     { path: '', loadComponent: () => import('./pages/acceuil/acceuil').then(m => m.Acceuil) },
-    { path: 'authentification', loadComponent: () => import('./pages/authentification/authentification').then(m => m.Authentification) },
+    // Trois portails de connexion (même composant, textes et contrôle API selon "espace")
+    //   candidats : /connexion (site public) · entreprises : /pro/connexion · admin : /back-office/connexion
+    { path: 'connexion', data: { espace: 'candidat' }, loadComponent: () => import('./pages/authentification/authentification').then(m => m.Authentification) },
+    { path: 'pro/connexion', data: { espace: 'pro' }, loadComponent: () => import('./pages/authentification/authentification').then(m => m.Authentification) },
+    { path: 'back-office/connexion', data: { espace: 'admin' }, loadComponent: () => import('./pages/authentification/authentification').then(m => m.Authentification) },
+    { path: 'pro/inscription', loadComponent: () => import('./pages/entreprise/entreprise').then(m => m.Entreprise) },
+    // Anciennes adresses (liens déjà partagés) -> nouvelles pages
+    { path: 'authentification', redirectTo: 'connexion' },
+    { path: 'inscriptionEntreprise', redirectTo: 'pro/inscription' },
     // Double authentification : saisie du code reçu par email après la connexion
     { path: 'verification', loadComponent: () => import('./pages/verification-otp/verification-otp').then(m => m.VerificationOtp) },
     { path: 'InscriptionEtudiant', loadComponent: () => import('./pages/etudiant/etudiant').then(m => m.Etudiant) },
-    { path: 'inscriptionEntreprise', loadComponent: () => import('./pages/entreprise/entreprise').then(m => m.Entreprise) },
     // Mot de passe oublié : email -> code à 6 chiffres -> nouveau mot de passe
     // (remplace les anciennes maquettes /email, /otp et /password, non reliées à l'API)
     { path: 'mot-de-passe-oublie', loadComponent: () => import('./pages/mot-de-passe-oublie/demande').then(m => m.MdpDemande) },

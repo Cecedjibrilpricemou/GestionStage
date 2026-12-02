@@ -75,6 +75,8 @@ enum Role {
 export interface LoginUser {
     email: string
     password: string
+    /** Portail utilisé : candidat, pro ou admin (contrôlé par l'API) */
+    espace?: 'candidat' | 'pro' | 'admin'
 }
 
 /** Étape 1 de la connexion : mot de passe correct, code envoyé par email. */
