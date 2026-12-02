@@ -29,6 +29,8 @@ const ESPACE_PAR_ROLE: Record<string, string> = {
 /** Nombre d'offres affichées avant "Voir plus". */
 const OFFRES_PAR_PAGE = 8;
 
+import { infoMode, LieuOffrePipe, MODES_TRAVAIL, MontantPipe } from '../../shared/lieu-offre';
+
 /**
  * Page d'accueil (refonte UX).
  *
@@ -42,7 +44,6 @@ const OFFRES_PAR_PAGE = 8;
  *  - barre de navigation qui s'adapte à la session (Se connecter / Mon espace) ;
  *  - plus aucun lien mort (#!) ni forfait payant fictif sans paiement derrière.
  */
-import { infoMode, LieuOffrePipe, MODES_TRAVAIL, MontantPipe } from '../../shared/lieu-offre';
 @Component({
   selector: 'app-acceuil',
   standalone: true,

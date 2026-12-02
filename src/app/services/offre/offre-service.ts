@@ -4,6 +4,17 @@ import { AddOfferResponse, EntrepriseModel, OffreModel, OffreModels, OffreRespon
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
+export interface OffreRecommandee {
+  offre: OffreModel & { entreprise_nom?: string | null };
+  score: number;
+  raisons: string[];
+}
+
+export interface ReponseRecommandations {
+  recommandations: OffreRecommandee[];
+  alertes_email: boolean;
+}
+
 
 // creation de notre url de base 
 
@@ -15,6 +26,16 @@ export class OffreService {
   private urlbase = environment.API_BASE
   // on injecte le httpclient 
   private httpclient = inject(HttpClient)
+  /** Point 1 — offres recommandées, calculées par l'API à partir du profil du candidat. */
+  recommandations(limite = 4): Observable<ReponseRecommandations> {
+    return this.httpclient.get<ReponseRecommandations>(`${this.urlbase}/recommandations`, { params: { limite } });
+  }
+
+  /** Point 1 — lien "Ne plus recevoir ces alertes" de l'email (URL signée, sans connexion). */
+  desinscrireAlertes(utilisateur: string, signature: string): Observable<{ message: string }> {
+    return this.httpclient.post<{ message: string }>(`${this.urlbase}/alertes/desinscription/${encodeURIComponent(utilisateur)}`, {}, { params: { signature } });
+  }
+
   getoffreliste(): Observable<OffreModel[]> {
     return this.httpclient.get<OffreModel[]>(`${this.urlbase}/offre`)
   }

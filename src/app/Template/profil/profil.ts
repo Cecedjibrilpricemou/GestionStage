@@ -15,6 +15,8 @@ import { erreurFichierCv } from '../../shared/fichier-cv';
 const COMPETENCES_MAX = 20;
 const PRESENTATION_MAX = 1500;
 
+import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
+
 /**
  * Profil du candidat.
  * Lot 3 :
@@ -29,8 +31,6 @@ const PRESENTATION_MAX = 1500;
  *    visibles par l'entreprise dans le dossier de candidature ;
  *  - CV enregistré UNE fois et réutilisé à chaque candidature.
  */
-import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
-
 @Component({
   selector: 'app-profil',
   imports: [ReactiveFormsModule, MesDonnees],
@@ -88,6 +88,9 @@ export class Profil implements OnInit {
 
   // CV enregistré
   readonly aUnCv = signal(false);
+  /** Point 1 : alertes email sur les nouvelles offres */
+  readonly alertesEmail = signal(true);
+  readonly alertesEnCours = signal(false);
   readonly cvEnCours = signal(false);
   readonly erreurCv = signal<string | null>(null);
 
@@ -100,7 +103,7 @@ export class Profil implements OnInit {
 
     this.userservice.getProfil().subscribe({
       next: (data) => {
-        const { competences, a_un_cv, ...reste } = data ?? ({} as any);
+        const { competences, a_un_cv, alertes_email, ...reste } = data ?? ({} as any);
         // On remplace les null par des valeurs vides pour les champs texte
         const propre = Object.fromEntries(
           Object.entries(reste).map(([cle, valeur]) => [cle, valeur ?? ''])
@@ -113,9 +116,29 @@ export class Profil implements OnInit {
         this.appliquerType(propre['type_profil'] as TypeProfil, false);
         this.competences.set(competences ?? []);
         this.aUnCv.set(!!a_un_cv);
+        this.alertesEmail.set(alertes_email !== false);
         this.chargement.set(false);
       },
       error: () => this.chargement.set(false)
+    });
+  }
+
+  /** Point 1 : enregistre tout de suite le choix des alertes email */
+  changerAlertes(evenement: Event): void {
+    const caseACocher = evenement.target as HTMLInputElement;
+    const actif = caseACocher.checked;
+    this.alertesEnCours.set(true);
+    this.userservice.updateProfil({ alertes_email: actif }).subscribe({
+      next: () => {
+        this.alertesEmail.set(actif);
+        this.alertesEnCours.set(false);
+        this.notifications.succes(actif ? 'Alertes activées.' : 'Alertes désactivées.');
+      },
+      error: (err) => {
+        caseACocher.checked = !actif;
+        this.alertesEnCours.set(false);
+        this.notifications.erreur(messageErreurApi(err, "Le choix n'a pas pu être enregistré."));
+      },
     });
   }
 

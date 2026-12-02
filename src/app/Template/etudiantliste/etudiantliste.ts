@@ -7,15 +7,15 @@ import { Users } from '../../models/user/user-model';
 import { Confirmation } from '../../shared/confirmation/confirmation';
 import { messageErreurApi } from '../../shared/statut-candidature';
 
+import { libelleTypeProfil } from '../../shared/type-offre';
+import { resumeProfil } from '../../shared/profil-candidat';
+
 /**
  * Liste des étudiants (admin) — lot 4.
  * Avant : id / email / nom / prénom uniquement, et plantage de l'affichage
  * si un étudiant n'avait pas de profil (item.profile.nom sur null).
  * Maintenant : formation, nombre de candidatures, recherche, suppression.
  */
-import { libelleTypeProfil } from '../../shared/type-offre';
-import { resumeProfil } from '../../shared/profil-candidat';
-
 @Component({
   selector: 'app-etudiantliste',
   imports: [DatePipe, Confirmation],

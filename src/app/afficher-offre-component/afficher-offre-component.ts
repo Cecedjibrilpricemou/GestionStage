@@ -8,12 +8,12 @@ import { OffreModel } from '../models/offre/offre-model';
 import { CandidatureModel } from '../models/candidature/candidature-model';
 import { TableauCandidatures } from '../shared/tableau-candidatures/tableau-candidatures';
 import { infoStatutOffre } from '../shared/statut-offre';
+import { LieuOffrePipe, MontantPipe } from '../shared/lieu-offre';
 
 /**
  * Détail d'une offre + ses candidatures (espace entreprise) — lot 4.
  * Avant : simple fiche de l'offre, sans les candidatures reçues.
  */
-import { LieuOffrePipe, MontantPipe } from '../shared/lieu-offre';
 @Component({
   selector: 'app-afficher-offre-component',
   standalone: true,

@@ -8,13 +8,13 @@ import { EntrepriseModel, OffreModel } from '../../models/offre/offre-model';
 import { infoStatutOffre } from '../../shared/statut-offre';
 import { infoTypeOffre } from '../../shared/type-offre';
 import { EntetePublique } from '../../shared/entete-publique/entete-publique';
+import { LieuOffrePipe } from '../../shared/lieu-offre';
 
 /**
  * Priorité 2 — page PUBLIQUE d'une entreprise : /entreprises/:id
  * Présentation, réseaux et offres de l'entreprise (validée par l'admin).
  * Elle rassure le candidat : il sait chez qui il postule.
  */
-import { LieuOffrePipe } from '../../shared/lieu-offre';
 @Component({
   selector: 'app-entreprise-publique',
   imports: [RouterLink, DatePipe, EntetePublique, LieuOffrePipe],

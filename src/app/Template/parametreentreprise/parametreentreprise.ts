@@ -8,6 +8,8 @@ import { messageErreurApi } from '../../shared/statut-candidature';
 /** Lien web facultatif (validé aussi par l'API : règle "url"). */
 const URL_WEB = /^https?:\/\/.+/;
 
+import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
+
 /**
  * Paramètres de l'entreprise (lot 4).
  * Corrections :
@@ -18,8 +20,6 @@ const URL_WEB = /^https?:\/\/.+/;
  *  - l'email s'affiche en lecture seule (non modifiable ici) ;
  *  - retours visibles (avant : console.log) + changement de mot de passe.
  */
-import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
-
 @Component({
   selector: 'app-parametreentreprise',
   standalone: true,

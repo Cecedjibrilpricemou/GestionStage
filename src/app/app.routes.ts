@@ -41,6 +41,7 @@ export const routes: Routes = [
     // Conditions d'utilisation et politique de confidentialité
     { path: 'conditions', data: { type: 'conditions' }, loadComponent: () => import('./pages/legal/legal').then(m => m.Legal) },
     { path: 'confidentialite', data: { type: 'confidentialite' }, loadComponent: () => import('./pages/legal/legal').then(m => m.Legal) },
+    { path: 'alertes/desinscription', loadComponent: () => import('./pages/alertes-desinscription/alertes-desinscription').then(m => m.AlertesDesinscription) },
     { path: 'unauthorized', loadComponent: () => import('./pages/unauthorized/unauthorized').then(m => m.Unauthorized) },
 
     // Postuler : étudiant connecté (sinon connexion puis retour automatique)
