@@ -29,9 +29,11 @@ const PRESENTATION_MAX = 1500;
  *    visibles par l'entreprise dans le dossier de candidature ;
  *  - CV enregistré UNE fois et réutilisé à chaque candidature.
  */
+import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
+
 @Component({
   selector: 'app-profil',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, MesDonnees],
   templateUrl: './profil.html',
   styleUrl: './profil.css'
 })

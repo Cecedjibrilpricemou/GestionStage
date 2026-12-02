@@ -111,4 +111,6 @@ export type TokenUser = {
     email: string;
     /** Entreprise : statut du dossier KYC (brouillon, en_cours, a_completer, valider, annuler) */
     statut_entreprise?: string | null;
+    /** Conditions d'utilisation à accepter (nouvelle version ou compte ancien) */
+    cgu_a_accepter?: boolean;
 }

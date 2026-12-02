@@ -70,6 +70,7 @@ export class Entreprise {
     acces: this.fb.nonNullable.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(8)]],
+      cgu: [false, Validators.requiredTrue],
     }),
   });
 

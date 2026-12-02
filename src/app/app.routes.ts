@@ -38,6 +38,9 @@ export const routes: Routes = [
     // Priorité 2 : pages publiques partageables (WhatsApp, LinkedIn…)
     { path: 'offres/:id', loadComponent: () => import('./pages/offre-publique/offre-publique').then(m => m.OffrePublique) },
     { path: 'entreprises/:id', loadComponent: () => import('./pages/entreprise-publique/entreprise-publique').then(m => m.EntreprisePublique) },
+    // Conditions d'utilisation et politique de confidentialité
+    { path: 'conditions', data: { type: 'conditions' }, loadComponent: () => import('./pages/legal/legal').then(m => m.Legal) },
+    { path: 'confidentialite', data: { type: 'confidentialite' }, loadComponent: () => import('./pages/legal/legal').then(m => m.Legal) },
     { path: 'unauthorized', loadComponent: () => import('./pages/unauthorized/unauthorized').then(m => m.Unauthorized) },
 
     // Postuler : étudiant connecté (sinon connexion puis retour automatique)

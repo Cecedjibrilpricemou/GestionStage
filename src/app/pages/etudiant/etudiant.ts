@@ -15,7 +15,7 @@ const CHAMPS_PROFIL = ['etablissement', 'faculte', 'filiere', 'niveau_etude', 'd
 
 /** Champs vérifiés à chaque étape (le parcours dépend du profil choisi). */
 const CHAMPS_ETAPE_VOUS = ['type_profil', 'prenom', 'nom', 'sexe', 'jour', 'mois', 'annee_naissance', 'pays', 'telephone'];
-const CHAMPS_ETAPE_ACCES = ['email', 'password'];
+const CHAMPS_ETAPE_ACCES = ['email', 'password', 'cgu'];
 
 /**
  * Inscription d'un candidat en 3 étapes, une seule visible à la fois :
@@ -87,6 +87,7 @@ export class Etudiant {
     // 3. Accès
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8)]],
+    cgu: [false, Validators.requiredTrue],
   });
 
   readonly type = toSignal(this.formulaire.controls.type_profil.valueChanges, { initialValue: 'etudiant' as TypeProfil });
