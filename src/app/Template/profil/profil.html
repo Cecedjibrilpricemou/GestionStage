@@ -13,6 +13,7 @@
     <p class="aide mb-0">
       @if (aUnCv()) { CV enregistré. Il est proposé automatiquement quand vous postulez. }
       @else { Enregistrez votre CV (PDF, 2 Mo max) pour postuler en un clic. }
+      Pas de CV ? <a routerLink="../mon-cv">Créez-le en quelques minutes</a>.
     </p>
     @if (erreurCv()) { <small class="text-danger d-block mt-1">{{ erreurCv() }}</small> }
   </div>
