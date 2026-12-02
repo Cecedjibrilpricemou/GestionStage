@@ -100,8 +100,10 @@ jobs:
       - name: L'image démarre et sert l'application
         run: |
           docker run -d --name front-ci -p 8080:8080 gestionstage-front:ci
-          for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8080/ | grep -q '<app-root' && break; sleep 1; done
-          # Une adresse interne de l'application renvoie aussi index.html
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8080/robots.txt | grep -q 'Sitemap:' && break; sleep 1; done
+          # Page publique rendue par le serveur (sans API joignable ici : la page doit quand même sortir)
+          curl -fsS http://127.0.0.1:8080/ | grep -q 'ng-server-context' || { docker logs front-ci; exit 1; }
+          # Espace connecté : rendu dans le navigateur, l'application est bien servie
           curl -fsS http://127.0.0.1:8080/connexion | grep -q '<app-root' || { docker logs front-ci; exit 1; }
 
   deploiement:

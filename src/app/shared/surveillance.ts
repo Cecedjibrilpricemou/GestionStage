@@ -1,4 +1,5 @@
-import { ErrorHandler, Injectable } from '@angular/core';
+import { ErrorHandler, inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { environment } from '../../environments/environment';
 
 type ModuleSentry = typeof import('@sentry/angular');
@@ -14,11 +15,12 @@ type ModuleSentry = typeof import('@sentry/angular');
 @Injectable({ providedIn: 'root' })
 export class Surveillance extends ErrorHandler {
   private sentry: ModuleSentry | null = null;
+  private navigateur = isPlatformBrowser(inject(PLATFORM_ID));
 
   /** Charge Sentry à la demande (uniquement si une clé est configurée). */
   async demarrer(): Promise<void> {
     const dsn = environment.sentryDsn;
-    if (!dsn) return;
+    if (!dsn || !this.navigateur) return; // pas de Sentry pendant le rendu serveur
     try {
       const Sentry = await import('@sentry/angular');
       Sentry.init({

@@ -1,4 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
+import { Seo } from '../../shared/seo';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
@@ -40,6 +41,24 @@ export class Legal {
   readonly page = computed(() => this.type() === 'confidentialite'
     ? { titre: 'Politique de confidentialité', sections: CONFIDENTIALITE }
     : { titre: "Conditions d'utilisation", sections: CONDITIONS });
+
+  constructor() {
+    // Point 2 : titre et description de la page
+    const seo = inject(Seo);
+    effect(() => {
+      const confidentialite = this.type() === 'confidentialite';
+      seo.definir(
+        {
+          titre: this.page().titre,
+          description: confidentialite
+            ? 'Quelles données nous collectons, pourquoi, combien de temps et comment exercer vos droits.'
+            : "Règles d'utilisation de la plateforme pour les candidats et les entreprises.",
+          chemin: confidentialite ? '/confidentialite' : '/conditions',
+        },
+        this.parametres.p().nom_plateforme
+      );
+    });
+  }
 
   remplacer(texte: string): string {
     const p = this.parametres.p();

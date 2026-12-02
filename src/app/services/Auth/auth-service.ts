@@ -5,6 +5,7 @@ import { Observable, finalize, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { DemandeOtp, LoginUser, TokenUser } from '../../models/user/user-model';
 import { pageConnexionDuRole } from '../../shared/connexion';
+import { stockage } from '../../shared/stockage';
 
 /** Clés utilisées dans le localStorage (centralisées pour éviter les fautes). */
 const CLES = {
@@ -75,10 +76,10 @@ export class AuthService {
   private ouvrirSession(reponse: TokenUser): void {
     this.setToken(reponse.access_token);
     this.setRole(reponse.role);
-    localStorage.setItem(CLES.email, reponse.email);
+    stockage.setItem(CLES.email, reponse.email);
     // expires_in est en secondes -> on stocke l'instant d'expiration (ms)
     const dureeMs = Number(reponse.expires_in) * 1000;
-    localStorage.setItem(CLES.expiration, String(Date.now() + dureeMs));
+    stockage.setItem(CLES.expiration, String(Date.now() + dureeMs));
     this.majStatutEntreprise(reponse.statut_entreprise ?? null);
     this.majConditions(!!reponse.cgu_a_accepter);
     this._session.set({ email: reponse.email, role: reponse.role });
@@ -89,17 +90,17 @@ export class AuthService {
    * "valider", l'espace entreprise se limite à "Mon dossier" (simple confort
    * d'affichage : l'API refuse de toute façon les actions réservées).
    */
-  private readonly _statutEntreprise = signal<string | null>(localStorage.getItem(CLES.statutEntreprise));
+  private readonly _statutEntreprise = signal<string | null>(stockage.getItem(CLES.statutEntreprise));
   readonly statutEntreprise = this._statutEntreprise.asReadonly();
   readonly entrepriseValidee = computed(() => this._statutEntreprise() === 'valider');
 
   /** Conditions d'utilisation à accepter avant de continuer (fenêtre dans l'espace connecté) */
-  private readonly _conditions = signal<boolean>(localStorage.getItem(CLES.cguAAccepter) === '1');
+  private readonly _conditions = signal<boolean>(stockage.getItem(CLES.cguAAccepter) === '1');
   readonly conditionsAAccepter = this._conditions.asReadonly();
 
   majConditions(aAccepter: boolean): void {
-    if (aAccepter) localStorage.setItem(CLES.cguAAccepter, '1');
-    else localStorage.removeItem(CLES.cguAAccepter);
+    if (aAccepter) stockage.setItem(CLES.cguAAccepter, '1');
+    else stockage.removeItem(CLES.cguAAccepter);
     this._conditions.set(aAccepter);
   }
 
@@ -120,8 +121,8 @@ export class AuthService {
   }
 
   majStatutEntreprise(statut: string | null): void {
-    if (statut) localStorage.setItem(CLES.statutEntreprise, statut);
-    else localStorage.removeItem(CLES.statutEntreprise);
+    if (statut) stockage.setItem(CLES.statutEntreprise, statut);
+    else stockage.removeItem(CLES.statutEntreprise);
     this._statutEntreprise.set(statut);
   }
 
@@ -147,9 +148,9 @@ export class AuthService {
 
   /** Vrai si un token existe et n'est pas expiré. */
   estAuthentifie(): boolean {
-    const token = localStorage.getItem(CLES.token);
+    const token = stockage.getItem(CLES.token);
     if (!token) return false;
-    const expiration = Number(localStorage.getItem(CLES.expiration));
+    const expiration = Number(stockage.getItem(CLES.expiration));
     // Pas de date enregistrée (ancienne session) : on laisse l'API trancher
     return !expiration || Date.now() < expiration;
   }
@@ -158,19 +159,19 @@ export class AuthService {
   // Accesseurs (API historique conservée)
   // ------------------------------------------------------------------
   setRole(role: string): void {
-    localStorage.setItem(CLES.role, role);
+    stockage.setItem(CLES.role, role);
   }
 
   getRole(): string | null {
-    return localStorage.getItem(CLES.role);
+    return stockage.getItem(CLES.role);
   }
 
   setToken(token: string): void {
-    localStorage.setItem(CLES.token, token);
+    stockage.setItem(CLES.token, token);
   }
 
   getToken(): { token_key: string | null } {
-    return { token_key: localStorage.getItem(CLES.token) };
+    return { token_key: stockage.getItem(CLES.token) };
   }
 
   /** L'email survit maintenant au rafraîchissement de la page. */
@@ -183,13 +184,13 @@ export class AuthService {
    * inutile : l'intercepteur ajoute déjà le token à chaque requête.
    */
   getAuthHeaders(): { [header: string]: string } {
-    const token = localStorage.getItem(CLES.token);
+    const token = stockage.getItem(CLES.token);
     return token ? { Authorization: `Bearer ${token}` } : {};
   }
 
   clearSession(): void {
-    Object.values(CLES).forEach((cle) => localStorage.removeItem(cle));
-    localStorage.removeItem('user_id'); // ancienne clé jamais remplie
+    Object.values(CLES).forEach((cle) => stockage.removeItem(cle));
+    stockage.removeItem('user_id'); // ancienne clé jamais remplie
     this._session.set(null);
     this._statutEntreprise.set(null);
     this._conditions.set(false);
@@ -204,8 +205,8 @@ export class AuthService {
 
   /** Relit la session depuis le localStorage (au démarrage de l'appli). */
   private lireSession(): Session | null {
-    const role = localStorage.getItem(CLES.role);
-    const email = localStorage.getItem(CLES.email);
-    return localStorage.getItem(CLES.token) && role ? { role, email: email ?? '' } : null;
+    const role = stockage.getItem(CLES.role);
+    const email = stockage.getItem(CLES.email);
+    return stockage.getItem(CLES.token) && role ? { role, email: email ?? '' } : null;
   }
 }

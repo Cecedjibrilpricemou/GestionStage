@@ -1,7 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Title } from '@angular/platform-browser';
 import { OffreService } from '../../services/offre/offre-service';
 import { AuthService } from '../../services/Auth/auth-service';
 import { ParametresService } from '../../services/parametres/parametres-service';
@@ -10,7 +9,9 @@ import { OffreModel } from '../../models/offre/offre-model';
 import { infoStatutOffre } from '../../shared/statut-offre';
 import { infoTypeOffre } from '../../shared/type-offre';
 import { EntetePublique } from '../../shared/entete-publique/entete-publique';
-import { infoMode, LieuOffrePipe, MontantPipe } from '../../shared/lieu-offre';
+import { infoMode, lieuOffre, LieuOffrePipe, MontantPipe } from '../../shared/lieu-offre';
+import { Seo } from '../../shared/seo';
+import { jobPosting } from '../../shared/donnees-structurees';
 
 /**
  * Priorité 2 — page PUBLIQUE d'une offre : /offres/:id
@@ -24,12 +25,14 @@ import { infoMode, LieuOffrePipe, MontantPipe } from '../../shared/lieu-offre';
   imports: [RouterLink, DatePipe, EntetePublique, LieuOffrePipe, MontantPipe],
   templateUrl: './offre-publique.html',
   styleUrl: './offre-publique.css',
+  // Point 2 : rendue par le serveur pour les robots, redessinée dans le navigateur (session)
+  host: { ngSkipHydration: 'true' },
 })
 export class OffrePublique implements OnInit {
   readonly infoMode = infoMode;
   private route = inject(ActivatedRoute);
   private offreService = inject(OffreService);
-  private titre = inject(Title);
+  private seo = inject(Seo);
   private notifications = inject(NotificationService);
   readonly auth = inject(AuthService);
   readonly parametres = inject(ParametresService);
@@ -45,7 +48,7 @@ export class OffrePublique implements OnInit {
   readonly peutPostuler = computed(() => !['entreprise', 'admin'].includes(this.auth.session()?.role ?? ''));
 
   /** Adresse de cette page, utilisée pour le partage */
-  readonly lien = computed(() => `${location.origin}/offres/${this.offre()?.id ?? ''}`);
+  readonly lien = computed(() => `${this.seo.origine()}/offres/${this.offre()?.id ?? ''}`);
   private readonly texte = computed(() => {
     const o = this.offre();
     return o ? `${this.type().libelle} : ${o.titre} chez ${o.entreprise?.nom_entreprise ?? ''} (${o.location})` : '';
@@ -62,13 +65,33 @@ export class OffrePublique implements OnInit {
       next: (offre) => {
         this.offre.set(offre);
         this.chargement.set(false);
-        this.titre.setTitle(`${offre.titre} — ${offre.entreprise?.nom_entreprise ?? ''} | ${this.parametres.p().nom_plateforme}`);
+        this.referencer(offre);
       },
       error: () => {
+        this.seo.introuvable();
+        this.seo.definir({ titre: 'Offre introuvable', description: "Cette offre n'existe pas ou n'est plus disponible.", chemin: `/offres/${id}`, indexable: false }, this.parametres.p().nom_plateforme);
         this.introuvable.set(true);
         this.chargement.set(false);
       },
     });
+  }
+
+  /** Point 2 : titre, aperçu de partage et fiche Google for Jobs (offre encore ouverte) */
+  private referencer(offre: OffreModel): void {
+    const entreprise = offre.entreprise?.nom_entreprise ?? '';
+    const lieu = lieuOffre(offre);
+    const ouverte = offre.statut !== 'expire';
+    this.seo.definir(
+      {
+        titre: `${offre.titre} — ${entreprise}`,
+        description: `${this.type().libelle} · ${entreprise} · ${lieu}. ${offre.description}`,
+        chemin: `/offres/${offre.id}`,
+        type: 'article',
+        indexable: ouverte,
+      },
+      this.parametres.p().nom_plateforme
+    );
+    this.seo.donneesStructurees('ld-offre', ouverte ? jobPosting(offre, this.seo.origine()) : null);
   }
 
   async copierLien(): Promise<void> {

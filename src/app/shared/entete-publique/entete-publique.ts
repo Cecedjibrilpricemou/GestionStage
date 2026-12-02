@@ -10,6 +10,8 @@ import { AuthService } from '../../services/Auth/auth-service';
  */
 @Component({
   selector: 'app-entete-publique',
+  // Point 2 : le serveur ne connaît pas la session ; le navigateur redessine l'entête
+  host: { ngSkipHydration: 'true' },
   imports: [RouterLink, Logo],
   template: `
     <header class="entete-publique">
