@@ -6,6 +6,8 @@
  * - offre / user : présents selon l'écran (relations chargées par l'API)
  */
 export interface CandidatureModel {
+    /** Point 5 : dossier de stage ouvert à l'acceptation (stage / alternance) */
+    stage?: { id: number; statut: string } | null;
     id: string
     user_id: string
     offre_id: string
@@ -48,4 +50,6 @@ export type CandidatureModels = CandidatureModel[]
 export interface CandidatureResponseModel {
     message: string;
     candidature: CandidatureModel;
+    /** Point 5 : dossier de stage ouvert par l'acceptation */
+    stage_id?: number | null;
 }

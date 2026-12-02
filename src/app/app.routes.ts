@@ -42,6 +42,9 @@ export const routes: Routes = [
     { path: 'conditions', data: { type: 'conditions' }, loadComponent: () => import('./pages/legal/legal').then(m => m.Legal) },
     { path: 'confidentialite', data: { type: 'confidentialite' }, loadComponent: () => import('./pages/legal/legal').then(m => m.Legal) },
     { path: 'alertes/desinscription', loadComponent: () => import('./pages/alertes-desinscription/alertes-desinscription').then(m => m.AlertesDesinscription) },
+    // Point 5 : vérification publique d'une attestation de stage
+    { path: 'verifier', loadComponent: () => import('./pages/verifier/verifier').then(m => m.Verifier) },
+    { path: 'verifier/:code', loadComponent: () => import('./pages/verifier/verifier').then(m => m.Verifier) },
     { path: 'unauthorized', loadComponent: () => import('./pages/unauthorized/unauthorized').then(m => m.Unauthorized) },
 
     // Postuler : étudiant connecté (sinon connexion puis retour automatique)
@@ -60,6 +63,9 @@ export const routes: Routes = [
             { path: 'tableau-de-bord', loadComponent: () => import('./Template/tableau-etudiant/tableau-etudiant').then(m => m.TableauEtudiant) },
             { path: 'profil', loadComponent: () => import('./Template/profil/profil').then(m => m.Profil) },
             { path: 'mon-cv', loadComponent: () => import('./Template/mon-cv/mon-cv').then(m => m.MonCv) },
+            // Point 5 : dossiers de stage
+            { path: 'stages', data: { espace: 'etudiant' }, loadComponent: () => import('./Template/stages/liste-stages').then(m => m.ListeStages) },
+            { path: 'stages/:id', loadComponent: () => import('./Template/stages/dossier-stage').then(m => m.DossierStage) },
             { path: 'candidature', loadComponent: () => import('./Template/candidatures/candidatures').then(m => m.Candidatures) },
             { path: '', redirectTo: 'tableau-de-bord', pathMatch: 'full' }
         ]
@@ -81,6 +87,9 @@ export const routes: Routes = [
             { path: 'modification/:id', loadComponent: () => import('./Template/ajouteroffre/ajouteroffre').then(m => m.Ajouteroffre) },
             { path: 'afficher/:id', loadComponent: () => import('./afficher-offre-component/afficher-offre-component').then(m => m.AfficherOffreComponent) },
             { path: 'listecandidature', loadComponent: () => import('./Template/listecandidature/listecandidature').then(m => m.Listecandidature) },
+            // Point 5 : stagiaires (convention, suivi, évaluation, attestation)
+            { path: 'stages', data: { espace: 'entreprise' }, loadComponent: () => import('./Template/stages/liste-stages').then(m => m.ListeStages) },
+            { path: 'stages/:id', loadComponent: () => import('./Template/stages/dossier-stage').then(m => m.DossierStage) },
             { path: 'parametre', loadComponent: () => import('./Template/parametreentreprise/parametreentreprise').then(m => m.Parametreentreprise) },
             { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
         ]

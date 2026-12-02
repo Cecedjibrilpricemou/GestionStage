@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, model, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CandidatureModel } from '../../models/candidature/candidature-model';
@@ -28,7 +29,7 @@ type Decision = 'entretien' | 'acceptee' | 'refusee';
  */
 @Component({
   selector: 'app-tableau-candidatures',
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, RouterLink],
   templateUrl: './tableau-candidatures.html',
 })
 export class TableauCandidatures {
@@ -138,10 +139,13 @@ export class TableauCandidatures {
         this.remplacer(c.id, {
           status: maj.status, message_entreprise: maj.message_entreprise,
           date_entretien: maj.date_entretien, lieu_entretien: maj.lieu_entretien, vue_le: maj.vue_le,
+          ...(reponse.stage_id ? { stage: { id: reponse.stage_id, statut: 'convention' } } : {}),
         });
         const textes: Record<Decision, string> = {
           entretien: `Entretien programmé avec ${this.nomCandidat(c)}.`,
-          acceptee: `Candidature de ${this.nomCandidat(c)} acceptée.`,
+          acceptee: reponse.stage_id
+            ? `Candidature de ${this.nomCandidat(c)} acceptée : son dossier de stage est ouvert, complétez la convention.`
+            : `Candidature de ${this.nomCandidat(c)} acceptée.`,
           refusee: 'Candidature refusée. Le candidat est informé dans son espace.',
         };
         this.notifications.succes(textes[decision]);
