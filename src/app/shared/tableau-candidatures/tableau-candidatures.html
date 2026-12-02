@@ -177,6 +177,10 @@
     @if (c.status !== 'acceptee') {
     <button type="button" class="btn btn-success" (click)="choisirDecision('acceptee')"><i class="ri-check-line me-1"></i>Accepter</button>
     }
+    @if (c.stage && c.stage.statut !== 'annule' && !afficherEntreprise()) {
+    <!-- Point 5 : candidature acceptée à un stage -> dossier de stage -->
+    <a [routerLink]="['/entreprisedashboard/stages', c.stage.id]" class="btn btn-primary"><i class="ri-graduation-cap-line me-1"></i>Dossier de stage</a>
+    }
   </footer>
   }
 </div>
