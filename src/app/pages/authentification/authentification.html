@@ -28,8 +28,8 @@
     <div class="auth-champ">
       <div class="auth-label">
         <label for="userpassword">Mot de passe</label>
-        <button type="button" class="auth-lien-bouton" (click)="aideMotDePasse.set(!aideMotDePasse())"
-          [attr.aria-expanded]="aideMotDePasse()">Mot de passe oublié ?</button>
+        <a routerLink="/mot-de-passe-oublie" [queryParams]="emailSaisi() ? { email: emailSaisi() } : {}"
+          class="auth-lien-bouton text-decoration-none">Mot de passe oublié ?</a>
       </div>
       <div class="auth-saisie" [class.invalide]="invalide('password')">
         <i class="ri-lock-2-line" aria-hidden="true"></i>
@@ -44,21 +44,6 @@
       <div class="auth-erreur"><i class="ri-error-warning-line"></i> Le mot de passe est obligatoire.</div>
       }
     </div>
-
-    <!-- En attendant la réinitialisation en ligne : contact de l'administrateur -->
-    @if (aideMotDePasse()) {
-    <div class="auth-aide-bloc" role="region" aria-label="Aide mot de passe oublié">
-      Contactez-nous : l'équipe {{ parametres.p().nom_plateforme }} réinitialise votre mot de passe après vérification de votre identité.
-      <div class="liens">
-        @if (parametres.lienWhatsapp(); as wa) {
-        <a [href]="wa" target="_blank" rel="noopener"><i class="ri-whatsapp-line"></i> WhatsApp</a>
-        }
-        @if (parametres.p().email_contact; as mail) {
-        <a [href]="'mailto:' + mail + '?subject=Mot%20de%20passe%20oubli%C3%A9'"><i class="ri-mail-line"></i> {{ mail }}</a>
-        }
-      </div>
-    </div>
-    }
 
     <button type="submit" class="auth-bouton" [disabled]="enCours()">
       @if (enCours()) {

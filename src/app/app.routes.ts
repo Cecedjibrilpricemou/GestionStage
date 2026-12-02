@@ -17,9 +17,14 @@ export const routes: Routes = [
     { path: 'verification', loadComponent: () => import('./pages/verification-otp/verification-otp').then(m => m.VerificationOtp) },
     { path: 'InscriptionEtudiant', loadComponent: () => import('./pages/etudiant/etudiant').then(m => m.Etudiant) },
     { path: 'inscriptionEntreprise', loadComponent: () => import('./pages/entreprise/entreprise').then(m => m.Entreprise) },
-    { path: 'password', loadComponent: () => import('./pages/password/password').then(m => m.Password) },
-    { path: 'email', loadComponent: () => import('./pages/email/email').then(m => m.Email) },
-    { path: 'otp', loadComponent: () => import('./pages/otp/otp').then(m => m.Otp) },
+    // Mot de passe oublié : email -> code à 6 chiffres -> nouveau mot de passe
+    // (remplace les anciennes maquettes /email, /otp et /password, non reliées à l'API)
+    { path: 'mot-de-passe-oublie', loadComponent: () => import('./pages/mot-de-passe-oublie/demande').then(m => m.MdpDemande) },
+    { path: 'mot-de-passe-oublie/code', loadComponent: () => import('./pages/mot-de-passe-oublie/code').then(m => m.MdpCode) },
+    { path: 'mot-de-passe-oublie/nouveau', loadComponent: () => import('./pages/mot-de-passe-oublie/nouveau').then(m => m.MdpNouveau) },
+    { path: 'email', redirectTo: 'mot-de-passe-oublie' },
+    { path: 'otp', redirectTo: 'mot-de-passe-oublie' },
+    { path: 'password', redirectTo: 'mot-de-passe-oublie' },
     // Priorité 2 : pages publiques partageables (WhatsApp, LinkedIn…)
     { path: 'offres/:id', loadComponent: () => import('./pages/offre-publique/offre-publique').then(m => m.OffrePublique) },
     { path: 'entreprises/:id', loadComponent: () => import('./pages/entreprise-publique/entreprise-publique').then(m => m.EntreprisePublique) },

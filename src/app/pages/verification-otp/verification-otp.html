@@ -2,7 +2,7 @@
   [arguments]="arguments">
 
   @if (connexion(); as c) {
-  <div class="icone-otp" aria-hidden="true"><i class="ri-mail-send-line"></i></div>
+  <div class="auth-icone" aria-hidden="true"><i class="ri-mail-send-line"></i></div>
   <h2 class="auth-titre">Vérifiez votre email</h2>
   <p class="auth-sous-titre">
     Nous avons envoyé un code à 6 chiffres à <strong class="text-nowrap">{{ c.email_masque }}</strong>.
@@ -14,19 +14,10 @@
   }
 
   <form (ngSubmit)="valider()" novalidate>
-    <fieldset class="cases-otp" [class.erreur]="!!erreur()" [disabled]="expire()" [attr.aria-busy]="enCours()">
-      <legend class="visually-hidden">Code de connexion à 6 chiffres</legend>
-      @for (chiffre of chiffres(); track $index; let i = $index) {
-      <input #caseCode type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6"
-        [attr.autocomplete]="i === 0 ? 'one-time-code' : 'off'"
-        [value]="chiffre" [class.rempli]="chiffre !== ''" [readOnly]="enCours()"
-        [attr.aria-label]="'Chiffre ' + (i + 1) + ' sur 6'"
-        (input)="surSaisie(i, $event)" (keydown)="surTouche(i, $event)" (paste)="surCollage(i, $event)"
-        (focus)="$any($event.target).select()">
-      }
-    </fieldset>
+    <app-saisie-code #saisie libelle="Code de connexion à 6 chiffres" [enCours]="enCours()" [desactive]="expire()"
+      [erreur]="!!erreur()" (complet)="code.set($event); valider()" (saisie)="erreur.set(null); code.set('')" />
 
-    <p class="minuterie" [class.alerte]="secondesAvantExpiration() <= 60" aria-live="polite">
+    <p class="auth-minuterie" [class.alerte]="secondesAvantExpiration() <= 60" aria-live="polite">
       @if (expire()) {
       <i class="ri-time-line"></i> Ce code a expiré. Demandez-en un nouveau.
       } @else {
@@ -34,7 +25,7 @@
       }
     </p>
 
-    <button type="submit" class="auth-bouton" [disabled]="!codeComplet() || enCours() || expire()">
+    <button type="submit" class="auth-bouton" [disabled]="!code() || enCours() || expire()">
       @if (enCours()) {
       <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Vérification…
       } @else {
@@ -43,7 +34,7 @@
     </button>
   </form>
 
-  <div class="renvoi">
+  <div class="auth-renvoi">
     <span>Vous n'avez rien reçu ?</span>
     @if (secondesAvantRenvoi() > 0) {
     <span class="attente">Nouveau code possible dans {{ secondesAvantRenvoi() }} s</span>

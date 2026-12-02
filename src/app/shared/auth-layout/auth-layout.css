@@ -149,6 +149,18 @@
 
 @media (prefers-reduced-motion: reduce) { .auth-raccourci, .auth-bouton { transition: none; } }
 
+/* Étapes avec code par email (connexion, mot de passe oublié) */
+.auth-icone { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; margin-bottom: 1.25rem;
+              font-size: 1.8rem; background: rgba(129, 216, 111, .16); color: var(--gs-primaire); }
+.auth-minuterie { display: flex; align-items: center; gap: .35rem; color: var(--gs-texte-doux); font-size: .9rem; margin: 0 0 1.25rem; }
+.auth-minuterie strong { color: var(--gs-texte); font-variant-numeric: tabular-nums; }
+.auth-minuterie.alerte, .auth-minuterie.alerte strong { color: #9a7400; }
+.auth-renvoi { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin-top: 1.4rem; font-size: .9rem; color: var(--gs-texte-doux); }
+.auth-renvoi .attente { color: var(--gs-texte); font-variant-numeric: tabular-nums; }
+/* Indicateur d'étape (mot de passe oublié) */
+.auth-etape { display: inline-block; margin-bottom: .6rem; font-size: .78rem; font-weight: 700; letter-spacing: .06em;
+              text-transform: uppercase; color: #3d9a2b; }
+
 /* Grand écran : le panneau reste visible quand le formulaire défile */
 @media (min-width: 992px) { .auth-marque { position: sticky; top: 0; height: 100vh; align-self: start; } }
 

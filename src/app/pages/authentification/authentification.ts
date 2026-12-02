@@ -3,7 +3,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/Auth/auth-service';
 import { LoginUser } from '../../models/user/user-model';
-import { ParametresService } from '../../services/parametres/parametres-service';
 import { ArgumentAuth, AuthLayout } from '../../shared/auth-layout/auth-layout';
 import { ESPACE_PAR_ROLE, memoriserConnexion, urlRetourSure } from '../../shared/connexion';
 
@@ -12,9 +11,8 @@ import { ESPACE_PAR_ROLE, memoriserConnexion, urlRetourSure } from '../../shared
  *  - erreur de l'API affichée dans une alerte claire (avant : collée sous
  *    le champ email, même quand le problème venait du compte) ;
  *  - message de bienvenue après une inscription, email pré-rempli ;
- *  - "Mot de passe oublié ?" : tant que la réinitialisation n'est pas
- *    développée (reportée), on donne les contacts de l'administrateur au
- *    lieu d'envoyer vers des pages factices ;
+ *  - "Mot de passe oublié ?" : parcours /mot-de-passe-oublie (code par email),
+ *    avec l'email déjà saisi repris automatiquement ;
  *  - retrait de "Se souvenir de moi" et "Se connecter avec Google",
  *    qui n'étaient reliés à rien.
  *
@@ -32,7 +30,6 @@ export class Authentification implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private fb = inject(FormBuilder);
-  readonly parametres = inject(ParametresService);
 
   readonly arguments: ArgumentAuth[] = [
     { icone: 'ri-search-eye-line', titre: 'Des offres vérifiées', texte: 'Chaque entreprise est validée par notre équipe avant de publier.' },
@@ -44,7 +41,6 @@ export class Authentification implements OnInit {
   readonly info = signal<string | null>(null);
   readonly erreur = signal<string | null>(null);
   readonly enCours = signal(false);
-  readonly aideMotDePasse = signal(false);
   showPassword = false;
 
   readonly authentification = this.fb.nonNullable.group({
@@ -58,6 +54,8 @@ export class Authentification implements OnInit {
       this.info.set('Votre session a expiré. Reconnectez-vous pour continuer.');
     } else if (params.get('inscription') === 'ok') {
       this.info.set('Compte créé ! Connectez-vous pour compléter votre profil.');
+    } else if (params.get('mdp') === 'modifie') {
+      this.info.set('Votre mot de passe a été modifié. Connectez-vous avec le nouveau.');
     } else if (params.get('otp') === 'recommencer') {
       this.info.set('Pour votre sécurité, reconnectez-vous afin de recevoir un nouveau code.');
     } else if (params.get('returnUrl')?.includes('/postuler')) {
@@ -71,6 +69,12 @@ export class Authentification implements OnInit {
     if (this.authService.estAuthentifie() && role && ESPACE_PAR_ROLE[role]) {
       this.router.navigateByUrl(ESPACE_PAR_ROLE[role]);
     }
+  }
+
+  /** Email tapé (valide) : transmis à la page "mot de passe oublié" */
+  emailSaisi(): string | null {
+    const c = this.authentification.controls.email;
+    return c.valid ? c.value : null;
   }
 
   invalide(nom: 'email' | 'password'): boolean {
