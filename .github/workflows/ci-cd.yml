@@ -7,7 +7,8 @@
 #   2. securite  : Semgrep (failles dans le code) + Gitleaks (secrets commités)
 #   3. sonarqube : analyse et "quality gate" (si SONAR_TOKEN est configuré)
 # Puis, uniquement sur push sur main et si tout est vert :
-#   4. deploiement sur le VPS (si la variable DEPLOY_ACTIVE vaut "true")
+#   4. image     : l'image Docker de production se construit et sert l'application
+#   5. deploiement via l'API de Dokploy (si la variable DEPLOY_ACTIVE vaut "true")
 #
 # Secrets et préparation du VPS : voir deploy/README.md du dépôt de l'API.
 # ---------------------------------------------------------------------------
@@ -89,35 +90,38 @@ jobs:
         with:
           args: -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300
 
-  deploiement:
-    name: Déploiement (VPS)
+  image:
+    name: Image Docker
     runs-on: ubuntu-latest
-    needs: [build, securite, sonarqube]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construction de l'image de production
+        run: docker build -t gestionstage-front:ci .
+      - name: L'image démarre et sert l'application
+        run: |
+          docker run -d --name front-ci -p 8080:8080 gestionstage-front:ci
+          for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8080/ | grep -q '<app-root' && break; sleep 1; done
+          # Une adresse interne de l'application renvoie aussi index.html
+          curl -fsS http://127.0.0.1:8080/connexion | grep -q '<app-root' || { docker logs front-ci; exit 1; }
+
+  deploiement:
+    name: Déploiement (Dokploy)
+    runs-on: ubuntu-latest
+    needs: [build, securite, sonarqube, image]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ACTIVE == 'true'
     environment: production
     concurrency:
       group: deploiement-front
       cancel-in-progress: false
-    env:
-      DEPLOY_PATH: ${{ vars.DEPLOY_PATH_FRONT || '/var/www/emploistage/front' }}
-      RELEASE: ${{ github.sha }}
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: front-dist
-          path: dist
-      - name: Clé SSH du VPS
+      - name: Déclencher le déploiement sur Dokploy
+        env:
+          DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
+          DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+          APPLICATION_ID: ${{ secrets.DOKPLOY_FRONT_APPLICATION_ID }}
         run: |
-          install -m 700 -d ~/.ssh
-          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
-          echo "${{ secrets.VPS_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
-          printf 'Host vps\n  HostName %s\n  User %s\n  Port %s\n  IdentityFile ~/.ssh/id_deploy\n' \
-            "${{ secrets.VPS_HOST }}" "${{ secrets.VPS_USER }}" "${{ secrets.VPS_PORT || '22' }}" > ~/.ssh/config
-      - name: Envoi et bascule (sans coupure)
-        run: |
-          ssh vps "mkdir -p '$DEPLOY_PATH/releases/$RELEASE'"
-          rsync -az --delete dist/ "vps:$DEPLOY_PATH/releases/$RELEASE/"
-          ssh vps "set -e; ln -sfn '$DEPLOY_PATH/releases/$RELEASE' '$DEPLOY_PATH/current.tmp' \
-            && mv -Tf '$DEPLOY_PATH/current.tmp' '$DEPLOY_PATH/current' \
-            && ls -1dt '$DEPLOY_PATH'/releases/*/ | tail -n +6 | xargs -r rm -rf \
-            && echo 'Front : version $RELEASE en ligne.'"
+          code=$(curl -sS -o reponse.json -w '%{http_code}' -X POST "$DOKPLOY_URL/api/application.deploy" \
+            -H "x-api-key: $DOKPLOY_API_KEY" -H "Content-Type: application/json" \
+            -d "{\"applicationId\": \"$APPLICATION_ID\"}")
+          echo "Dokploy a répondu $code"
+          [ "$code" -ge 200 ] && [ "$code" -lt 300 ] || { cat reponse.json; exit 1; }
