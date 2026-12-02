@@ -5,6 +5,7 @@ import { NotificationService } from '../../services/notification/notification-se
 import { ArgumentAuth, AuthLayout } from '../../shared/auth-layout/auth-layout';
 import { SaisieCode } from '../../shared/saisie-code/saisie-code';
 import { ConnexionEnAttente, ESPACE_PAR_ROLE, lireConnexion, majConnexion, oublierConnexion, PAGE_CONNEXION } from '../../shared/connexion';
+import { PAGE_DOSSIER } from '../../guards/entreprise-validee.guard';
 
 /**
  * Connexion — étape 2 : saisie du code à 6 chiffres reçu par email.
@@ -15,7 +16,6 @@ import { ConnexionEnAttente, ESPACE_PAR_ROLE, lireConnexion, majConnexion, oubli
  *  - code faux : message avec les essais restants ; code expiré ou trop
  *    d'essais : retour à la connexion avec explication.
  */
-import { PAGE_DOSSIER } from '../../guards/entreprise-validee.guard';
 @Component({
   selector: 'app-verification-otp',
   imports: [RouterLink, AuthLayout, SaisieCode],

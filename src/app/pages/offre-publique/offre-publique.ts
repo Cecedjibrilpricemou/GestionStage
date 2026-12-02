@@ -10,6 +10,7 @@ import { OffreModel } from '../../models/offre/offre-model';
 import { infoStatutOffre } from '../../shared/statut-offre';
 import { infoTypeOffre } from '../../shared/type-offre';
 import { EntetePublique } from '../../shared/entete-publique/entete-publique';
+import { infoMode, LieuOffrePipe, MontantPipe } from '../../shared/lieu-offre';
 
 /**
  * Priorité 2 — page PUBLIQUE d'une offre : /offres/:id
@@ -18,7 +19,6 @@ import { EntetePublique } from '../../shared/entete-publique/entete-publique';
  * s'ouvrir sans compte, présenter toute l'offre et mener à "Postuler".
  * (Avant, une offre n'avait pas d'adresse propre : impossible de la partager.)
  */
-import { infoMode, LieuOffrePipe, MontantPipe } from '../../shared/lieu-offre';
 @Component({
   selector: 'app-offre-publique',
   imports: [RouterLink, DatePipe, EntetePublique, LieuOffrePipe, MontantPipe],

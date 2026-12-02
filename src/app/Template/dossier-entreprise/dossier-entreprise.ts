@@ -14,6 +14,8 @@ const TELEPHONE = /^\+?[0-9 ]{8,20}$/;
 const IDENTIFIANT = /^[A-Za-z0-9][A-Za-z0-9./\- ]{3,58}$/;
 const TYPES_ACCEPTES = ['application/pdf', 'image/jpeg', 'image/png'];
 
+import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
+
 /**
  * KYC — "Mon dossier" (espace entreprise).
  * Avant la validation, c'est la seule page accessible : l'entreprise y
@@ -21,8 +23,6 @@ const TYPES_ACCEPTES = ['application/pdf', 'image/jpeg', 'image/png'];
  * 5 Mo max) et soumet son dossier. Elle y suit ensuite l'examen : pièces
  * conformes / à remplacer, compléments demandés, décision et historique.
  */
-import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
-
 @Component({
   selector: 'app-dossier-entreprise',
   imports: [DatePipe, ReactiveFormsModule, MesDonnees],

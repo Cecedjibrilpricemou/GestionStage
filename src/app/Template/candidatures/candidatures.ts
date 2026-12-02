@@ -5,6 +5,7 @@ import { CandidatureService, enregistrerFichier } from '../../services/candidatu
 import { NotificationService } from '../../services/notification/notification-service';
 import { CandidatureModel } from '../../models/candidature/candidature-model';
 import { estEnCours, etapesSuivi, infoStatut, messageErreurApi } from '../../shared/statut-candidature';
+import { LieuOffrePipe } from '../../shared/lieu-offre';
 
 /**
  * "Mes candidatures" (espace étudiant).
@@ -19,7 +20,6 @@ import { estEnCours, etapesSuivi, infoStatut, messageErreurApi } from '../../sha
  * (envoyée -> consultée -> entretien -> décision), la date et le lieu de
  * l'entretien et le message de l'entreprise (consignes, motif du refus).
  */
-import { LieuOffrePipe } from '../../shared/lieu-offre';
 @Component({
   selector: 'app-candidatures',
   imports: [DatePipe, RouterLink, LieuOffrePipe],

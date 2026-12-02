@@ -8,6 +8,7 @@ import { Confirmation } from '../../shared/confirmation/confirmation';
 import { infoStatutOffre } from '../../shared/statut-offre';
 import { infoTypeOffre } from '../../shared/type-offre';
 import { messageErreurApi } from '../../shared/statut-candidature';
+import { LieuOffrePipe } from '../../shared/lieu-offre';
 
 /**
  * "Mes offres" (espace entreprise).
@@ -18,7 +19,6 @@ import { messageErreurApi } from '../../shared/statut-candidature';
  *  - recherche, filtre par statut, nombre de candidatures par offre ;
  *  - suppression après confirmation, retirée de la liste sans recharger.
  */
-import { LieuOffrePipe } from '../../shared/lieu-offre';
 @Component({
   selector: 'app-offre',
   imports: [RouterLink, DatePipe, Confirmation, LieuOffrePipe],

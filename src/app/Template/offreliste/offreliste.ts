@@ -6,6 +6,7 @@ import { OffreModel } from '../../models/offre/offre-model';
 import { Confirmation } from '../../shared/confirmation/confirmation';
 import { infoStatutOffre } from '../../shared/statut-offre';
 import { messageErreurApi } from '../../shared/statut-candidature';
+import { LieuOffrePipe } from '../../shared/lieu-offre';
 
 /**
  * Toutes les offres (admin) — lot 4.
@@ -13,7 +14,6 @@ import { messageErreurApi } from '../../shared/statut-candidature';
  * existait mais n'était jamais appelée). Ajout : filtres, recherche et
  * suppression d'une offre (modération).
  */
-import { LieuOffrePipe } from '../../shared/lieu-offre';
 @Component({
   selector: 'app-offreliste',
   imports: [DatePipe, Confirmation, LieuOffrePipe],

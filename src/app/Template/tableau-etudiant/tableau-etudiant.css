@@ -39,6 +39,10 @@
 .astuce { color: var(--gs-texte-doux); font-size: .92rem; }
 .astuce i { color: var(--gs-avertissement); }
 .astuce a { color: var(--gs-primaire); font-weight: 600; }
+/* Point 1 : invitation aux alertes email */
+.alerte-offres { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem;
+  background: #fff; border: 1px dashed var(--gs-bordure); border-radius: 12px; padding: .75rem 1rem; }
+.alerte-offres i { color: var(--gs-primaire); }
 @media (max-width: 420px) {
   .stat { gap: .6rem; padding: .8rem !important; }
   .stat .icone { width: 38px; height: 38px; font-size: 1.15rem; border-radius: 10px; }

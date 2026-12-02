@@ -13,6 +13,9 @@ function datesCoherentes(groupe: AbstractControl): ValidationErrors | null {
   return debut && fin && fin < debut ? { datesIncoherentes: true } : null;
 }
 
+import { DEVISE_PAR_PAYS, DEVISES, libelleDevise, MODES_TRAVAIL } from '../../shared/lieu-offre';
+import { PAYS } from '../../shared/profil-candidat';
+
 /**
  * Formulaire d'offre — PUBLICATION et MODIFICATION (lot 4).
  *  - /entreprisedashboard/ajoutoffre          -> nouvelle offre
@@ -24,9 +27,6 @@ function datesCoherentes(groupe: AbstractControl): ValidationErrors | null {
  * longueur cohérent avec la règle, redirection après enregistrement,
  * notifications du thème au lieu de la librairie toastify chargée par CDN.
  */
-import { DEVISE_PAR_PAYS, DEVISES, libelleDevise, MODES_TRAVAIL } from '../../shared/lieu-offre';
-import { PAYS } from '../../shared/profil-candidat';
-
 @Component({
   selector: 'app-ajouteroffre',
   imports: [ReactiveFormsModule, RouterLink],

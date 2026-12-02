@@ -37,6 +37,8 @@ export interface ProfilUtilisateur {
     experience?: string | null;
     /** true si un CV est enregistré dans le profil (le chemin n'est jamais exposé) */
     a_un_cv?: boolean;
+    /** Point 1 : recevoir par email les nouvelles offres qui correspondent au profil */
+    alertes_email?: boolean;
 }
 
 export type UserModels = UserModel[]
