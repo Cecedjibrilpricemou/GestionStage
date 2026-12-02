@@ -59,7 +59,7 @@
             <a [routerLink]="['../afficher', o.id]" class="titre text-decoration-none">{{ o.titre }}</a>
             <div class="meta">
               <span [class]="infoTypeOffre(o.type).badge + ' me-1'">{{ infoTypeOffre(o.type).libelle }}</span>
-              <i class="ri-map-pin-line"></i> {{ o.location }} · {{ o.duree }}
+              <i class="ri-map-pin-line"></i> {{ o | lieuOffre }} · {{ o.duree }}
             </div>
           </td>
           <td class="meta text-nowrap">{{ o.date_debut | date: 'dd/MM/yyyy' }} → {{ o.date_fin | date: 'dd/MM/yyyy' }}</td>

@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { OffreService } from '../../services/offre/offre-service';
@@ -18,13 +18,15 @@ import { EntetePublique } from '../../shared/entete-publique/entete-publique';
  * s'ouvrir sans compte, présenter toute l'offre et mener à "Postuler".
  * (Avant, une offre n'avait pas d'adresse propre : impossible de la partager.)
  */
+import { infoMode, LieuOffrePipe, MontantPipe } from '../../shared/lieu-offre';
 @Component({
   selector: 'app-offre-publique',
-  imports: [RouterLink, DatePipe, DecimalPipe, EntetePublique],
+  imports: [RouterLink, DatePipe, EntetePublique, LieuOffrePipe, MontantPipe],
   templateUrl: './offre-publique.html',
   styleUrl: './offre-publique.css',
 })
 export class OffrePublique implements OnInit {
+  readonly infoMode = infoMode;
   private route = inject(ActivatedRoute);
   private offreService = inject(OffreService);
   private titre = inject(Title);

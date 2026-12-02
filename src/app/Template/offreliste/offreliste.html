@@ -40,7 +40,7 @@
       <tbody>
         @for (o of affichees(); track o.id) {
         <tr>
-          <td><div class="titre">{{ o.titre }}</div><div class="meta"><i class="ri-map-pin-line"></i> {{ o.location }} · {{ o.duree }}</div></td>
+          <td><div class="titre">{{ o.titre }}</div><div class="meta"><i class="ri-map-pin-line"></i> {{ o | lieuOffre }} · {{ o.duree }}</div></td>
           <td>{{ o.entreprise_nom }}</td>
           <td class="meta text-nowrap">{{ o.date_debut | date: 'dd/MM/yyyy' }} → {{ o.date_fin | date: 'dd/MM/yyyy' }}</td>
           <td><span [class]="infoStatutOffre(o.statut).badge">{{ infoStatutOffre(o.statut).libelle }}</span></td>

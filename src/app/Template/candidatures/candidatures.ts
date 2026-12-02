@@ -19,9 +19,10 @@ import { estEnCours, etapesSuivi, infoStatut, messageErreurApi } from '../../sha
  * (envoyée -> consultée -> entretien -> décision), la date et le lieu de
  * l'entretien et le message de l'entreprise (consignes, motif du refus).
  */
+import { LieuOffrePipe } from '../../shared/lieu-offre';
 @Component({
   selector: 'app-candidatures',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, LieuOffrePipe],
   templateUrl: './candidatures.html',
   styleUrl: './candidatures.css'
 })

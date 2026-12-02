@@ -20,9 +20,10 @@ import { recommanderOffres } from '../../shared/recommandations';
  * Priorité 2 : offres recommandées selon le profil (type, ville,
  * compétences), rappel du CV à enregistrer, profil enrichi.
  */
+import { LieuOffrePipe } from '../../shared/lieu-offre';
 @Component({
   selector: 'app-tableau-etudiant',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, LieuOffrePipe],
   templateUrl: './tableau-etudiant.html',
   styleUrl: './tableau-etudiant.css'
 })
