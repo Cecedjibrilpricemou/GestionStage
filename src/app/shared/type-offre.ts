@@ -31,9 +31,9 @@ export const NIVEAUX = ['Sans diplôme', 'Bac', 'Bac+2', 'Licence (Bac+3)', 'Mas
 
 /** Types de profil candidat (mêmes valeurs que Profile::TYPES côté API). */
 export const TYPES_PROFIL = [
-  { valeur: 'etudiant',      libelle: 'Étudiant',      icone: 'ri-graduation-cap-line', aide: 'Je cherche un stage ou une alternance' },
-  { valeur: 'diplome',       libelle: 'Jeune diplômé', icone: 'ri-award-line',          aide: 'Je cherche un premier emploi' },
-  { valeur: 'professionnel', libelle: 'Professionnel', icone: 'ri-briefcase-4-line',    aide: 'Je cherche un emploi ou des missions' },
+  { valeur: 'etudiant',      libelle: 'Étudiant',      icone: 'ri-graduation-cap-line', aide: 'Je cherche un stage ou une alternance', badge: 'badge-type badge-type-alternance' },
+  { valeur: 'diplome',       libelle: 'Jeune diplômé', icone: 'ri-award-line',          aide: 'Je cherche un premier emploi', badge: 'badge-type badge-type-emploi' },
+  { valeur: 'professionnel', libelle: 'Professionnel', icone: 'ri-briefcase-4-line',    aide: 'Je cherche un emploi ou des missions', badge: 'badge-type badge-type-freelance' },
 ] as const;
 
 export function libelleTypeProfil(type?: string | null): string {

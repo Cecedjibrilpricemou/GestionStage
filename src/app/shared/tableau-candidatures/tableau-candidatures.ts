@@ -6,6 +6,7 @@ import { CandidatureService, enregistrerFichier } from '../../services/candidatu
 import { NotificationService } from '../../services/notification/notification-service';
 import { estEnCours, infoStatut, messageErreurApi } from '../statut-candidature';
 import { libelleTypeProfil } from '../type-offre';
+import { resumeProfil } from '../profil-candidat';
 
 type Decision = 'entretien' | 'acceptee' | 'refusee';
 
@@ -86,9 +87,9 @@ export class TableauCandidatures {
     return p?.prenom || p?.nom ? `${p?.prenom ?? ''} ${p?.nom ?? ''}`.trim() : 'Profil non complété';
   }
 
+  /** Parcours selon le profil : études, diplôme ou expérience */
   formation(c: CandidatureModel): string {
-    const p = c.user?.profile;
-    return [p?.niveau_etude, p?.filiere].filter(Boolean).join(' · ');
+    return resumeProfil(c.user?.profile);
   }
 
   /** Ouvre le dossier ; une candidature encore "reçue" passe à "vue". */

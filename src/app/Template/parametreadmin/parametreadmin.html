@@ -70,7 +70,7 @@
     <div class="row g-3">
       <div class="col-md-4">
         <label class="form-label" for="tel">Téléphone</label>
-        <input id="tel" type="tel" class="form-control" formControlName="telephone" placeholder="+224 6XX XX XX XX" [class.is-invalid]="invalide('telephone')">
+        <input id="tel" type="tel" class="form-control" formControlName="telephone" placeholder="Indicatif et numéro" [class.is-invalid]="invalide('telephone')">
         <div class="invalid-feedback">Chiffres, espaces, + et tirets uniquement.</div>
       </div>
       <div class="col-md-4">
@@ -80,7 +80,7 @@
       </div>
       <div class="col-md-4">
         <label class="form-label" for="adresse">Adresse</label>
-        <input id="adresse" class="form-control" formControlName="adresse" placeholder="Ex : Kaloum, Conakry">
+        <input id="adresse" class="form-control" formControlName="adresse" placeholder="Ex : Plateau, Abidjan">
       </div>
     </div>
   </section>
@@ -106,7 +106,7 @@
       </div>
       <div class="col-md-6">
         <label class="form-label" for="wa"><i class="ri-whatsapp-line"></i> Numéro WhatsApp</label>
-        <input id="wa" type="tel" class="form-control" formControlName="whatsapp" placeholder="+224 6XX XX XX XX" [class.is-invalid]="invalide('whatsapp')">
+        <input id="wa" type="tel" class="form-control" formControlName="whatsapp" placeholder="Indicatif et numéro" [class.is-invalid]="invalide('whatsapp')">
         <div class="invalid-feedback">Numéro invalide.</div>
       </div>
     </div>

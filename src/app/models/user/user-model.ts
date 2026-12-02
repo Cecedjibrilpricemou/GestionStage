@@ -27,6 +27,13 @@ export interface ProfilUtilisateur {
     competences?: string[] | null;
     disponibilite?: string | null;
     presentation?: string | null;
+    /** Profil selon le type : pays, faculté, domaine, diplôme, poste, expérience */
+    pays?: string | null;
+    faculte?: string | null;
+    domaine?: string | null;
+    annee_diplome?: number | null;
+    poste?: string | null;
+    experience?: string | null;
     /** true si un CV est enregistré dans le profil (le chemin n'est jamais exposé) */
     a_un_cv?: boolean;
 }
@@ -58,6 +65,13 @@ export type Users = {
         niveau_etude?: string | null;
         etablissement?: string | null;
         telephone?: string | null;
+        type_profil?: string | null;
+        pays?: string | null;
+        faculte?: string | null;
+        domaine?: string | null;
+        annee_diplome?: number | null;
+        poste?: string | null;
+        experience?: string | null;
     } | null;
 };
 

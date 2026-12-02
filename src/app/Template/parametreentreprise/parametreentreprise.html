@@ -27,12 +27,12 @@
     <div class="col-md-4">
       <label class="form-label" for="contact">Téléphone <span class="text-danger">*</span></label>
       <input id="contact" type="tel" class="form-control" formControlName="contact" [class.is-invalid]="invalide('contact')"
-        placeholder="+224 620 00 00 00">
+        placeholder="Indicatif et numéro, ex. +221 77 000 00 00">
       <div class="invalid-feedback">Le téléphone est obligatoire.</div>
     </div>
     <div class="col-md-4">
       <label class="form-label" for="localisation">Localisation</label>
-      <input id="localisation" class="form-control" formControlName="localisation" placeholder="Ex : Kaloum, Conakry">
+      <input id="localisation" class="form-control" formControlName="localisation" placeholder="Ex : Plateau, Abidjan">
     </div>
     <div class="col-12">
       <label class="form-label" for="description">Présentation</label>

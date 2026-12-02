@@ -31,7 +31,7 @@
               @if (c.status === 'en_attente') { <span class="pastille-nouveau" aria-label="Nouvelle"></span> }
               {{ nomCandidat(c) }}
             </button>
-            <div class="meta">{{ libelleTypeProfil(c.user?.profile?.type_profil) }}@if (c.user?.profile?.ville) { · {{ c.user?.profile?.ville }} }</div>
+            <div class="meta">{{ libelleTypeProfil(c.user?.profile?.type_profil) }}@if (c.user?.profile?.pays) { · {{ c.user?.profile?.pays }} }@if (c.user?.profile?.ville) { · {{ c.user?.profile?.ville }} }</div>
             @if (formation(c)) { <div class="meta">{{ formation(c) }}</div> }
           </td>
           @if (afficherOffre()) {
@@ -92,8 +92,10 @@
     <!-- Profil -->
     @if (c.user?.profile; as p) {
     <dl class="dossier-infos">
-      @if (formation(c)) { <div><dt>Formation</dt><dd>{{ formation(c) }}@if (p.etablissement) { — {{ p.etablissement }} }</dd></div> }
-      @if (p.ville) { <div><dt>Ville</dt><dd>{{ p.ville }}</dd></div> }
+      @if (formation(c)) { <div><dt>{{ p.type_profil === 'professionnel' ? 'Expérience' : p.type_profil === 'diplome' ? 'Diplôme' : 'Études' }}</dt>
+        <dd>{{ formation(c) }}@if (p.type_profil === 'etudiant' && p.faculte) { <small class="d-block meta">{{ p.faculte }}</small> }
+          @if (p.type_profil === 'diplome' && p.etablissement) { <small class="d-block meta">{{ p.etablissement }}</small> }</dd></div> }
+      @if (p.pays || p.ville) { <div><dt>Localisation</dt><dd>{{ p.ville && p.pays ? p.ville + ', ' + p.pays : (p.ville || p.pays) }}</dd></div> }
       @if (p.disponibilite) { <div><dt>Disponibilité</dt><dd>{{ p.disponibilite }}</dd></div> }
       <div><dt>Contact</dt><dd>{{ c.user?.email }}@if (p.telephone) { · {{ p.telephone }} }</dd></div>
     </dl>

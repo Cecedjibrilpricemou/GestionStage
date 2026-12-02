@@ -67,7 +67,7 @@
             <label for="rccm">Numéro RCCM</label>
             <div class="auth-saisie" [class.invalide]="invalide('entreprise', 'rccm')">
               <i class="ri-file-list-3-line" aria-hidden="true"></i>
-              <input id="rccm" type="text" formControlName="rccm" placeholder="Ex : GN.TCC.2024.B.12345">
+              <input id="rccm" type="text" formControlName="rccm" placeholder="Numéro du registre du commerce">
             </div>
             @if (invalide('entreprise', 'rccm')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Numéro RCCM obligatoire et valide.</div> }
           </div>
@@ -113,7 +113,7 @@
             <label for="ville">Ville</label>
             <div class="auth-saisie" [class.invalide]="invalide('entreprise', 'localisation')">
               <i class="ri-map-pin-line" aria-hidden="true"></i>
-              <input id="ville" type="text" formControlName="localisation" placeholder="Ex : Conakry" autocomplete="address-level2">
+              <input id="ville" type="text" formControlName="localisation" placeholder="Ex : Dakar" autocomplete="address-level2">
             </div>
             @if (invalide('entreprise', 'localisation')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
           </div>
@@ -123,7 +123,7 @@
             <label for="contact">Téléphone de l'entreprise</label>
             <div class="auth-saisie" [class.invalide]="invalide('entreprise', 'contact')">
               <i class="ri-phone-line" aria-hidden="true"></i>
-              <input id="contact" type="tel" formControlName="contact" placeholder="+224 620 00 00 00" autocomplete="tel">
+              <input id="contact" type="tel" formControlName="contact" placeholder="Indicatif et numéro, ex. +221 77 000 00 00" autocomplete="tel">
             </div>
             @if (invalide('entreprise', 'contact')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Numéro invalide (chiffres, + et espaces).</div> }
           </div>
@@ -190,7 +190,7 @@
             <label for="resptel">Téléphone du responsable</label>
             <div class="auth-saisie" [class.invalide]="invalide('responsable', 'resp_telephone')">
               <i class="ri-smartphone-line" aria-hidden="true"></i>
-              <input id="resptel" type="tel" formControlName="resp_telephone" placeholder="+224 620 00 00 00" autocomplete="tel">
+              <input id="resptel" type="tel" formControlName="resp_telephone" placeholder="Indicatif et numéro, ex. +221 77 000 00 00" autocomplete="tel">
             </div>
             @if (invalide('responsable', 'resp_telephone')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Numéro invalide.</div> }
           </div>
