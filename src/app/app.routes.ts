@@ -112,6 +112,8 @@ export const routes: Routes = [
             { path: 'parametre', loadComponent: () => import('./Template/parametreadmin/parametreadmin').then(m => m.Parametreadmin) },
             // Point 15 : modération des avis sur les entreprises
             { path: 'avis', loadComponent: () => import('./Template/avis-admin/avis-admin').then(m => m.AvisAdmin) },
+            // Point 18 : tableau de bord d'impact
+            { path: 'impact', loadComponent: () => import('./Template/impact-admin/impact-admin').then(m => m.ImpactAdmin) },
             { path: '', redirectTo: 'dashboardadmin', pathMatch: 'full' }
         ]
     },

@@ -90,7 +90,7 @@
         <div><dt>RCCM</dt><dd>{{ d.entreprise.rccm || '—' }}</dd></div>
         <div><dt>NIF</dt><dd>{{ d.entreprise.nif || '—' }}</dd></div>
         @if (d.entreprise.numero_agrement) { <div><dt>Agrément</dt><dd>{{ d.entreprise.numero_agrement }}</dd></div> }
-        <div><dt>Siège</dt><dd>{{ d.entreprise.adresse_siege || '—' }}, {{ d.entreprise.localisation }}</dd></div>
+        <div><dt>Siège</dt><dd>{{ d.entreprise.adresse_siege || '—' }}, {{ d.entreprise.localisation }}@if (d.entreprise.pays) { ({{ d.entreprise.pays }}) } @else { <span class="text-danger">· pays non renseigné</span> }</dd></div>
         <div><dt>Téléphone</dt><dd>{{ d.entreprise.contact }}</dd></div>
         <div><dt>Site web</dt><dd>
           @if (d.entreprise.site_web) { <a [href]="d.entreprise.site_web" target="_blank" rel="noopener noreferrer">{{ d.entreprise.site_web }}</a> } @else { — }</dd></div>

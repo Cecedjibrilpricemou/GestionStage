@@ -15,6 +15,7 @@ import { EspaceLayout, LienMenu } from '../../shared/espace-layout/espace-layout
 export class Admin {
   readonly liens: LienMenu[] = [
     { route: 'dashboardadmin', libelle: 'Tableau de bord', icone: 'ri-dashboard-line' },
+    { route: 'impact', libelle: 'Impact', icone: 'ri-line-chart-line' },
     { route: 'listeentreprise', libelle: 'Entreprises', icone: 'ri-building-2-line' },
     { route: 'listeetudiant', libelle: 'Étudiants', icone: 'ri-graduation-cap-line' },
     { route: 'offre', libelle: 'Offres', icone: 'ri-briefcase-4-line' },
