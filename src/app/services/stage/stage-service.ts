@@ -1,3 +1,4 @@
+import { AvisAuteur, AvisPublic } from '../avis/avis-service';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -72,6 +73,10 @@ export interface DossierStage extends ResumeStage {
   criteres: Record<string, string>;
   notes: Record<string, string>;
   contrats: string[];
+  /** Point 15 : avis sur l'entreprise (le candidat voit le sien ; l'entreprise, l'avis publié) */
+  avis: (AvisAuteur & Partial<AvisPublic>) | null;
+  peut_donner_avis: boolean;
+  criteres_avis: Record<string, string>;
   /** Textes propres à la nature : « convention » / « confirmation d'embauche » / « fiche de mission »… */
   libelles: { dossier: string; document: string; document_titre: string; personne: string; responsable: string;
     periode: string; attestation: string; cloture: string };
