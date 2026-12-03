@@ -258,6 +258,7 @@ node dist/myfront/server/server.mjs   # variables : PORT, API_INTERNE, SITE_URL,
 | `src/app/interceptors/` | Jeton JWT, en-tête `Accept-Language`, adresse de l'API côté serveur (SSR) |
 | `src/styles.css` | Variables du thème (`--gs-*`), bloc `[data-theme="sombre"]`, composants partagés |
 | `src/environments/` | `API_BASE = '/api'` (dev et prod), DSN Sentry facultatif |
+| `outils/alleger-css.mjs` | Génère les versions allégées de Bootstrap, Remix Icon et du thème (voir section 5) |
 | `proxy.conf.json` | Redirige `/api` vers `http://127.0.0.1:8000` en développement |
 | `e2e/`, `playwright.config.ts` | Tests navigateur : `outils.ts` (API simulée, session factice), `serveur-statique.mjs` (sert le build), un fichier `*.spec.ts` par parcours |
 
@@ -277,6 +278,10 @@ node dist/myfront/server/server.mjs   # variables : PORT, API_INTERNE, SITE_URL,
     - `var(--gs-sur-fonce)` : texte clair sur un bandeau foncé ;
     - `var(--gs-texte)`, `var(--gs-texte-doux)`, `var(--gs-bordure)`, `var(--gs-accent)` (vert) ;
   - texte sur un bouton vert : `var(--gs-primaire)` (contraste).
+- **Bootstrap et icônes allégés :** angular.json charge `src/assets/css/*.allege.css`, qui ne gardent que les classes présentes dans le code.
+  - Après avoir utilisé une **nouvelle** classe Bootstrap ou une **nouvelle** icône `ri-…`, lancer `npm run css:alleger` et commiter les fichiers régénérés. La CI échoue sinon (`npm run css:verifier`).
+  - Écrire les noms de classe en entier : une classe construite par concaténation (`'text-bg-' + x`) n'est pas détectée.
+  - Le JavaScript de Bootstrap n'est plus chargé : pas de `data-bs-toggle` ; les menus, fenêtres et onglets sont faits en Angular.
 - **Traductions :** le **texte français sert de clé**.
   - Dans un gabarit : `{{ 'Se connecter' | t }}`. Importer `TPipe` depuis `shared/preferences/traduction`.
   - Ajouter la version anglaise dans `shared/preferences/en.ts`. Sans traduction, le français s'affiche, rien ne casse.
@@ -376,6 +381,7 @@ Le détail complet se trouve dans `gestion-stage-api/deploy/README.md`.
 | 15 | **Avis sur les entreprises** | Le candidat note l'entreprise une fois son dossier terminé (note, 4 critères, commentaire). Publication après modération par l'admin, réponse publique unique de l'entreprise, moyenne et avis anonymes sur la page publique |
 | 18 | **Tableau de bord d'impact** | Administration > Impact : placements, délai moyen de recrutement, taux d'acceptation, satisfaction, répartitions par pays, filière, profil et genre, évolution sur 12 mois |
 | — | **Pays dans le KYC entreprise** | Pays du siège obligatoire à l'inscription et dans le dossier, affiché à l'admin et sur la page publique |
+| 11 | **Front allégé** | Chargement initial de 840 à 484 kB (transfert 175 → 129 kB) : JavaScript de Bootstrap retiré (inutilisé), Bootstrap, Remix Icon et le thème de base réduits aux classes réellement utilisées (`npm run css:alleger`) |
 | 13 | **Tests navigateur (Playwright)** | Accueil, langue, thème, connexion avec code, inscription entreprise, pages publiques, administration (accès, impact, modération). Lancés dans la CI |
 | 12 | **Anglais + mode sombre/clair** | Bouton FR/EN et bouton de thème (auto, clair, sombre). Traduits : pages publiques, connexion, inscriptions, mot de passe oublié, menus des espaces, libellés partagés |
 
@@ -388,7 +394,6 @@ Ordre de priorité proposé :
 | N° | Chantier | Ce qu'il faut faire |
 |---|---|---|
 | 12 (suite) | Traduction complète | Passer au pipe `t` les écrans internes des espaces (tableaux de bord, profil, CV, dossiers, admin), les titres de page (`Seo`) et les notifications (toasts). Traduire les messages d'erreur de l'API selon `Accept-Language` (fichiers `lang/` de Laravel). Prévoir une version anglaise des textes modifiés par l'admin |
-| 11 | **Alléger le front** | Bundle initial ≈ 840 kB pour un budget de 500 kB : charger Bootstrap/Remix Icon à la demande, retirer le CSS inutilisé, découper `styles.css`, vérifier les imports lourds |
 | 7 | **WhatsApp** | Notifications (code, statut de candidature) via l'API WhatsApp Business |
 | 16 | **Monétisation** | Offres mises en avant, abonnements entreprise (à définir) |
 | 17 | **Mobile Money** | Paiement (Orange Money, MTN MoMo…) pour la monétisation |

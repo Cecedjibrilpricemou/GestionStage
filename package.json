@@ -8,6 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "e2e": "playwright test",
+    "css:alleger": "node outils/alleger-css.mjs",
+    "css:verifier": "node outils/alleger-css.mjs --verifier",
     "e2e:ui": "playwright test --ui",
     "serve:ssr:myfront": "node dist/myfront/server/server.mjs"
   },
@@ -53,6 +55,7 @@
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
+    "purgecss": "^7.0.2",
     "typescript": "~5.9.2"
   }
 }

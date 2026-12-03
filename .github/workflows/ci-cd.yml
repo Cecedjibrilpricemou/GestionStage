@@ -52,6 +52,8 @@ jobs:
       - name: Dépendances de développement (information)
         run: |
           npm audit --audit-level=high || echo "::warning::Vulnérabilités dans les outils de développement (non livrés) : voir le détail ci-dessus."
+      - name: Feuilles de style allégées à jour (npm run css:alleger)
+        run: npm run css:verifier
       - name: Build de production
         run: npx ng build --configuration production
       - uses: actions/upload-artifact@v4
