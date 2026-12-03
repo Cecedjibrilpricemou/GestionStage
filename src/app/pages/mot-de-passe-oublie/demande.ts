@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -15,12 +16,12 @@ import { Espace, PAGE_CONNEXION } from '../../shared/connexion';
  */
 @Component({
   selector: 'app-mdp-demande',
-  imports: [ReactiveFormsModule, RouterLink, AuthLayout],
+  imports: [TPipe, ReactiveFormsModule, RouterLink, AuthLayout],
   template: `
     <app-auth-layout surtitre="Mot de passe oublié" accroche="Pas de panique, on vous remet en selle." [arguments]="arguments">
-      <span class="auth-etape">Étape 1 sur 3</span>
-      <h2 class="auth-titre">Mot de passe oublié ?</h2>
-      <p class="auth-sous-titre">Saisissez l'adresse email de votre compte : nous vous enverrons un code à 6 chiffres pour choisir un nouveau mot de passe.</p>
+      <span class="auth-etape">{{ 'Étape 1 sur 3' | t }}</span>
+      <h2 class="auth-titre">{{ 'Mot de passe oublié ?' | t }}</h2>
+      <p class="auth-sous-titre">{{ 'Saisissez l\\'adresse email de votre compte : nous vous enverrons un code à 6 chiffres pour choisir un nouveau mot de passe.' | t }}</p>
 
       @if (erreur()) {
       <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() }}</span></div>
@@ -28,10 +29,10 @@ import { Espace, PAGE_CONNEXION } from '../../shared/connexion';
 
       <form [formGroup]="formulaire" (ngSubmit)="envoyer()" novalidate>
         <div class="auth-champ">
-          <label for="email">Adresse email</label>
+          <label for="email">{{ 'Adresse email' | t }}</label>
           <div class="auth-saisie" [class.invalide]="invalide()">
             <i class="ri-mail-line" aria-hidden="true"></i>
-            <input id="email" type="email" formControlName="email" placeholder="vous@exemple.com" autocomplete="email"
+            <input id="email" type="email" formControlName="email" [placeholder]="'vous@exemple.com' | t" autocomplete="email"
               (input)="erreur.set(null)">
           </div>
           @if (invalide()) {
@@ -42,14 +43,14 @@ import { Espace, PAGE_CONNEXION } from '../../shared/connexion';
 
         <button type="submit" class="auth-bouton" [disabled]="enCours()">
           @if (enCours()) {
-          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Envoi du code…
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Envoi du code…' | t }}
           } @else {
-          Recevoir le code <i class="ri-arrow-right-line"></i>
+          {{ 'Recevoir le code' | t }} <i class="ri-arrow-right-line"></i>
           }
         </button>
       </form>
 
-      <p class="auth-mention">Vous vous en souvenez ? <a [routerLink]="PAGE_CONNEXION[espace]" class="auth-lien">Retour à la connexion</a></p>
+      <p class="auth-mention">{{ 'Vous vous en souvenez ?' | t }} <a [routerLink]="PAGE_CONNEXION[espace]" class="auth-lien">{{ 'Retour à la connexion' | t }}</a></p>
     </app-auth-layout>
   `,
 })

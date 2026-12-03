@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -24,7 +25,7 @@ const IDENTIFIANT = /^[A-Za-z0-9][A-Za-z0-9./\- ]{3,58}$/;
  */
 @Component({
   selector: 'app-entreprise',
-  imports: [RouterLink, ReactiveFormsModule, AuthLayout],
+  imports: [TPipe, RouterLink, ReactiveFormsModule, AuthLayout],
   templateUrl: './entreprise.html',
 })
 export class Entreprise {

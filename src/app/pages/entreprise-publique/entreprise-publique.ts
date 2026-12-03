@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -18,7 +19,7 @@ import { organisation } from '../../shared/donnees-structurees';
  */
 @Component({
   selector: 'app-entreprise-publique',
-  imports: [RouterLink, DatePipe, EntetePublique, LieuOffrePipe],
+  imports: [TPipe, RouterLink, DatePipe, EntetePublique, LieuOffrePipe],
   templateUrl: './entreprise-publique.html',
   styleUrl: './entreprise-publique.css',
 })

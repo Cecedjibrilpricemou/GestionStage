@@ -1,3 +1,5 @@
+import { TPipe } from '../../shared/preferences/traduction';
+import { PreferencesAffichage } from '../../shared/preferences/preferences-affichage';
 import {
   AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, PLATFORM_ID, computed, inject, signal,
 } from '@angular/core';
@@ -51,7 +53,7 @@ import { infoMode, LieuOffrePipe, MODES_TRAVAIL, MontantPipe } from '../../share
   // Point 2 : la page est rendue par le serveur (robots), puis redessinée dans le
   // navigateur, qui connaît la session (Se connecter / Mon espace)
   host: { ngSkipHydration: 'true' },
-  imports: [RouterLink, ReactiveFormsModule, DatePipe, Logo, LieuOffrePipe],
+  imports: [TPipe, PreferencesAffichage, RouterLink, ReactiveFormsModule, DatePipe, Logo, LieuOffrePipe],
   templateUrl: './acceuil.html',
   styleUrl: './acceuil.css',
 })

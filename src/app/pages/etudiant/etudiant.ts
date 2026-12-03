@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -29,7 +30,7 @@ const CHAMPS_ETAPE_ACCES = ['email', 'password', 'cgu'];
  */
 @Component({
   selector: 'app-etudiant',
-  imports: [RouterLink, ReactiveFormsModule, AuthLayout],
+  imports: [TPipe, RouterLink, ReactiveFormsModule, AuthLayout],
   templateUrl: './etudiant.html',
   styleUrl: './etudiant.css',
 })

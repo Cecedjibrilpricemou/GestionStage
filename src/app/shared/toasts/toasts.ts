@@ -20,7 +20,7 @@ import { NotificationService } from '../../services/notification/notification-se
   styles: `
     /* Couleurs reprises du thème du projet (assets/css/style.min.css) */
     .toasts { position: fixed; top: 1rem; right: 1rem; z-index: 2000; display: flex; flex-direction: column; gap: .5rem; width: min(380px, calc(100vw - 2rem)); }
-    .toast-item { display: flex; align-items: flex-start; gap: .6rem; padding: .85rem 1rem; border-radius: 10px; background: #fff;
+    .toast-item { display: flex; align-items: flex-start; gap: .6rem; padding: .85rem 1rem; border-radius: 10px; background: var(--gs-surface);
                   color: #141822; box-shadow: 0 8px 24px rgba(7, 51, 65, .18); border-left: 4px solid #073341; font-size: .95rem;
                   animation: entree .25s ease-out; }
     .toast-item i { font-size: 1.2rem; line-height: 1.3; }

@@ -1,10 +1,11 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/Auth/auth-service';
 
 @Component({
   selector: 'app-unauthorized',
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   templateUrl: './unauthorized.html',
   styles: ``
 })

@@ -2,11 +2,11 @@
 <section class="min-vh-100 d-flex align-items-center justify-content-center bg-light px-3">
   <div class="text-center">
     <div class="code-404">404</div>
-    <h1 class="h3 text-primary mb-2">Page introuvable</h1>
-    <p class="mb-4">Cette adresse n'existe pas ou la page a été déplacée.</p>
+    <h1 class="h3 text-primary mb-2">{{ 'Page introuvable' | t }}</h1>
+    <p class="mb-4">{{ 'Cette adresse n\'existe pas ou la page a été déplacée.' | t }}</p>
     <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
-      <a routerLink="/" class="btn btn-primary"><i class="ri-home-4-line me-1"></i> Retour à l'accueil</a>
-      <a routerLink="/" fragment="stages" class="btn btn-success">Voir les offres de stage</a>
+      <a routerLink="/" class="btn btn-primary"><i class="ri-home-4-line me-1"></i> {{ 'Retour à l\'accueil' | t }}</a>
+      <a routerLink="/" fragment="stages" class="btn btn-success">{{ 'Voir les offres de stage' | t }}</a>
     </div>
   </div>
 </section>

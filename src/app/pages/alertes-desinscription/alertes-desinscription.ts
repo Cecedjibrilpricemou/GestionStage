@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EntetePublique } from '../../shared/entete-publique/entete-publique';
@@ -10,31 +11,31 @@ import { OffreService } from '../../services/offre/offre-service';
  */
 @Component({
   selector: 'app-alertes-desinscription',
-  imports: [RouterLink, EntetePublique],
+  imports: [TPipe, RouterLink, EntetePublique],
   template: `
     <div class="page-publique">
       <app-entete-publique />
       <main class="container py-4 py-md-5" style="max-width: 560px">
         <div class="gs-carte p-4 text-center">
           <i class="ri-mail-close-line text-primary" style="font-size: 2.5rem" aria-hidden="true"></i>
-          <h1 class="h4 text-primary fw-semibold mt-2">Alertes d'offres par email</h1>
+          <h1 class="h4 text-primary fw-semibold mt-2">{{ 'Alertes d\\'offres par email' | t }}</h1>
           @switch (etat()) {
             @case ('lien-invalide') {
-              <p class="text-danger mb-3">Ce lien est incomplet. Utilisez le lien reçu dans l'email, ou désactivez les alertes depuis votre profil.</p>
-              <a routerLink="/connexion" class="btn btn-primary">Se connecter</a>
+              <p class="text-danger mb-3">{{ 'Ce lien est incomplet. Utilisez le lien reçu dans l\\'email, ou désactivez les alertes depuis votre profil.' | t }}</p>
+              <a routerLink="/connexion" class="btn btn-primary">{{ 'Se connecter' | t }}</a>
             }
             @case ('fait') {
               <p class="mb-3" role="status">{{ message() }}</p>
-              <a routerLink="/" class="btn btn-light border">Voir les offres</a>
+              <a routerLink="/" class="btn btn-light border">{{ 'Voir les offres' | t }}</a>
             }
             @default {
-              <p class="mb-3">Vous ne recevrez plus d'email lorsque de nouvelles offres correspondent à votre profil.</p>
+              <p class="mb-3">{{ 'Vous ne recevrez plus d\\'email lorsque de nouvelles offres correspondent à votre profil.' | t }}</p>
               @if (etat() === 'erreur') {
                 <p class="text-danger small" role="alert">{{ message() }}</p>
               }
               <button type="button" class="btn btn-primary" (click)="confirmer()" [disabled]="etat() === 'envoi'">
                 @if (etat() === 'envoi') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
-                Ne plus recevoir ces alertes
+                {{ 'Ne plus recevoir ces alertes' | t }}
               </button>
             }
           }
