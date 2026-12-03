@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -21,7 +22,7 @@ type Decision = 'valider' | 'completer' | 'refuser';
  */
 @Component({
   selector: 'app-kyc-entreprise',
-  imports: [DatePipe, FormsModule, RouterLink, Confirmation],
+  imports: [TPipe, DatePipe, FormsModule, RouterLink, Confirmation],
   templateUrl: './kyc-entreprise.html',
   styleUrl: '../../shared/kyc/kyc.css',
 })

@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Entrepriseservice } from '../../services/entreprise/entrepriseservice';
@@ -23,7 +24,7 @@ import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
 @Component({
   selector: 'app-parametreentreprise',
   standalone: true,
-  imports: [ReactiveFormsModule, MotDePasse, MesDonnees],
+  imports: [TPipe, ReactiveFormsModule, MotDePasse, MesDonnees],
   templateUrl: './parametreentreprise.html',
 })
 export class Parametreentreprise implements OnInit {

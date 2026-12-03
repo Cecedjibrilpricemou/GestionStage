@@ -24,7 +24,7 @@ import { Espace, PAGE_CONNEXION } from '../../shared/connexion';
       <p class="auth-sous-titre">{{ 'Saisissez l\\'adresse email de votre compte : nous vous enverrons un code à 6 chiffres pour choisir un nouveau mot de passe.' | t }}</p>
 
       @if (erreur()) {
-      <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() }}</span></div>
+      <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() | t }}</span></div>
       }
 
       <form [formGroup]="formulaire" (ngSubmit)="envoyer()" novalidate>

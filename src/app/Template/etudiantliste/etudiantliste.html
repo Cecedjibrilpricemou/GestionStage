@@ -1,35 +1,35 @@
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-3">
   <div>
-    <h2 class="gs-titre-page">Étudiants <small class="fw-normal" style="color: var(--gs-gris)">({{ etudiants().length }})</small></h2>
+    <h2 class="gs-titre-page">{{ 'Étudiants' | t }} <small class="fw-normal" style="color: var(--gs-gris)">({{ etudiants().length }})</small></h2>
     <div class="gs-trait"></div>
-    <p class="gs-sous-titre mb-0">Comptes étudiants inscrits sur la plateforme.</p>
+    <p class="gs-sous-titre mb-0">{{ 'Comptes étudiants inscrits sur la plateforme.' | t }}</p>
   </div>
   <div class="gs-recherche" style="min-width: 260px">
     <i class="ri-search-line"></i>
-    <input type="search" class="form-control" placeholder="Nom, email, filière…" aria-label="Rechercher un étudiant"
+    <input type="search" class="form-control" [placeholder]="'Nom, email, filière…' | t" [aria-label]="'Rechercher un étudiant' | t"
       [value]="recherche()" (input)="recherche.set($any($event.target).value)">
   </div>
 </div>
 
 <div class="gs-carte">
   @if (chargement()) {
-  <div class="p-5 text-center"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+  <div class="p-5 text-center"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
   } @else if (erreur()) {
   <div class="gs-vide"><i class="ri-wifi-off-line" style="color: var(--gs-danger)"></i>
-    <p class="mb-3">Impossible de charger les étudiants.</p>
-    <button type="button" class="btn btn-primary" (click)="charger()">Réessayer</button></div>
+    <p class="mb-3">{{ 'Impossible de charger les étudiants.' | t }}</p>
+    <button type="button" class="btn btn-primary" (click)="charger()">{{ 'Réessayer' | t }}</button></div>
   } @else if (affiches().length === 0) {
-  <div class="gs-vide"><i class="ri-graduation-cap-line"></i><p class="mb-0">Aucun étudiant.</p></div>
+  <div class="gs-vide"><i class="ri-graduation-cap-line"></i><p class="mb-0">{{ 'Aucun étudiant.' | t }}</p></div>
   } @else {
   <div class="table-responsive">
     <table class="table gs-table">
       <thead>
         <tr>
-          <th scope="col">Étudiant</th>
-          <th scope="col">Profil</th>
-          <th scope="col">Candidatures</th>
-          <th scope="col">Inscription</th>
-          <th scope="col" class="text-end">Actions</th>
+          <th scope="col">{{ 'Étudiant' | t }}</th>
+          <th scope="col">{{ 'Profil' | t }}</th>
+          <th scope="col">{{ 'Candidatures' | t }}</th>
+          <th scope="col">{{ 'Inscription' | t }}</th>
+          <th scope="col" class="text-end">{{ 'Actions' | t }}</th>
         </tr>
       </thead>
       <tbody>
@@ -40,10 +40,10 @@
             <div>{{ libelleTypeProfil(e.profile?.type_profil) }}@if (e.profile?.pays) { <span class="meta"> · {{ e.profile?.pays }}</span> }</div>
             <div class="meta">{{ resume(e.profile) || '—' }}</div>
           </td>
-          <td><span class="fw-semibold">{{ e.candidatures_count ?? 0 }}</span><span class="meta ms-1">candidature(s)</span></td>
+          <td><span class="fw-semibold">{{ e.candidatures_count ?? 0 }}</span><span class="meta ms-1">{{ 'candidature(s)' | t }}</span></td>
           <td class="meta text-nowrap">{{ e.created_at | date: 'dd/MM/yyyy' }}</td>
           <td class="text-end actions">
-            <button type="button" class="gs-btn-action danger" title="Supprimer le compte" aria-label="Supprimer le compte"
+            <button type="button" class="gs-btn-action danger" [title]="'Supprimer le compte' | t" [aria-label]="'Supprimer le compte' | t"
               (click)="aSupprimer.set(e)"><i class="ri-delete-bin-6-line"></i></button>
           </td>
         </tr>

@@ -1,7 +1,7 @@
-<div class="gs-filtres mb-3" role="tablist" aria-label="Filtrer par statut">
+<div class="gs-filtres mb-3" role="tablist" [aria-label]="'Filtrer par statut' | t">
   @for (f of filtres; track f.valeur) {
   <button type="button" role="tab" [class.actif]="filtre() === f.valeur" [attr.aria-selected]="filtre() === f.valeur"
-    (click)="filtre.set(f.valeur)">{{ f.libelle }} <span class="compteur">{{ compter(f.valeur) }}</span></button>
+    (click)="filtre.set(f.valeur)">{{ f.libelle | t }} <span class="compteur">{{ compter(f.valeur) }}</span></button>
   }
 </div>
 
@@ -16,11 +16,11 @@
     <table class="table gs-table">
       <thead>
         <tr>
-          <th scope="col">Candidat</th>
-          @if (afficherOffre()) { <th scope="col">Offre</th> }
-          <th scope="col">Reçue le</th>
-          <th scope="col">Statut</th>
-          <th scope="col" class="text-end">Actions</th>
+          <th scope="col">{{ 'Candidat' | t }}</th>
+          @if (afficherOffre()) { <th scope="col">{{ 'Offre' | t }}</th> }
+          <th scope="col">{{ 'Reçue le' | t }}</th>
+          <th scope="col">{{ 'Statut' | t }}</th>
+          <th scope="col" class="text-end">{{ 'Actions' | t }}</th>
         </tr>
       </thead>
       <tbody>
@@ -28,7 +28,7 @@
         <tr [class.nouvelle]="c.status === 'en_attente'">
           <td>
             <button type="button" class="titre btn-lien-titre" (click)="ouvrirDossier(c)">
-              @if (c.status === 'en_attente') { <span class="pastille-nouveau" aria-label="Nouvelle"></span> }
+              @if (c.status === 'en_attente') { <span class="pastille-nouveau" [aria-label]="'Nouvelle' | t"></span> }
               {{ nomCandidat(c) }}
             </button>
             <div class="meta">{{ libelleTypeProfil(c.user?.profile?.type_profil) }}@if (c.user?.profile?.pays) { · {{ c.user?.profile?.pays }} }@if (c.user?.profile?.ville) { · {{ c.user?.profile?.ville }} }</div>
@@ -42,28 +42,28 @@
           }
           <td class="meta text-nowrap">{{ c.created_at | date: 'dd/MM/yyyy' }}</td>
           <td>
-            <span [class]="infoStatut(c.status).badge"><i [class]="infoStatut(c.status).icone"></i>{{ infoStatut(c.status).libelle }}</span>
+            <span [class]="infoStatut(c.status).badge"><i [class]="infoStatut(c.status).icone"></i>{{ infoStatut(c.status).libelle | t }}</span>
             @if (c.status === 'entretien' && c.date_entretien) {
             <div class="meta mt-1 text-nowrap"><i class="ri-calendar-event-line"></i> {{ c.date_entretien | date: 'dd/MM à HH:mm' }}</div>
             }
           </td>
           <td class="text-end text-nowrap actions">
-            <button type="button" class="gs-btn-action" title="Ouvrir le dossier" aria-label="Ouvrir le dossier du candidat"
+            <button type="button" class="gs-btn-action" [title]="'Ouvrir le dossier' | t" [aria-label]="'Ouvrir le dossier du candidat' | t"
               (click)="ouvrirDossier(c)"><i class="ri-folder-user-line"></i></button>
             @if (c.cv_est_fichier) {
-            <button type="button" class="gs-btn-action" title="Télécharger le CV" aria-label="Télécharger le CV"
+            <button type="button" class="gs-btn-action" [title]="'Télécharger le CV' | t" [aria-label]="'Télécharger le CV' | t"
               [disabled]="actionEnCours() === 'cv-' + c.id" (click)="telechargerCv(c)"><i class="ri-file-download-line"></i></button>
             }
             @if (estEnCours(c.status)) {
-            <button type="button" class="gs-btn-action" title="Programmer un entretien" aria-label="Programmer un entretien"
+            <button type="button" class="gs-btn-action" [title]="'Programmer un entretien' | t" [aria-label]="'Programmer un entretien' | t"
               (click)="ouvrirDossier(c, 'entretien')"><i class="ri-calendar-event-line"></i></button>
             }
             @if (c.status !== 'acceptee') {
-            <button type="button" class="gs-btn-action succes" title="Accepter" aria-label="Accepter la candidature"
+            <button type="button" class="gs-btn-action succes" [title]="'Accepter' | t" [aria-label]="'Accepter la candidature' | t"
               (click)="ouvrirDossier(c, 'acceptee')"><i class="ri-check-line"></i></button>
             }
             @if (c.status !== 'refusee') {
-            <button type="button" class="gs-btn-action danger" title="Refuser" aria-label="Refuser la candidature"
+            <button type="button" class="gs-btn-action danger" [title]="'Refuser' | t" [aria-label]="'Refuser la candidature' | t"
               (click)="ouvrirDossier(c, 'refusee')"><i class="ri-close-line"></i></button>
             }
           </td>
@@ -82,10 +82,10 @@
   <header class="dossier-entete">
     <div class="overflow-hidden">
       <h5 id="titre-dossier" class="text-primary fw-semibold mb-0 text-truncate">{{ nomCandidat(c) }}</h5>
-      <small class="meta">{{ libelleTypeProfil(c.user?.profile?.type_profil) }} · {{ c.offre?.titre }} · reçue le {{ c.created_at | date: 'dd/MM/yyyy' }}</small>
+      <small class="meta">{{ libelleTypeProfil(c.user?.profile?.type_profil) }} · {{ c.offre?.titre }} {{ '· reçue le' | t }} {{ c.created_at | date: 'dd/MM/yyyy' }}</small>
     </div>
-    <span [class]="infoStatut(c.status).badge"><i [class]="infoStatut(c.status).icone"></i>{{ infoStatut(c.status).libelle }}</span>
-    <button type="button" class="btn-close" aria-label="Fermer" (click)="fermerDossier()"></button>
+    <span [class]="infoStatut(c.status).badge"><i [class]="infoStatut(c.status).icone"></i>{{ infoStatut(c.status).libelle | t }}</span>
+    <button type="button" class="btn-close" [aria-label]="'Fermer' | t" (click)="fermerDossier()"></button>
   </header>
 
   <div class="dossier-corps">
@@ -95,9 +95,9 @@
       @if (formation(c)) { <div><dt>{{ p.type_profil === 'professionnel' ? 'Expérience' : p.type_profil === 'diplome' ? 'Diplôme' : 'Études' }}</dt>
         <dd>{{ formation(c) }}@if (p.type_profil === 'etudiant' && p.faculte) { <small class="d-block meta">{{ p.faculte }}</small> }
           @if (p.type_profil === 'diplome' && p.etablissement) { <small class="d-block meta">{{ p.etablissement }}</small> }</dd></div> }
-      @if (p.pays || p.ville) { <div><dt>Localisation</dt><dd>{{ p.ville && p.pays ? p.ville + ', ' + p.pays : (p.ville || p.pays) }}</dd></div> }
-      @if (p.disponibilite) { <div><dt>Disponibilité</dt><dd>{{ p.disponibilite }}</dd></div> }
-      <div><dt>Contact</dt><dd>{{ c.user?.email }}@if (p.telephone) { · {{ p.telephone }} }</dd></div>
+      @if (p.pays || p.ville) { <div><dt>{{ 'Localisation' | t }}</dt><dd>{{ p.ville && p.pays ? p.ville + ', ' + p.pays : (p.ville || p.pays) }}</dd></div> }
+      @if (p.disponibilite) { <div><dt>{{ 'Disponibilité' | t }}</dt><dd>{{ p.disponibilite }}</dd></div> }
+      <div><dt>{{ 'Contact' | t }}</dt><dd>{{ c.user?.email }}@if (p.telephone) { · {{ p.telephone }} }</dd></div>
     </dl>
     @if (p.competences?.length) {
     <div class="d-flex flex-wrap gap-1 mb-3">
@@ -107,18 +107,18 @@
     @if (p.presentation) { <p class="presentation">« {{ p.presentation }} »</p> }
     }
 
-    <h6 class="fw-semibold mt-3 mb-2">Lettre de motivation</h6>
+    <h6 class="fw-semibold mt-3 mb-2">{{ 'Lettre de motivation' | t }}</h6>
     <p class="lettre">{{ c.lettre_motivation }}</p>
 
     <!-- Suivi déjà communiqué au candidat -->
     @if (c.status === 'entretien' && c.date_entretien) {
     <div class="encart">
       <i class="ri-calendar-event-line"></i>
-      <div><strong>Entretien le {{ c.date_entretien | date: "EEEE d MMMM 'à' HH:mm" }}</strong><br>{{ c.lieu_entretien }}
+      <div><strong>{{ 'Entretien le' | t }} {{ c.date_entretien | date: "EEEE d MMMM 'à' HH:mm" }}</strong><br>{{ c.lieu_entretien }}
         @if (c.message_entreprise) { <br><span class="meta">{{ c.message_entreprise }}</span> }</div>
     </div>
     } @else if (c.message_entreprise && !estEnCours(c.status)) {
-    <div class="encart"><i class="ri-chat-quote-line"></i><div><strong>Message envoyé au candidat</strong><br>{{ c.message_entreprise }}</div></div>
+    <div class="encart"><i class="ri-chat-quote-line"></i><div><strong>{{ 'Message envoyé au candidat' | t }}</strong><br>{{ c.message_entreprise }}</div></div>
     }
 
     <!-- Saisie d'une décision -->
@@ -126,31 +126,31 @@
     <form class="decision" (ngSubmit)="valider()">
       <h6 class="fw-semibold mb-2">
         @switch (d) {
-          @case ('entretien') { <i class="ri-calendar-event-line me-1"></i> Programmer un entretien }
-          @case ('acceptee') { <i class="ri-checkbox-circle-line me-1 text-success"></i> Accepter la candidature }
-          @case ('refusee') { <i class="ri-close-circle-line me-1 text-danger"></i> Refuser la candidature }
+          @case ('entretien') { <i class="ri-calendar-event-line me-1"></i> {{ 'Programmer un entretien' | t }} }
+          @case ('acceptee') { <i class="ri-checkbox-circle-line me-1 text-success"></i> {{ 'Accepter la candidature' | t }} }
+          @case ('refusee') { <i class="ri-close-circle-line me-1 text-danger"></i> {{ 'Refuser la candidature' | t }} }
         }
       </h6>
       @if (d === 'entretien') {
       <div class="row g-2 mb-2">
         <div class="col-sm-5">
-          <label for="date-entretien" class="form-label small fw-semibold">Date et heure <span class="text-danger">*</span></label>
+          <label for="date-entretien" class="form-label small fw-semibold">{{ 'Date et heure' | t }} <span class="text-danger">*</span></label>
           <input id="date-entretien" type="datetime-local" class="form-control" name="date" [(ngModel)]="dateEntretien" [min]="maintenant" required>
         </div>
         <div class="col-sm-7">
-          <label for="lieu-entretien" class="form-label small fw-semibold">Lieu <span class="text-danger">*</span></label>
+          <label for="lieu-entretien" class="form-label small fw-semibold">{{ 'Lieu' | t }} <span class="text-danger">*</span></label>
           <input id="lieu-entretien" type="text" class="form-control" name="lieu" [(ngModel)]="lieuEntretien" maxlength="255"
-            placeholder="Adresse, lien visio ou « par téléphone »" required>
+            [placeholder]="'Adresse, lien visio ou « par téléphone »' | t" required>
         </div>
       </div>
       }
       <label for="message-candidat" class="form-label small fw-semibold">
-        Message au candidat <span class="meta fw-normal">(facultatif, visible dans son espace)</span>
+        {{ 'Message au candidat' | t }} <span class="meta fw-normal">{{ '(facultatif, visible dans son espace)' | t }}</span>
       </label>
       <textarea id="message-candidat" class="form-control" rows="3" name="message" [(ngModel)]="message" maxlength="2000"
         [placeholder]="d === 'refusee' ? 'Ex : Merci pour votre intérêt, le poste a été pourvu…' : d === 'entretien' ? 'Ex : Munissez-vous d’une pièce d’identité.' : 'Ex : Bienvenue ! Nous vous contactons pour la suite.'"></textarea>
       <div class="d-flex justify-content-end gap-2 mt-3">
-        <button type="button" class="btn btn-light border" (click)="decision.set(null)">Annuler</button>
+        <button type="button" class="btn btn-light border" (click)="decision.set(null)">{{ 'Annuler' | t }}</button>
         <button type="submit" class="btn" [class.btn-primary]="d === 'entretien'" [class.btn-success]="d === 'acceptee'" [class.btn-danger]="d === 'refusee'"
           [disabled]="!decisionValide || actionEnCours() !== null">
           @if (actionEnCours()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
@@ -164,7 +164,7 @@
   @if (!decision()) {
   <footer class="dossier-pied">
     @if (c.cv_est_fichier) {
-    <button type="button" class="btn btn-outline-primary me-auto" (click)="telechargerCv(c)"><i class="ri-file-download-line me-1"></i> CV</button>
+    <button type="button" class="btn btn-outline-primary me-auto" (click)="telechargerCv(c)"><i class="ri-file-download-line me-1"></i> {{ 'CV' | t }}</button>
     }
     @if (estEnCours(c.status)) {
     <button type="button" class="btn btn-light border" (click)="choisirDecision('entretien')">
@@ -172,14 +172,14 @@
     </button>
     }
     @if (c.status !== 'refusee') {
-    <button type="button" class="btn btn-outline-danger" (click)="choisirDecision('refusee')">Refuser</button>
+    <button type="button" class="btn btn-outline-danger" (click)="choisirDecision('refusee')">{{ 'Refuser' | t }}</button>
     }
     @if (c.status !== 'acceptee') {
-    <button type="button" class="btn btn-success" (click)="choisirDecision('acceptee')"><i class="ri-check-line me-1"></i>Accepter</button>
+    <button type="button" class="btn btn-success" (click)="choisirDecision('acceptee')"><i class="ri-check-line me-1"></i>{{ 'Accepter' | t }}</button>
     }
     @if (c.stage && c.stage.statut !== 'annule' && !afficherEntreprise()) {
     <!-- Point 5 : candidature acceptée à un stage -> dossier de stage -->
-    <a [routerLink]="['/entreprisedashboard/stages', c.stage.id]" class="btn btn-primary"><i class="ri-folder-user-line me-1"></i>Ouvrir le dossier</a>
+    <a [routerLink]="['/entreprisedashboard/stages', c.stage.id]" class="btn btn-primary"><i class="ri-folder-user-line me-1"></i>{{ 'Ouvrir le dossier' | t }}</a>
     }
   </footer>
   }

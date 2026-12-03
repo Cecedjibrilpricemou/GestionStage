@@ -29,7 +29,7 @@ function confirmationIdentique(groupe: AbstractControl): ValidationErrors | null
       <p class="auth-sous-titre">{{ 'Choisissez un mot de passe d\\'au moins 8 caractères, différent de l\\'ancien.' | t }}</p>
 
       @if (erreur()) {
-      <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() }}</span></div>
+      <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() | t }}</span></div>
       }
 
       <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>

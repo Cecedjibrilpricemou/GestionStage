@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -11,7 +12,7 @@ import { infoTypeOffre } from '../../shared/type-offre';
  */
 @Component({
   selector: 'app-liste-stages',
-  imports: [RouterLink, DatePipe],
+  imports: [TPipe, RouterLink, DatePipe],
   template: `
     <h2 class="gs-titre-page">{{ entreprise ? 'Recrues' : 'Mes stages et emplois' }}</h2>
     <div class="gs-trait"></div>
@@ -22,16 +23,16 @@ import { infoTypeOffre } from '../../shared/type-offre';
     </p>
 
     @if (chargement()) {
-    <div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+    <div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
     } @else if (!stages().length) {
     <div class="gs-carte gs-vide">
       <i class="ri-graduation-cap-line"></i>
       @if (entreprise) {
-      <p class="mb-3">Personne pour l'instant. Quand vous acceptez une candidature, son dossier (convention, embauche ou mission) apparaît ici.</p>
-      <a routerLink="../listecandidature" class="btn btn-primary">Voir les candidatures reçues</a>
+      <p class="mb-3">{{ 'Personne pour l\\'instant. Quand vous acceptez une candidature, son dossier (convention, embauche ou mission) apparaît ici.' | t }}</p>
+      <a routerLink="../listecandidature" class="btn btn-primary">{{ 'Voir les candidatures reçues' | t }}</a>
       } @else {
-      <p class="mb-3">Quand une entreprise accepte votre candidature, votre dossier (convention de stage, embauche ou mission) apparaît ici.</p>
-      <a routerLink="/" fragment="stages" class="btn btn-primary">Trouver une offre</a>
+      <p class="mb-3">{{ 'Quand une entreprise accepte votre candidature, votre dossier (convention de stage, embauche ou mission) apparaît ici.' | t }}</p>
+      <a routerLink="/" fragment="stages" class="btn btn-primary">{{ 'Trouver une offre' | t }}</a>
       }
     </div>
     } @else {
@@ -44,8 +45,8 @@ import { infoTypeOffre } from '../../shared/type-offre';
       <div class="col-md-6 col-xl-4">
         <a [routerLink]="[s.id]" class="gs-carte carte-stage h-100" [class.attente]="s.a_faire">
           <div class="d-flex flex-wrap gap-2 mb-2">
-            <span [class]="infoTypeOffre(s.offre.type).badge"><i [class]="infoTypeOffre(s.offre.type).icone"></i>{{ infoTypeOffre(s.offre.type).libelle }}</span>
-            <span [class]="statuts[s.statut].badge"><i [class]="statuts[s.statut].icone"></i>{{ statuts[s.statut].libelle }}</span>
+            <span [class]="infoTypeOffre(s.offre.type).badge"><i [class]="infoTypeOffre(s.offre.type).icone"></i>{{ infoTypeOffre(s.offre.type).libelle | t }}</span>
+            <span [class]="statuts[s.statut].badge"><i [class]="statuts[s.statut].icone"></i>{{ statuts[s.statut].libelle | t }}</span>
           </div>
           <strong class="titre">{{ entreprise ? nom(s) : s.offre.titre }}</strong>
           <span class="meta">{{ entreprise ? s.offre.titre : s.entreprise.nom }}</span>

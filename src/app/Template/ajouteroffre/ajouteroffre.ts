@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -29,7 +30,7 @@ import { PAYS } from '../../shared/profil-candidat';
  */
 @Component({
   selector: 'app-ajouteroffre',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [TPipe, ReactiveFormsModule, RouterLink],
   templateUrl: './ajouteroffre.html',
 })
 export class Ajouteroffre implements OnInit {

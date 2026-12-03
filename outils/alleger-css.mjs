@@ -29,6 +29,8 @@ const verifier = process.argv.includes('--verifier');
 
 const resultats = await new PurgeCSS().purge({
   content: ['src/**/*.html', 'src/**/*.ts', 'src/index.html'],
+  // Le dictionnaire anglais contient du texte, pas des classes : il ne doit pas élargir le résultat
+  skippedContentGlobs: ['src/app/shared/preferences/en.ts'],
   css: FICHIERS.map((f) => `${DOSSIER}/${f}`),
   safelist: LISTE_BLANCHE,
   // Variables CSS (--bs-*) et @font-face conservées : elles servent au thème

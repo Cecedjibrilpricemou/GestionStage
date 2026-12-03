@@ -46,6 +46,26 @@ test.describe('Administration', () => {
     await expect.poll(() => periodes).toContain('30');
   });
 
+  test('espace admin en anglais (dictionnaire chargé à la demande)', async ({ page, context }) => {
+    await context.addCookies([{ name: 'gs_langue', value: 'en', url: 'http://127.0.0.1:4300' }]);
+    await connecter(page, 'admin');
+    await simuler(page, {
+      'GET /api/admin/impact': {
+        periode: '365', genere_le: '2026-12-03T08:00:00Z',
+        chiffres: { candidats_inscrits: 1, entreprises_validees: 1, offres_publiees: 1, candidatures: 10, placements: 4,
+          taux_acceptation: 40, delai_moyen_jours: 9.5, dossiers_termines: 1, satisfaction: null, avis_publies: 0 },
+        placements_par_nature: { stage: 4 }, placements_par_pays: {}, placements_par_filiere: {}, placements_par_profil: {},
+        placements_par_genre: {}, offres_par_type: {}, evolution: [],
+      },
+    });
+    await page.goto('/admin/impact');
+    await expect(page.getByRole('heading', { name: /Platform impact/ })).toBeVisible();
+    await expect(page.getByText('candidates placed')).toBeVisible();
+    await expect(page.getByText('9.5 d')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible();
+    await expect(page.getByText('Internships').first()).toBeVisible();
+  });
+
   test('modération : publier un avis', async ({ page }) => {
     await connecter(page, 'admin');
     let decision: Record<string, unknown> | null = null;

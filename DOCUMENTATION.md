@@ -285,6 +285,8 @@ node dist/myfront/server/server.mjs   # variables : PORT, API_INTERNE, SITE_URL,
 - **Traductions :** le **texte français sert de clé**.
   - Dans un gabarit : `{{ 'Se connecter' | t }}`. Importer `TPipe` depuis `shared/preferences/traduction`.
   - Ajouter la version anglaise dans `shared/preferences/en.ts`. Sans traduction, le français s'affiche, rien ne casse.
+  - Notifications (`NotificationService`) et titres de page (`Seo.definir`) sont traduits automatiquement ; un nouveau message d'erreur de l'API s'ajoute aussi dans `en.ts`, à l'identique.
+  - `en.ts` est chargé à la demande (`chargerDictionnaire` dans app.config.ts) : ne pas l'importer directement ailleurs.
   - Dans le code TypeScript : injecter `Traduction` et appeler `this.trad.t('Texte')`.
   - Variables : `'Bonjour {nom}' | t: { nom: prenom }`.
   - La langue est fixée au démarrage (cookie `gs_langue`). Le bouton FR/EN recharge la page.
@@ -383,7 +385,7 @@ Le détail complet se trouve dans `gestion-stage-api/deploy/README.md`.
 | — | **Pays dans le KYC entreprise** | Pays du siège obligatoire à l'inscription et dans le dossier, affiché à l'admin et sur la page publique |
 | 11 | **Front allégé** | Chargement initial de 840 à 484 kB (transfert 175 → 129 kB) : JavaScript de Bootstrap retiré (inutilisé), Bootstrap, Remix Icon et le thème de base réduits aux classes réellement utilisées (`npm run css:alleger`) |
 | 13 | **Tests navigateur (Playwright)** | Accueil, langue, thème, connexion avec code, inscription entreprise, pages publiques, administration (accès, impact, modération). Lancés dans la CI |
-| 12 | **Anglais + mode sombre/clair** | Bouton FR/EN et bouton de thème (auto, clair, sombre). Traduits : pages publiques, connexion, inscriptions, mot de passe oublié, menus des espaces, libellés partagés |
+| 12 | **Anglais + mode sombre/clair** | Bouton FR/EN et bouton de thème (auto, clair, sombre). Traduits : pages publiques, connexion, inscriptions, mot de passe oublié, tous les écrans des espaces candidat, entreprise et admin, notifications, titres de page et messages de l'API (traduits côté front). Le dictionnaire anglais (`en.ts`, ~1 270 textes) n'est téléchargé que par les visiteurs en anglais |
 
 ---
 
@@ -393,7 +395,7 @@ Ordre de priorité proposé :
 
 | N° | Chantier | Ce qu'il faut faire |
 |---|---|---|
-| 12 (suite) | Traduction complète | Passer au pipe `t` les écrans internes des espaces (tableaux de bord, profil, CV, dossiers, admin), les titres de page (`Seo`) et les notifications (toasts). Traduire les messages d'erreur de l'API selon `Accept-Language` (fichiers `lang/` de Laravel). Prévoir une version anglaise des textes modifiés par l'admin |
+| 12 (fin) | Traduction : derniers textes | Les phrases qui mêlent texte et valeurs (« Envoyé le {date}… ») sont traduites par morceaux, à reformuler en clés avec variables (`'Envoyé le {date}' \| t: { date }`). Restent en français : CGU et confidentialité, PDF (convention, attestation, CV), emails, textes modifiés par l'admin, libellés renvoyés par l'API dans les dossiers (« stage », « convention »…) |
 | 7 | **WhatsApp** | Notifications (code, statut de candidature) via l'API WhatsApp Business |
 | 16 | **Monétisation** | Offres mises en avant, abonnements entreprise (à définir) |
 | 17 | **Mobile Money** | Paiement (Orange Money, MTN MoMo…) pour la monétisation |

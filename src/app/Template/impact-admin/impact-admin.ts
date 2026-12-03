@@ -1,4 +1,5 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { TPipe } from '../../shared/preferences/traduction';
+import { Component, computed, inject, LOCALE_ID, OnInit, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
@@ -36,70 +37,70 @@ const LIBELLES: Record<string, string> = {
  */
 @Component({
   selector: 'app-impact-admin',
-  imports: [DecimalPipe, DatePipe],
+  imports: [TPipe, DecimalPipe, DatePipe],
   template: `
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
       <div>
-        <h1 class="h4 fw-semibold text-primary mb-1"><i class="ri-line-chart-line me-1"></i>Impact de la plateforme</h1>
-        <p class="text-muted mb-0">Ce que la plateforme produit : placements, délais, pays, filières, satisfaction.</p>
+        <h1 class="h4 fw-semibold text-primary mb-1"><i class="ri-line-chart-line me-1"></i>{{ 'Impact de la plateforme' | t }}</h1>
+        <p class="text-muted mb-0">{{ 'Ce que la plateforme produit : placements, délais, pays, filières, satisfaction.' | t }}</p>
       </div>
-      <div class="periodes" role="group" aria-label="Période">
+      <div class="periodes" role="group" [aria-label]="'Période' | t">
         @for (p of periodes; track p.valeur) {
-          <button type="button" [class.actif]="periode() === p.valeur" [attr.aria-pressed]="periode() === p.valeur" (click)="charger(p.valeur)">{{ p.libelle }}</button>
+          <button type="button" [class.actif]="periode() === p.valeur" [attr.aria-pressed]="periode() === p.valeur" (click)="charger(p.valeur)">{{ p.libelle | t }}</button>
         }
       </div>
     </div>
 
     @if (chargement() && !impact()) {
-      <div class="text-center py-5"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+      <div class="text-center py-5"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
     } @else if (impact(); as i) {
       <div class="tuiles mb-4" [class.estompe]="chargement()">
         <div class="tuile principale">
           <span class="valeur">{{ i.chiffres.placements | number }}</span>
-          <span class="libelle">candidats placés</span>
-          <small>stages, emplois et missions conclus</small>
+          <span class="libelle">{{ 'candidats placés' | t }}</span>
+          <small>{{ 'stages, emplois et missions conclus' | t }}</small>
         </div>
         <div class="tuile">
-          <span class="valeur">{{ i.chiffres.delai_moyen_jours === null ? '—' : (i.chiffres.delai_moyen_jours | number: '1.0-1') + ' j' }}</span>
-          <span class="libelle">délai moyen de recrutement</span>
-          <small>de la candidature à l'acceptation</small>
+          <span class="valeur">{{ i.chiffres.delai_moyen_jours === null ? '—' : (i.chiffres.delai_moyen_jours | number: '1.0-1') + ' ' + ('j' | t) }}</span>
+          <span class="libelle">{{ 'délai moyen de recrutement' | t }}</span>
+          <small>{{ 'de la candidature à l\\'acceptation' | t }}</small>
         </div>
         <div class="tuile">
           <span class="valeur">{{ i.chiffres.taux_acceptation === null ? '—' : (i.chiffres.taux_acceptation | number: '1.0-1') + ' %' }}</span>
-          <span class="libelle">candidatures acceptées</span>
-          <small>{{ i.chiffres.candidatures | number }} candidatures</small>
+          <span class="libelle">{{ 'candidatures acceptées' | t }}</span>
+          <small>{{ i.chiffres.candidatures | number }} {{ 'candidatures' | t }}</small>
         </div>
         <div class="tuile">
           <span class="valeur">{{ i.chiffres.satisfaction === null ? '—' : (i.chiffres.satisfaction | number: '1.1-1') + ' /5' }}</span>
-          <span class="libelle">satisfaction des candidats</span>
-          <small>{{ i.chiffres.avis_publies }} avis publiés</small>
+          <span class="libelle">{{ 'satisfaction des candidats' | t }}</span>
+          <small>{{ i.chiffres.avis_publies }} {{ 'avis publiés' | t }}</small>
         </div>
         <div class="tuile">
           <span class="valeur">{{ i.chiffres.candidats_inscrits | number }}</span>
-          <span class="libelle">candidats inscrits</span>
+          <span class="libelle">{{ 'candidats inscrits' | t }}</span>
         </div>
         <div class="tuile">
           <span class="valeur">{{ i.chiffres.entreprises_validees | number }}</span>
-          <span class="libelle">entreprises vérifiées</span>
+          <span class="libelle">{{ 'entreprises vérifiées' | t }}</span>
         </div>
         <div class="tuile">
           <span class="valeur">{{ i.chiffres.offres_publiees | number }}</span>
-          <span class="libelle">offres publiées</span>
+          <span class="libelle">{{ 'offres publiées' | t }}</span>
         </div>
         <div class="tuile">
           <span class="valeur">{{ i.chiffres.dossiers_termines | number }}</span>
-          <span class="libelle">attestations délivrées</span>
+          <span class="libelle">{{ 'attestations délivrées' | t }}</span>
         </div>
       </div>
 
       <section class="gs-carte p-3 p-md-4 mb-4" aria-labelledby="titre-evolution">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-          <h2 id="titre-evolution" class="h6 fw-semibold text-primary mb-0">Évolution sur 12 mois</h2>
+          <h2 id="titre-evolution" class="h6 fw-semibold text-primary mb-0">{{ 'Évolution sur 12 mois' | t }}</h2>
           <ul class="legende">
-            @for (s of series; track s.cle) { <li><span [style.background]="s.couleur"></span>{{ s.libelle }}</li> }
+            @for (s of series; track s.cle) { <li><span [style.background]="s.couleur"></span>{{ s.libelle | t }}</li> }
           </ul>
         </div>
-        <svg class="graphe" [attr.viewBox]="'0 0 ' + L + ' ' + H" role="img" aria-label="Inscriptions, candidatures et placements par mois">
+        <svg class="graphe" [attr.viewBox]="'0 0 ' + L + ' ' + H" role="img" [aria-label]="'Inscriptions, candidatures et placements par mois' | t">
           @for (g of grille(); track g.y) {
             <line [attr.x1]="M" [attr.x2]="L - 8" [attr.y1]="g.y" [attr.y2]="g.y" class="grille" />
             <text [attr.x]="M - 6" [attr.y]="g.y + 4" text-anchor="end" class="axe">{{ g.valeur }}</text>
@@ -113,8 +114,8 @@ const LIBELLES: Record<string, string> = {
           }
         </svg>
         <table class="visually-hidden">
-          <caption>Évolution mensuelle</caption>
-          <tr><th>Mois</th><th>Inscriptions</th><th>Candidatures</th><th>Placements</th></tr>
+          <caption>{{ 'Évolution mensuelle' | t }}</caption>
+          <tr><th>{{ 'Mois' | t }}</th><th>{{ 'Inscriptions' | t }}</th><th>{{ 'Candidatures' | t }}</th><th>{{ 'Placements' | t }}</th></tr>
           @for (m of i.evolution; track m.mois) { <tr><td>{{ m.mois }}</td><td>{{ m.inscrits }}</td><td>{{ m.candidatures }}</td><td>{{ m.placements }}</td></tr> }
         </table>
       </section>
@@ -123,14 +124,14 @@ const LIBELLES: Record<string, string> = {
         @for (bloc of blocs(); track bloc.titre) {
         <div class="col-md-6">
           <section class="gs-carte p-3 p-md-4 h-100">
-            <h2 class="h6 fw-semibold text-primary mb-3">{{ bloc.titre }}</h2>
+            <h2 class="h6 fw-semibold text-primary mb-3">{{ bloc.titre | t }}</h2>
             @if (!bloc.lignes.length) {
-              <p class="text-muted small mb-0">Pas encore de données sur cette période.</p>
+              <p class="text-muted small mb-0">{{ 'Pas encore de données sur cette période.' | t }}</p>
             } @else {
               <ul class="barres">
                 @for (l of bloc.lignes; track l.cle) {
                 <li>
-                  <span class="nom" [title]="l.cle">{{ l.libelle }}</span>
+                  <span class="nom" [title]="l.cle">{{ l.libelle | t }}</span>
                   <span class="barre" aria-hidden="true"><span [style.width.%]="l.part"></span></span>
                   <strong>{{ l.total }}</strong>
                 </li>
@@ -141,7 +142,7 @@ const LIBELLES: Record<string, string> = {
         </div>
         }
       </div>
-      <p class="text-muted small mt-3 mb-0">Calculé le {{ i.genere_le | date: 'd MMM yyyy à HH:mm' }} (mis à jour toutes les 10 minutes). Un placement = un dossier de stage, d'emploi ou de mission ouvert et non annulé.</p>
+      <p class="text-muted small mt-3 mb-0">{{ 'Calculé le' | t }} {{ i.genere_le | date: 'd MMM yyyy à HH:mm' }} (mis à jour toutes les 10 minutes). Un placement = un dossier de stage, d'emploi ou de mission ouvert et non annulé.</p>
     }
   `,
   styles: `
@@ -174,6 +175,7 @@ const LIBELLES: Record<string, string> = {
 export class ImpactAdmin implements OnInit {
   private http = inject(HttpClient);
   private notifications = inject(NotificationService);
+  private readonly locale = inject(LOCALE_ID);
 
   readonly periodes: { valeur: Periode; libelle: string }[] = [
     { valeur: '30', libelle: '30 jours' }, { valeur: '90', libelle: '3 mois' },
@@ -249,6 +251,6 @@ export class ImpactAdmin implements OnInit {
 
   moisCourt(mois: string): string {
     const [a, m] = mois.split('-').map(Number);
-    return new Date(a, m - 1, 1).toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '');
+    return new Date(a, m - 1, 1).toLocaleDateString(this.locale, { month: 'short' }).replace('.', '');
   }
 }

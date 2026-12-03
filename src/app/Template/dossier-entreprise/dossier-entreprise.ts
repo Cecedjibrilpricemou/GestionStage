@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -26,7 +27,7 @@ import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
  */
 @Component({
   selector: 'app-dossier-entreprise',
-  imports: [DatePipe, ReactiveFormsModule, MesDonnees],
+  imports: [TPipe, DatePipe, ReactiveFormsModule, MesDonnees],
   templateUrl: './dossier-entreprise.html',
   styleUrl: '../../shared/kyc/kyc.css',
 })

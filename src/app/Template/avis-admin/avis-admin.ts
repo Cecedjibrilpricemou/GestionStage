@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -13,28 +14,28 @@ import { Etoiles } from '../../shared/etoiles/etoiles';
  */
 @Component({
   selector: 'app-avis-admin',
-  imports: [DatePipe, RouterLink, Etoiles],
+  imports: [TPipe, DatePipe, RouterLink, Etoiles],
   template: `
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
       <div>
-        <h1 class="h4 fw-semibold text-primary mb-1"><i class="ri-star-smile-line me-1"></i>Avis sur les entreprises</h1>
-        <p class="text-muted mb-0">Vérifiez chaque avis avant publication : pas de nom de personne, pas d'insulte, pas d'information privée.</p>
+        <h1 class="h4 fw-semibold text-primary mb-1"><i class="ri-star-smile-line me-1"></i>{{ 'Avis sur les entreprises' | t }}</h1>
+        <p class="text-muted mb-0">{{ 'Vérifiez chaque avis avant publication : pas de nom de personne, pas d\\'insulte, pas d\\'information privée.' | t }}</p>
       </div>
     </div>
 
     <div class="onglets mb-3" role="tablist">
       @for (s of onglets; track s) {
         <button type="button" role="tab" [attr.aria-selected]="statut() === s" [class.actif]="statut() === s" (click)="charger(s)">
-          {{ statuts[s].libelle }}
+          {{ statuts[s].libelle | t }}
           @if (s === 'en_attente' && enAttente()) { <span class="badge text-bg-warning ms-1">{{ enAttente() }}</span> }
         </button>
       }
     </div>
 
     @if (chargement()) {
-      <div class="text-center py-5"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+      <div class="text-center py-5"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
     } @else if (!avis().length) {
-      <div class="gs-carte gs-vide"><i class="ri-chat-smile-2-line"></i><p class="mb-0">Aucun avis dans cette liste.</p></div>
+      <div class="gs-carte gs-vide"><i class="ri-chat-smile-2-line"></i><p class="mb-0">{{ 'Aucun avis dans cette liste.' | t }}</p></div>
     } @else {
       @for (a of avis(); track a.id) {
       <article class="gs-carte p-3 p-md-4 mb-3">
@@ -48,27 +49,27 @@ import { Etoiles } from '../../shared/etoiles/etoiles';
         </ul>
         <p class="texte mb-2">{{ a.commentaire }}</p>
         <p class="small text-muted mb-2">
-          Écrit par {{ a.ecrit_par ?? 'compte supprimé' }} (non affiché publiquement) · reçu le {{ a.cree_le | date: 'd MMM yyyy, HH:mm' }}
+          {{ 'Écrit par' | t }} {{ a.ecrit_par ?? 'compte supprimé' }} (non affiché publiquement) · reçu le {{ a.cree_le | date: 'd MMM yyyy, HH:mm' }}
         </p>
         @if (a.statut === 'refuse' && a.motif_refus) { <p class="small text-danger mb-2">Motif du refus : {{ a.motif_refus }}</p> }
-        @if (a.reponse) { <div class="reponse mb-2"><strong>Réponse de l'entreprise</strong><p class="mb-0">{{ a.reponse }}</p></div> }
+        @if (a.reponse) { <div class="reponse mb-2"><strong>{{ 'Réponse de l\\'entreprise' | t }}</strong><p class="mb-0">{{ a.reponse }}</p></div> }
 
         @if (a.statut === 'en_attente') {
           @if (refusOuvert() === a.id) {
-            <label class="form-label small" [for]="'motif-' + a.id">Motif du refus (envoyé à l'auteur) *</label>
+            <label class="form-label small" [for]="'motif-' + a.id">{{ 'Motif du refus (envoyé à l\\'auteur) *' | t }}</label>
             <textarea [id]="'motif-' + a.id" class="form-control form-control-sm mb-2" rows="2" maxlength="500"
               [value]="motif()" (input)="motif.set($any($event.target).value)"></textarea>
             <div class="d-flex gap-2">
-              <button type="button" class="btn btn-danger btn-sm" [disabled]="!motif().trim() || enCours() === a.id" (click)="moderer(a, 'refuser')">Refuser l'avis</button>
-              <button type="button" class="btn btn-light border btn-sm" (click)="refusOuvert.set(null)">Annuler</button>
+              <button type="button" class="btn btn-danger btn-sm" [disabled]="!motif().trim() || enCours() === a.id" (click)="moderer(a, 'refuser')">{{ 'Refuser l\\'avis' | t }}</button>
+              <button type="button" class="btn btn-light border btn-sm" (click)="refusOuvert.set(null)">{{ 'Annuler' | t }}</button>
             </div>
           } @else {
             <div class="d-flex gap-2">
               <button type="button" class="btn btn-success btn-sm" [disabled]="enCours() === a.id" (click)="moderer(a, 'publier')">
                 @if (enCours() === a.id) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i class="ri-check-line me-1"></i> }
-                Publier
+                {{ 'Publier' | t }}
               </button>
-              <button type="button" class="btn btn-outline-danger btn-sm" (click)="ouvrirRefus(a.id)"><i class="ri-close-line me-1"></i>Refuser…</button>
+              <button type="button" class="btn btn-outline-danger btn-sm" (click)="ouvrirRefus(a.id)"><i class="ri-close-line me-1"></i>{{ 'Refuser…' | t }}</button>
             </div>
           }
         }

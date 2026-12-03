@@ -1,40 +1,40 @@
-<h2 class="gs-titre-page">Offres</h2>
+<h2 class="gs-titre-page">{{ 'Offres' | t }}</h2>
 <div class="gs-trait"></div>
-<p class="gs-sous-titre">Toutes les offres publiées sur la plateforme.</p>
+<p class="gs-sous-titre">{{ 'Toutes les offres publiées sur la plateforme.' | t }}</p>
 
 <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
-  <div class="gs-filtres" role="tablist" aria-label="Filtrer par statut">
+  <div class="gs-filtres" role="tablist" [aria-label]="'Filtrer par statut' | t">
     @for (f of filtres; track f.valeur) {
     <button type="button" role="tab" [class.actif]="filtre() === f.valeur" [attr.aria-selected]="filtre() === f.valeur"
-      (click)="filtre.set(f.valeur)">{{ f.libelle }} <span class="compteur">{{ compter(f.valeur) }}</span></button>
+      (click)="filtre.set(f.valeur)">{{ f.libelle | t }} <span class="compteur">{{ compter(f.valeur) }}</span></button>
     }
   </div>
   <div class="gs-recherche" style="min-width: 260px">
     <i class="ri-search-line"></i>
-    <input type="search" class="form-control" placeholder="Titre, lieu, entreprise…" aria-label="Rechercher une offre"
+    <input type="search" class="form-control" [placeholder]="'Titre, lieu, entreprise…' | t" [aria-label]="'Rechercher une offre' | t"
       [value]="recherche()" (input)="recherche.set($any($event.target).value)">
   </div>
 </div>
 
 <div class="gs-carte">
   @if (chargement()) {
-  <div class="p-5 text-center"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+  <div class="p-5 text-center"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
   } @else if (erreur()) {
   <div class="gs-vide"><i class="ri-wifi-off-line" style="color: var(--gs-danger)"></i>
-    <p class="mb-3">Impossible de charger les offres.</p>
-    <button type="button" class="btn btn-primary" (click)="charger()">Réessayer</button></div>
+    <p class="mb-3">{{ 'Impossible de charger les offres.' | t }}</p>
+    <button type="button" class="btn btn-primary" (click)="charger()">{{ 'Réessayer' | t }}</button></div>
   } @else if (affichees().length === 0) {
-  <div class="gs-vide"><i class="ri-briefcase-4-line"></i><p class="mb-0">Aucune offre.</p></div>
+  <div class="gs-vide"><i class="ri-briefcase-4-line"></i><p class="mb-0">{{ 'Aucune offre.' | t }}</p></div>
   } @else {
   <div class="table-responsive">
     <table class="table gs-table">
       <thead>
         <tr>
-          <th scope="col">Offre</th>
-          <th scope="col">Entreprise</th>
-          <th scope="col">Période</th>
-          <th scope="col">Statut</th>
-          <th scope="col" class="text-end">Actions</th>
+          <th scope="col">{{ 'Offre' | t }}</th>
+          <th scope="col">{{ 'Entreprise' | t }}</th>
+          <th scope="col">{{ 'Période' | t }}</th>
+          <th scope="col">{{ 'Statut' | t }}</th>
+          <th scope="col" class="text-end">{{ 'Actions' | t }}</th>
         </tr>
       </thead>
       <tbody>
@@ -43,9 +43,9 @@
           <td><div class="titre">{{ o.titre }}</div><div class="meta"><i class="ri-map-pin-line"></i> {{ o | lieuOffre }} · {{ o.duree }}</div></td>
           <td>{{ o.entreprise_nom }}</td>
           <td class="meta text-nowrap">{{ o.date_debut | date: 'dd/MM/yyyy' }} → {{ o.date_fin | date: 'dd/MM/yyyy' }}</td>
-          <td><span [class]="infoStatutOffre(o.statut).badge">{{ infoStatutOffre(o.statut).libelle }}</span></td>
+          <td><span [class]="infoStatutOffre(o.statut).badge">{{ infoStatutOffre(o.statut).libelle | t }}</span></td>
           <td class="text-end actions">
-            <button type="button" class="gs-btn-action danger" title="Supprimer l'offre" aria-label="Supprimer l'offre"
+            <button type="button" class="gs-btn-action danger" [title]="'Supprimer l\'offre' | t" [aria-label]="'Supprimer l\'offre' | t"
               (click)="aSupprimer.set(o)"><i class="ri-delete-bin-6-line"></i></button>
           </td>
         </tr>

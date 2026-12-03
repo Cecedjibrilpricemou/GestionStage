@@ -1,9 +1,9 @@
 <a routerLink="/entreprisedashboard/offre" class="d-inline-flex align-items-center gap-1 mb-3 small fw-semibold text-primary text-decoration-none">
-  <i class="ri-arrow-left-line"></i> Mes offres
+  <i class="ri-arrow-left-line"></i> {{ 'Mes offres' | t }}
 </a>
 
 @if (!offre()) {
-<div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+<div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
 } @else {
 @let o = offre()!;
 <!-- Fiche de l'offre -->
@@ -21,7 +21,7 @@
       </ul>
     </div>
     <div class="d-flex gap-2 align-self-start">
-      <a [routerLink]="['/entreprisedashboard/modification', o.id]" class="btn btn-outline-primary"><i class="ri-edit-line me-1"></i> Modifier</a>
+      <a [routerLink]="['/entreprisedashboard/modification', o.id]" class="btn btn-outline-primary"><i class="ri-edit-line me-1"></i> {{ 'Modifier' | t }}</a>
     </div>
   </div>
   <hr style="border-color: var(--gs-bordure)">

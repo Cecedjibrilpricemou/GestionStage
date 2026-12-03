@@ -1,26 +1,26 @@
-<h2 class="gs-titre-page">Mon profil</h2>
+<h2 class="gs-titre-page">{{ 'Mon profil' | t }}</h2>
 <div class="gs-trait"></div>
-<p class="gs-sous-titre">Ces informations sont transmises aux entreprises lorsque vous postulez. Un profil complet est plus souvent retenu.</p>
+<p class="gs-sous-titre">{{ 'Ces informations sont transmises aux entreprises lorsque vous postulez. Un profil complet est plus souvent retenu.' | t }}</p>
 
 @if (chargement()) {
-<div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+<div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
 } @else {
 <!-- Priorité 2 : CV enregistré une fois, réutilisé à chaque candidature -->
 <section class="gs-carte p-3 p-md-4 mb-3 bloc-cv" aria-labelledby="titre-cv">
   <i class="ri-file-text-line icone-cv" [class.present]="aUnCv()" aria-hidden="true"></i>
   <div class="flex-grow-1">
-    <h5 id="titre-cv" class="section-form mb-1">Mon CV</h5>
+    <h5 id="titre-cv" class="section-form mb-1">{{ 'Mon CV' | t }}</h5>
     <p class="aide mb-0">
-      @if (aUnCv()) { CV enregistré. Il est proposé automatiquement quand vous postulez. }
+      @if (aUnCv()) { {{ 'CV enregistré. Il est proposé automatiquement quand vous postulez.' | t }} }
       @else { Enregistrez votre CV (PDF, 2 Mo max) pour postuler en un clic. }
-      Pas de CV ? <a routerLink="../mon-cv">Créez-le en quelques minutes</a>.
+      Pas de CV ? <a routerLink="../mon-cv">{{ 'Créez-le en quelques minutes' | t }}</a>.
     </p>
     @if (erreurCv()) { <small class="text-danger d-block mt-1">{{ erreurCv() }}</small> }
   </div>
   <div class="d-flex flex-wrap gap-2">
     @if (aUnCv()) {
-    <button type="button" class="btn btn-light border btn-sm" (click)="telechargerCv()"><i class="ri-download-2-line me-1"></i>Voir</button>
-    <button type="button" class="btn btn-outline-danger btn-sm" [disabled]="cvEnCours()" (click)="supprimerCv()" aria-label="Retirer le CV">
+    <button type="button" class="btn btn-light border btn-sm" (click)="telechargerCv()"><i class="ri-download-2-line me-1"></i>{{ 'Voir' | t }}</button>
+    <button type="button" class="btn btn-outline-danger btn-sm" [disabled]="cvEnCours()" (click)="supprimerCv()" [aria-label]="'Retirer le CV' | t">
       <i class="ri-delete-bin-line"></i></button>
     }
     <label class="btn btn-primary btn-sm mb-0" [class.disabled]="cvEnCours()">
@@ -38,157 +38,157 @@
     <input class="form-check-input" type="checkbox" role="switch" id="alertes-email"
       [checked]="alertesEmail()" [disabled]="alertesEnCours()" (change)="changerAlertes($event)">
     <label class="form-check-label fw-semibold" id="titre-alertes" for="alertes-email">
-      Recevoir par email les nouvelles offres qui me correspondent</label>
+      {{ 'Recevoir par email les nouvelles offres qui me correspondent' | t }}</label>
   </div>
-  <p class="aide mb-0 mt-1">Au plus un email par jour, choisi selon votre domaine, vos compétences et votre pays. Désactivable à tout moment.</p>
+  <p class="aide mb-0 mt-1">{{ 'Au plus un email par jour, choisi selon votre domaine, vos compétences et votre pays. Désactivable à tout moment.' | t }}</p>
 </section>
 
 <form class="gs-carte p-3 p-md-4" [formGroup]="profilForm" (ngSubmit)="onSubmit()" novalidate>
 
-  <h5 class="section-form" id="libelle-type"><i class="ri-user-star-line"></i> Je suis</h5>
+  <h5 class="section-form" id="libelle-type"><i class="ri-user-star-line"></i> {{ 'Je suis' | t }}</h5>
   <div class="gs-choix mb-4" role="radiogroup" aria-labelledby="libelle-type">
     @for (t of TYPES_PROFIL; track t.valeur) {
     <input type="radio" [id]="'profil-' + t.valeur" formControlName="type_profil" [value]="t.valeur">
-    <label [for]="'profil-' + t.valeur" [title]="t.aide"><i [class]="t.icone"></i>{{ t.libelle }}</label>
+    <label [for]="'profil-' + t.valeur" [title]="t.aide"><i [class]="t.icone"></i>{{ t.libelle | t }}</label>
     }
   </div>
 
-  <h5 class="section-form"><i class="ri-user-3-line"></i> Identité</h5>
-  <p class="aide mb-3"><i class="ri-lock-line"></i> Votre genre et votre date de naissance ne sont jamais montrés aux entreprises.</p>
+  <h5 class="section-form"><i class="ri-user-3-line"></i> {{ 'Identité' | t }}</h5>
+  <p class="aide mb-3"><i class="ri-lock-line"></i> {{ 'Votre genre et votre date de naissance ne sont jamais montrés aux entreprises.' | t }}</p>
   <div class="row g-3 mb-4">
     <div class="col-md-6">
-      <label class="form-label" for="nom">Nom <span class="text-danger">*</span></label>
+      <label class="form-label" for="nom">{{ 'Nom' | t }} <span class="text-danger">*</span></label>
       <input id="nom" type="text" formControlName="nom" class="form-control" [class.is-invalid]="champInvalide('nom')"
-        placeholder="Ex : Camara" autocomplete="family-name">
-      @if (champInvalide('nom')) { <div class="invalid-feedback">Le nom est requis.</div> }
+        [placeholder]="'Ex : Camara' | t" autocomplete="family-name">
+      @if (champInvalide('nom')) { <div class="invalid-feedback">{{ 'Le nom est requis.' | t }}</div> }
     </div>
     <div class="col-md-6">
-      <label class="form-label" for="prenom">Prénom <span class="text-danger">*</span></label>
+      <label class="form-label" for="prenom">{{ 'Prénom' | t }} <span class="text-danger">*</span></label>
       <input id="prenom" type="text" formControlName="prenom" class="form-control" [class.is-invalid]="champInvalide('prenom')"
-        placeholder="Ex : Aïssata" autocomplete="given-name">
-      @if (champInvalide('prenom')) { <div class="invalid-feedback">Le prénom est requis.</div> }
+        [placeholder]="'Ex : Aïssata' | t" autocomplete="given-name">
+      @if (champInvalide('prenom')) { <div class="invalid-feedback">{{ 'Le prénom est requis.' | t }}</div> }
     </div>
     <div class="col-md-4">
-      <label class="form-label" for="sexe">Genre <span class="text-danger">*</span></label>
+      <label class="form-label" for="sexe">{{ 'Genre' | t }} <span class="text-danger">*</span></label>
       <select id="sexe" formControlName="sexe" class="form-select" [class.is-invalid]="champInvalide('sexe')">
-        <option value="" disabled>Choisir…</option>
-        <option value="Féminin">Femme</option>
-        <option value="Masculin">Homme</option>
+        <option value="" disabled>{{ 'Choisir…' | t }}</option>
+        <option value="Féminin">{{ 'Femme' | t }}</option>
+        <option value="Masculin">{{ 'Homme' | t }}</option>
       </select>
-      @if (champInvalide('sexe')) { <div class="invalid-feedback">Ce champ est requis.</div> }
+      @if (champInvalide('sexe')) { <div class="invalid-feedback">{{ 'Ce champ est requis.' | t }}</div> }
     </div>
     <div class="col-md-4">
-      <label class="form-label" for="naissance">Date de naissance <span class="text-danger">*</span></label>
+      <label class="form-label" for="naissance">{{ 'Date de naissance' | t }} <span class="text-danger">*</span></label>
       <input id="naissance" type="date" formControlName="date_naissance" class="form-control" [class.is-invalid]="champInvalide('date_naissance')"
         min="1940-01-01" [max]="dateMax" autocomplete="bday">
       @if (champInvalide('date_naissance')) { <div class="invalid-feedback">Date invalide ({{ AGE_MIN }} ans minimum).</div> }
     </div>
     <div class="col-md-4">
-      <label class="form-label" for="telephone">Téléphone <span class="text-danger">*</span></label>
+      <label class="form-label" for="telephone">{{ 'Téléphone' | t }} <span class="text-danger">*</span></label>
       <input id="telephone" type="tel" formControlName="telephone" class="form-control"
-        [class.is-invalid]="champInvalide('telephone')" placeholder="Indicatif et numéro, ex. +221 77 000 00 00" autocomplete="tel">
-      @if (champInvalide('telephone')) { <div class="invalid-feedback">Numéro invalide (chiffres, + et espaces).</div> }
+        [class.is-invalid]="champInvalide('telephone')" [placeholder]="'Indicatif et numéro, ex. +221 77 000 00 00' | t" autocomplete="tel">
+      @if (champInvalide('telephone')) { <div class="invalid-feedback">{{ 'Numéro invalide (chiffres, + et espaces).' | t }}</div> }
     </div>
   </div>
 
   <h5 class="section-form"><i [class]="profil().sectionIcone"></i> {{ profil().section }}</h5>
   <div class="row g-3 mb-4">
     <div class="col-md-4">
-      <label class="form-label" for="pays">Pays <span class="text-danger">*</span></label>
+      <label class="form-label" for="pays">{{ 'Pays' | t }} <span class="text-danger">*</span></label>
       <select id="pays" formControlName="pays" class="form-select" [class.is-invalid]="champInvalide('pays')">
-        <option value="">Choisir…</option>
+        <option value="">{{ 'Choisir…' | t }}</option>
         @for (p of PAYS; track p) { <option [value]="p">{{ p }}</option> }
       </select>
-      @if (champInvalide('pays')) { <div class="invalid-feedback">Indiquez votre pays.</div> }
+      @if (champInvalide('pays')) { <div class="invalid-feedback">{{ 'Indiquez votre pays.' | t }}</div> }
     </div>
 
     @switch (typeProfil()) {
     @case ('etudiant') {
     <div class="col-md-8">
-      <label class="form-label" for="etablissement">Université ou école <span class="text-danger">*</span></label>
+      <label class="form-label" for="etablissement">{{ 'Université ou école' | t }} <span class="text-danger">*</span></label>
       <input id="etablissement" type="text" formControlName="etablissement" class="form-control"
-        [class.is-invalid]="champInvalide('etablissement')" placeholder="Nom complet de votre établissement">
-      @if (champInvalide('etablissement')) { <div class="invalid-feedback">L'établissement est requis.</div> }
+        [class.is-invalid]="champInvalide('etablissement')" [placeholder]="'Nom complet de votre établissement' | t">
+      @if (champInvalide('etablissement')) { <div class="invalid-feedback">{{ 'L\'établissement est requis.' | t }}</div> }
     </div>
     <div class="col-md-4">
-      <label class="form-label" for="faculte">Faculté <span class="text-danger">*</span></label>
+      <label class="form-label" for="faculte">{{ 'Faculté' | t }} <span class="text-danger">*</span></label>
       <input id="faculte" type="text" formControlName="faculte" class="form-control"
-        [class.is-invalid]="champInvalide('faculte')" placeholder="Ex : Faculté des sciences">
-      @if (champInvalide('faculte')) { <div class="invalid-feedback">La faculté est requise.</div> }
+        [class.is-invalid]="champInvalide('faculte')" [placeholder]="'Ex : Faculté des sciences' | t">
+      @if (champInvalide('faculte')) { <div class="invalid-feedback">{{ 'La faculté est requise.' | t }}</div> }
     </div>
     <div class="col-md-4">
-      <label class="form-label" for="filiere">Filière <span class="text-danger">*</span></label>
+      <label class="form-label" for="filiere">{{ 'Filière' | t }} <span class="text-danger">*</span></label>
       <input id="filiere" type="text" formControlName="filiere" class="form-control"
-        [class.is-invalid]="champInvalide('filiere')" placeholder="Ex : Génie informatique">
-      @if (champInvalide('filiere')) { <div class="invalid-feedback">La filière est requise.</div> }
+        [class.is-invalid]="champInvalide('filiere')" [placeholder]="'Ex : Génie informatique' | t">
+      @if (champInvalide('filiere')) { <div class="invalid-feedback">{{ 'La filière est requise.' | t }}</div> }
     </div>
     <div class="col-md-4">
-      <label class="form-label" for="niveau">Niveau en cours <span class="text-danger">*</span></label>
+      <label class="form-label" for="niveau">{{ 'Niveau en cours' | t }} <span class="text-danger">*</span></label>
       <select id="niveau" formControlName="niveau_etude" class="form-select" [class.is-invalid]="champInvalide('niveau_etude')">
-        <option value="">Choisir…</option>
+        <option value="">{{ 'Choisir…' | t }}</option>
         @for (n of NIVEAUX_ETUDIANT; track n.valeur) { <option [value]="n.valeur">{{ n.valeur }}</option> }
       </select>
-      @if (champInvalide('niveau_etude')) { <div class="invalid-feedback">Ce champ est requis.</div> }
+      @if (champInvalide('niveau_etude')) { <div class="invalid-feedback">{{ 'Ce champ est requis.' | t }}</div> }
     </div>
     }
     @case ('diplome') {
     <div class="col-md-4">
-      <label class="form-label" for="diplome">Diplôme obtenu <span class="text-danger">*</span></label>
+      <label class="form-label" for="diplome">{{ 'Diplôme obtenu' | t }} <span class="text-danger">*</span></label>
       <select id="diplome" formControlName="niveau_etude" class="form-select" [class.is-invalid]="champInvalide('niveau_etude')">
-        <option value="">Choisir…</option>
+        <option value="">{{ 'Choisir…' | t }}</option>
         @for (d of DIPLOMES; track d) { <option [value]="d">{{ d }}</option> }
       </select>
-      @if (champInvalide('niveau_etude')) { <div class="invalid-feedback">Ce champ est requis.</div> }
+      @if (champInvalide('niveau_etude')) { <div class="invalid-feedback">{{ 'Ce champ est requis.' | t }}</div> }
     </div>
     <div class="col-md-4">
-      <label class="form-label" for="annee">Année d'obtention <span class="text-danger">*</span></label>
+      <label class="form-label" for="annee">{{ 'Année d\'obtention' | t }} <span class="text-danger">*</span></label>
       <select id="annee" formControlName="annee_diplome" class="form-select" [class.is-invalid]="champInvalide('annee_diplome')">
-        <option value="">Choisir…</option>
+        <option value="">{{ 'Choisir…' | t }}</option>
         @for (a of ANNEES; track a) { <option [value]="a">{{ a }}</option> }
       </select>
-      @if (champInvalide('annee_diplome')) { <div class="invalid-feedback">Ce champ est requis.</div> }
+      @if (champInvalide('annee_diplome')) { <div class="invalid-feedback">{{ 'Ce champ est requis.' | t }}</div> }
     </div>
     <div class="col-md-6">
-      <label class="form-label" for="domaine">Domaine <span class="text-danger">*</span></label>
+      <label class="form-label" for="domaine">{{ 'Domaine' | t }} <span class="text-danger">*</span></label>
       <input id="domaine" type="text" formControlName="domaine" class="form-control" list="liste-domaines"
-        [class.is-invalid]="champInvalide('domaine')" placeholder="Ex : Finance et comptabilité">
-      @if (champInvalide('domaine')) { <div class="invalid-feedback">Le domaine est requis.</div> }
+        [class.is-invalid]="champInvalide('domaine')" [placeholder]="'Ex : Finance et comptabilité' | t">
+      @if (champInvalide('domaine')) { <div class="invalid-feedback">{{ 'Le domaine est requis.' | t }}</div> }
     </div>
     <div class="col-md-6">
-      <label class="form-label" for="etablissement-d">Établissement <span class="facultatif">facultatif</span></label>
-      <input id="etablissement-d" type="text" formControlName="etablissement" class="form-control" placeholder="Université ou école du diplôme">
+      <label class="form-label" for="etablissement-d">{{ 'Établissement' | t }} <span class="facultatif">{{ 'facultatif' | t }}</span></label>
+      <input id="etablissement-d" type="text" formControlName="etablissement" class="form-control" [placeholder]="'Université ou école du diplôme' | t">
     </div>
     }
     @case ('professionnel') {
     <div class="col-md-8">
-      <label class="form-label" for="poste">Métier ou poste <span class="text-danger">*</span></label>
+      <label class="form-label" for="poste">{{ 'Métier ou poste' | t }} <span class="text-danger">*</span></label>
       <input id="poste" type="text" formControlName="poste" class="form-control"
-        [class.is-invalid]="champInvalide('poste')" placeholder="Ex : Comptable">
-      @if (champInvalide('poste')) { <div class="invalid-feedback">Le métier est requis.</div> }
+        [class.is-invalid]="champInvalide('poste')" [placeholder]="'Ex : Comptable' | t">
+      @if (champInvalide('poste')) { <div class="invalid-feedback">{{ 'Le métier est requis.' | t }}</div> }
     </div>
     <div class="col-md-6">
-      <label class="form-label" for="domaine-p">Domaine <span class="text-danger">*</span></label>
+      <label class="form-label" for="domaine-p">{{ 'Domaine' | t }} <span class="text-danger">*</span></label>
       <input id="domaine-p" type="text" formControlName="domaine" class="form-control" list="liste-domaines"
-        [class.is-invalid]="champInvalide('domaine')" placeholder="Ex : Informatique">
-      @if (champInvalide('domaine')) { <div class="invalid-feedback">Le domaine est requis.</div> }
+        [class.is-invalid]="champInvalide('domaine')" [placeholder]="'Ex : Informatique' | t">
+      @if (champInvalide('domaine')) { <div class="invalid-feedback">{{ 'Le domaine est requis.' | t }}</div> }
     </div>
     <div class="col-md-6">
-      <label class="form-label" for="experience">Années d'expérience <span class="text-danger">*</span></label>
+      <label class="form-label" for="experience">{{ 'Années d\'expérience' | t }} <span class="text-danger">*</span></label>
       <select id="experience" formControlName="experience" class="form-select" [class.is-invalid]="champInvalide('experience')">
-        <option value="">Choisir…</option>
-        @for (e of EXPERIENCES; track e.valeur) { <option [value]="e.valeur">{{ e.libelle }}</option> }
+        <option value="">{{ 'Choisir…' | t }}</option>
+        @for (e of EXPERIENCES; track e.valeur) { <option [value]="e.valeur">{{ e.libelle | t }}</option> }
       </select>
-      @if (champInvalide('experience')) { <div class="invalid-feedback">Ce champ est requis.</div> }
+      @if (champInvalide('experience')) { <div class="invalid-feedback">{{ 'Ce champ est requis.' | t }}</div> }
     </div>
     }
     }
     <datalist id="liste-domaines">@for (d of DOMAINES; track d) { <option [value]="d"></option> }</datalist>
   </div>
 
-  <h5 class="section-form"><i class="ri-lightbulb-flash-line"></i> Compétences et disponibilité</h5>
+  <h5 class="section-form"><i class="ri-lightbulb-flash-line"></i> {{ 'Compétences et disponibilité' | t }}</h5>
   <div class="row g-3">
     <div class="col-12">
-      <label class="form-label" for="competence">Compétences <span class="aide">(Entrée ou virgule pour ajouter, 20 max)</span></label>
+      <label class="form-label" for="competence">{{ 'Compétences' | t }} <span class="aide">{{ '(Entrée ou virgule pour ajouter, 20 max)' | t }}</span></label>
       <div class="champ-tags form-control" (click)="champComp.focus()">
         @for (c of competences(); track c; let i = $index) {
         <span class="gs-tag">{{ c }}<button type="button" (click)="retirerCompetence(i)" [attr.aria-label]="'Retirer ' + c"><i class="ri-close-line"></i></button></span>
@@ -199,20 +199,20 @@
       </div>
     </div>
     <div class="col-md-6">
-      <label class="form-label" for="ville">Ville</label>
-      <input id="ville" type="text" formControlName="ville" class="form-control" placeholder="Ex : Dakar, Abidjan, Conakry…" maxlength="100" autocomplete="address-level2">
+      <label class="form-label" for="ville">{{ 'Ville' | t }}</label>
+      <input id="ville" type="text" formControlName="ville" class="form-control" [placeholder]="'Ex : Dakar, Abidjan, Conakry…' | t" maxlength="100" autocomplete="address-level2">
     </div>
     <div class="col-md-6">
-      <label class="form-label" for="disponibilite">Disponibilité</label>
+      <label class="form-label" for="disponibilite">{{ 'Disponibilité' | t }}</label>
       <input id="disponibilite" type="text" formControlName="disponibilite" class="form-control" list="liste-dispo" maxlength="100"
-        placeholder="Ex : Immédiate">
+        [placeholder]="'Ex : Immédiate' | t">
       <datalist id="liste-dispo">@for (d of disponibilites; track d) { <option [value]="d"></option> }</datalist>
     </div>
     <div class="col-12">
-      <label class="form-label" for="presentation">Présentation</label>
+      <label class="form-label" for="presentation">{{ 'Présentation' | t }}</label>
       <textarea id="presentation" rows="4" formControlName="presentation" class="form-control" [attr.maxlength]="PRESENTATION_MAX"
         [class.is-invalid]="champInvalide('presentation')"
-        placeholder="En quelques lignes : qui vous êtes, ce que vous savez faire, ce que vous recherchez."></textarea>
+        [placeholder]="'En quelques lignes : qui vous êtes, ce que vous savez faire, ce que vous recherchez.' | t"></textarea>
       <small class="aide d-block text-end">{{ profilForm.get('presentation')?.value?.length ?? 0 }} / {{ PRESENTATION_MAX }}</small>
     </div>
   </div>
@@ -220,9 +220,9 @@
   <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 mt-4 pt-3 border-top">
     <button type="submit" class="btn btn-primary px-4" [disabled]="enregistrement()">
       @if (enregistrement()) {
-      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Enregistrement…
+      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>{{ 'Enregistrement…' | t }}
       } @else {
-      <i class="ri-save-3-line me-1"></i> Enregistrer le profil
+      <i class="ri-save-3-line me-1"></i> {{ 'Enregistrer le profil' | t }}
       }
     </button>
   </div>

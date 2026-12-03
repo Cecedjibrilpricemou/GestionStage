@@ -1,4 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
+import { LANGUE } from '../../shared/preferences/langue';
+import { traduire } from '../../shared/preferences/traduction';
 
 export type TypeNotification = 'succes' | 'erreur' | 'avertissement' | 'info';
 
@@ -17,6 +19,7 @@ export interface Notification {
  */
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
+  private langue = inject(LANGUE);
   private compteur = 0;
   readonly notifications = signal<Notification[]>([]);
 
@@ -30,6 +33,8 @@ export class NotificationService {
   }
 
   private afficher(type: TypeNotification, message: string, dureeMs = 4500): void {
+    // Point 12 : messages du front et de l'API traduits s'ils figurent dans le dictionnaire
+    message = traduire(this.langue, message);
     // Évite d'empiler deux fois le même message (ex. plusieurs requêtes en 401)
     if (this.notifications().some((n) => n.message === message)) return;
 

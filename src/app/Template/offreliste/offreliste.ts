@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { OffreService } from '../../services/offre/offre-service';
@@ -16,7 +17,7 @@ import { LieuOffrePipe } from '../../shared/lieu-offre';
  */
 @Component({
   selector: 'app-offreliste',
-  imports: [DatePipe, Confirmation, LieuOffrePipe],
+  imports: [TPipe, DatePipe, Confirmation, LieuOffrePipe],
   templateUrl: './offreliste.html',
 })
 export class Offreliste implements OnInit {

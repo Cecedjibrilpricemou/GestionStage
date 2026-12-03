@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -18,7 +19,7 @@ import { infoStatutOffre } from '../../shared/statut-offre';
  */
 @Component({
   selector: 'app-entreprise-accueil',
-  imports: [RouterLink, DatePipe],
+  imports: [TPipe, RouterLink, DatePipe],
   templateUrl: './entreprise-accueil.html',
 })
 export class EntrepriseAccueil implements OnInit {

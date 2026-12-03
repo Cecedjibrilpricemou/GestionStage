@@ -1,11 +1,11 @@
 <!-- En-tête -->
-<h2 class="gs-titre-page">Bonjour{{ nomAffiche() ? ', ' + nomAffiche() : '' }} 👋</h2>
+<h2 class="gs-titre-page">{{ 'Bonjour' | t }}{{ nomAffiche() ? ', ' + nomAffiche() : '' }} 👋</h2>
 <div class="gs-trait"></div>
-<p class="gs-sous-titre">Suivez vos candidatures et découvrez les offres faites pour vous.</p>
+<p class="gs-sous-titre">{{ 'Suivez vos candidatures et découvrez les offres faites pour vous.' | t }}</p>
 
 @if (chargement()) {
 <div class="gs-carte p-5 text-center">
-  <span class="spinner-border text-primary" role="status" aria-label="Chargement"></span>
+  <span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span>
 </div>
 } @else {
 
@@ -14,10 +14,10 @@
 <div class="rappel-profil gs-carte d-flex flex-column flex-md-row align-items-md-center gap-3 p-3 mb-4">
   <i class="ri-user-settings-line"></i>
   <div class="flex-grow-1">
-    <strong>Complétez votre profil</strong>
-    <p class="mb-0 small">Les entreprises voient votre parcours, vos compétences et votre disponibilité quand vous postulez.</p>
+    <strong>{{ 'Complétez votre profil' | t }}</strong>
+    <p class="mb-0 small">{{ 'Les entreprises voient votre parcours, vos compétences et votre disponibilité quand vous postulez.' | t }}</p>
   </div>
-  <a routerLink="../profil" class="btn btn-primary">Compléter mon profil</a>
+  <a routerLink="../profil" class="btn btn-primary">{{ 'Compléter mon profil' | t }}</a>
 </div>
 }
 
@@ -26,10 +26,10 @@
 <div class="rappel-profil gs-carte d-flex flex-column flex-md-row align-items-md-center gap-3 p-3 mb-4">
   <i class="ri-file-text-line"></i>
   <div class="flex-grow-1">
-    <strong>Enregistrez votre CV</strong>
-    <p class="mb-0 small">Une seule fois : il sera joint automatiquement à vos candidatures.</p>
+    <strong>{{ 'Enregistrez votre CV' | t }}</strong>
+    <p class="mb-0 small">{{ 'Une seule fois : il sera joint automatiquement à vos candidatures.' | t }}</p>
   </div>
-  <a routerLink="../profil" class="btn btn-primary">Ajouter mon CV</a>
+  <a routerLink="../profil" class="btn btn-primary">{{ 'Ajouter mon CV' | t }}</a>
 </div>
 }
 
@@ -38,25 +38,25 @@
   <div class="col-6 col-xl-3">
     <div class="gs-carte stat p-3">
       <i class="ri-file-list-3-line icone total"></i>
-      <div><div class="valeur">{{ stats().total }}</div><div class="libelle">Candidatures</div></div>
+      <div><div class="valeur">{{ stats().total }}</div><div class="libelle">{{ 'Candidatures' | t }}</div></div>
     </div>
   </div>
   <div class="col-6 col-xl-3">
     <div class="gs-carte stat p-3">
       <i class="ri-time-line icone attente"></i>
-      <div><div class="valeur">{{ stats().en_attente }}</div><div class="libelle">En cours</div></div>
+      <div><div class="valeur">{{ stats().en_attente }}</div><div class="libelle">{{ 'En cours' | t }}</div></div>
     </div>
   </div>
   <div class="col-6 col-xl-3">
     <div class="gs-carte stat p-3">
       <i class="ri-checkbox-circle-line icone acceptee"></i>
-      <div><div class="valeur">{{ stats().acceptee }}</div><div class="libelle">Acceptées</div></div>
+      <div><div class="valeur">{{ stats().acceptee }}</div><div class="libelle">{{ 'Acceptées' | t }}</div></div>
     </div>
   </div>
   <div class="col-6 col-xl-3">
     <div class="gs-carte stat p-3">
       <i class="ri-close-circle-line icone refusee"></i>
-      <div><div class="valeur">{{ stats().refusee }}</div><div class="libelle">Non retenues</div></div>
+      <div><div class="valeur">{{ stats().refusee }}</div><div class="libelle">{{ 'Non retenues' | t }}</div></div>
     </div>
   </div>
 </div>
@@ -65,14 +65,14 @@
 @if (recommandations().length) {
 <section class="mb-4" aria-labelledby="titre-reco">
   <div class="d-flex justify-content-between align-items-center mb-3">
-    <h5 id="titre-reco" class="mb-0 text-primary fw-semibold"><i class="ri-sparkling-line me-1"></i> Offres pour vous</h5>
-    <a routerLink="/" fragment="stages" class="lien-voir">Toutes les offres <i class="ri-arrow-right-line"></i></a>
+    <h5 id="titre-reco" class="mb-0 text-primary fw-semibold"><i class="ri-sparkling-line me-1"></i> {{ 'Offres pour vous' | t }}</h5>
+    <a routerLink="/" fragment="stages" class="lien-voir">{{ 'Toutes les offres' | t }} <i class="ri-arrow-right-line"></i></a>
   </div>
   <div class="row g-3">
     @for (r of recommandations(); track r.offre.id) {
     <div class="col-md-6 col-xl-3">
       <a [routerLink]="['/offres', r.offre.id]" class="gs-carte carte-reco h-100">
-        <span [class]="infoTypeOffre(r.offre.type).badge + ' align-self-start'"><i [class]="infoTypeOffre(r.offre.type).icone"></i>{{ infoTypeOffre(r.offre.type).libelle }}</span>
+        <span [class]="infoTypeOffre(r.offre.type).badge + ' align-self-start'"><i [class]="infoTypeOffre(r.offre.type).icone"></i>{{ infoTypeOffre(r.offre.type).libelle | t }}</span>
         <strong class="titre">{{ r.offre.titre }}</strong>
         <span class="meta">{{ r.offre.entreprise_nom }} · {{ r.offre | lieuOffre }}</span>
         @if (r.raisons.length) {
@@ -84,16 +84,16 @@
   </div>
 </section>
 } @else if (!profil()?.domaine && !profil()?.competences?.length) {
-<p class="astuce mb-4"><i class="ri-lightbulb-flash-line"></i> Ajoutez votre domaine et vos compétences dans
-  <a routerLink="../profil">votre profil</a> pour recevoir des recommandations d'offres.</p>
+<p class="astuce mb-4"><i class="ri-lightbulb-flash-line"></i> {{ 'Ajoutez votre domaine et vos compétences dans' | t }}
+  <a routerLink="../profil">{{ 'votre profil' | t }}</a> {{ 'pour recevoir des recommandations d\'offres.' | t }}</p>
 }
 
 <!-- Point 1 : invitation à recevoir les nouvelles offres par email -->
 @if (alertesEmail() === false) {
 <div class="astuce alerte-offres mb-4">
-  <span><i class="ri-mail-star-line"></i> Recevez par email, chaque matin, les nouvelles offres qui correspondent à votre profil.</span>
+  <span><i class="ri-mail-star-line"></i> {{ 'Recevez par email, chaque matin, les nouvelles offres qui correspondent à votre profil.' | t }}</span>
   <button type="button" class="btn btn-sm btn-primary" (click)="activerAlertes()" [disabled]="activationAlertes()">
-    @if (activationAlertes()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } Activer les alertes
+    @if (activationAlertes()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } {{ 'Activer les alertes' | t }}
   </button>
 </div>
 }
@@ -103,17 +103,17 @@
   <div class="col-lg-8">
     <div class="gs-carte p-3 p-md-4 h-100">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="mb-0 text-primary fw-semibold">Dernières candidatures</h5>
+        <h5 class="mb-0 text-primary fw-semibold">{{ 'Dernières candidatures' | t }}</h5>
         @if (stats().total > 0) {
-        <a routerLink="../candidature" class="lien-voir">Tout voir <i class="ri-arrow-right-line"></i></a>
+        <a routerLink="../candidature" class="lien-voir">{{ 'Tout voir' | t }} <i class="ri-arrow-right-line"></i></a>
         }
       </div>
 
       @if (recentes().length === 0) {
       <div class="gs-vide">
         <i class="ri-send-plane-line"></i>
-        <p class="mb-3">Vous n'avez encore postulé à aucune offre.</p>
-        <a routerLink="/" fragment="stages" class="btn btn-success">Découvrir les offres</a>
+        <p class="mb-3">{{ 'Vous n\'avez encore postulé à aucune offre.' | t }}</p>
+        <a routerLink="/" fragment="stages" class="btn btn-success">{{ 'Découvrir les offres' | t }}</a>
       </div>
       } @else {
       <ul class="liste-candidatures">
@@ -122,11 +122,11 @@
           <div class="overflow-hidden">
             <div class="titre text-truncate">{{ c.offre?.titre ?? 'Offre supprimée' }}</div>
             <div class="meta">
-              {{ c.offre?.entreprise?.nom_entreprise ?? '—' }} · postulé le {{ c.created_at | date: 'dd/MM/yyyy' }}
+              {{ c.offre?.entreprise?.nom_entreprise ?? '—' }} {{ '· postulé le' | t }} {{ c.created_at | date: 'dd/MM/yyyy' }}
             </div>
           </div>
           <span [class]="infoStatut(c.status).badge">
-            <i [class]="infoStatut(c.status).icone"></i>{{ infoStatut(c.status).libelleCandidat }}
+            <i [class]="infoStatut(c.status).icone"></i>{{ infoStatut(c.status).libelleCandidat | t }}
           </span>
         </li>
         }
@@ -138,18 +138,18 @@
   <!-- Résumé du profil -->
   <div class="col-lg-4">
     <div class="gs-carte p-3 p-md-4 h-100">
-      <h5 class="text-primary fw-semibold mb-3">Mon profil</h5>
+      <h5 class="text-primary fw-semibold mb-3">{{ 'Mon profil' | t }}</h5>
       <dl class="profil mb-3">
-        <dt>Email</dt><dd>{{ session()?.email }}</dd>
-        <dt>Profil</dt><dd>{{ libelleTypeProfil(profil()?.type_profil) }}@if (profil()?.ville) { · {{ profil()?.ville }} }</dd>
+        <dt>{{ 'Email' | t }}</dt><dd>{{ session()?.email }}</dd>
+        <dt>{{ 'Profil' | t }}</dt><dd>{{ libelleTypeProfil(profil()?.type_profil) }}@if (profil()?.ville) { · {{ profil()?.ville }} }</dd>
         @if (profil()?.type_profil !== 'professionnel') {
-        <dt>Formation</dt><dd>{{ formation() || 'Non renseignée' }}</dd>
+        <dt>{{ 'Formation' | t }}</dt><dd>{{ formation() || 'Non renseignée' }}</dd>
         }
-        <dt>Compétences</dt><dd>{{ profil()?.competences?.length ? profil()!.competences!.join(', ') : 'Non renseignées' }}</dd>
-        <dt>CV</dt><dd>@if (profil()?.a_un_cv) { <span class="text-success"><i class="ri-checkbox-circle-line"></i> Enregistré</span> } @else { Non enregistré }</dd>
+        <dt>{{ 'Compétences' | t }}</dt><dd>{{ profil()?.competences?.length ? profil()!.competences!.join(', ') : 'Non renseignées' }}</dd>
+        <dt>{{ 'CV' | t }}</dt><dd>@if (profil()?.a_un_cv) { <span class="text-success"><i class="ri-checkbox-circle-line"></i> {{ 'Enregistré' | t }}</span> } @else { {{ 'Non enregistré' | t }} }</dd>
       </dl>
       <a routerLink="../profil" class="btn btn-outline-primary w-100">
-        <i class="ri-edit-line me-1"></i> Modifier mon profil
+        <i class="ri-edit-line me-1"></i> {{ 'Modifier mon profil' | t }}
       </a>
     </div>
   </div>

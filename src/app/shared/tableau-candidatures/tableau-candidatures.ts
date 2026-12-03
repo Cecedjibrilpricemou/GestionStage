@@ -1,3 +1,4 @@
+import { TPipe } from '../preferences/traduction';
 import { Component, computed, inject, input, model, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
@@ -29,7 +30,7 @@ type Decision = 'entretien' | 'acceptee' | 'refusee';
  */
 @Component({
   selector: 'app-tableau-candidatures',
-  imports: [DatePipe, FormsModule, RouterLink],
+  imports: [TPipe, DatePipe, FormsModule, RouterLink],
   templateUrl: './tableau-candidatures.html',
 })
 export class TableauCandidatures {
