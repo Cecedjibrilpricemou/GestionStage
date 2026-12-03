@@ -492,4 +492,7 @@ export const EN: Record<string, string> = {
   "Réponse de l'entreprise": "Company's reply",
   "Stagiaire": "Intern",
   "Salarié": "Employee",
+  "Impact": "Impact",
+  "Pays du siège": "Head office country",
+  "Indiquez le pays du siège.": "Please state the head office country.",
 };

@@ -27,6 +27,7 @@ export interface EntrepriseKyc {
   forme_juridique: string | null;
   secteur_activite: string;
   localisation: string;
+  pays: string | null;
   adresse_siege: string | null;
   site_web: string | null;
   contact: string;
@@ -72,6 +73,7 @@ export interface InscriptionEntreprise {
   forme_juridique: string;
   secteur_activite: string;
   localisation: string;
+  pays: string;
   adresse_siege: string;
   site_web: string | null;
   contact: string;
@@ -109,7 +111,7 @@ export function identifiantsRequis(forme: string | null | undefined): { rccm: bo
 /** Libellés lisibles des champs (messages "champs manquants"). */
 export const LIBELLES_CHAMPS: Record<string, string> = {
   nom_entreprise: "Nom de l'entreprise", forme_juridique: 'Forme juridique', secteur_activite: "Secteur d'activité",
-  localisation: 'Ville', adresse_siege: 'Adresse du siège', contact: 'Téléphone', rccm: 'Numéro RCCM', nif: 'NIF',
+  localisation: 'Ville', pays: 'Pays', adresse_siege: 'Adresse du siège', contact: 'Téléphone', rccm: 'Numéro RCCM', nif: 'NIF',
   numero_agrement: "Numéro d'agrément", resp_prenom: 'Prénom du responsable', resp_nom: 'Nom du responsable',
   resp_fonction: 'Fonction du responsable', resp_email: 'Email du responsable', resp_telephone: 'Téléphone du responsable',
 };

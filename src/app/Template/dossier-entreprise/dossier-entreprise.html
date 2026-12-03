@@ -116,7 +116,7 @@
         @if (d.entreprise.nif) { <div><dt>NIF</dt><dd>{{ d.entreprise.nif }}</dd></div> }
         @if (d.entreprise.numero_agrement) { <div><dt>Agrément</dt><dd>{{ d.entreprise.numero_agrement }}</dd></div> }
         <div><dt>Secteur</dt><dd>{{ d.entreprise.secteur_activite }}</dd></div>
-        <div><dt>Siège</dt><dd>{{ d.entreprise.adresse_siege || '—' }}, {{ d.entreprise.localisation }}</dd></div>
+        <div><dt>Siège</dt><dd>{{ d.entreprise.adresse_siege || '—' }}, {{ d.entreprise.localisation }}@if (d.entreprise.pays) { ({{ d.entreprise.pays }}) }</dd></div>
         <div><dt>Téléphone</dt><dd>{{ d.entreprise.contact }}</dd></div>
         <div><dt>Site web</dt><dd>{{ d.entreprise.site_web || '—' }}</dd></div>
         <div><dt>Responsable</dt><dd>{{ d.entreprise.resp_prenom }} {{ d.entreprise.resp_nom }} — {{ d.entreprise.resp_fonction }}
@@ -166,6 +166,13 @@
           <div class="col-md-4">
             <label class="form-label" for="k-ville">Ville <span class="text-danger">*</span></label>
             <input id="k-ville" class="form-control" formControlName="localisation" [class.is-invalid]="invalide('localisation')">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="k-pays">Pays du siège <span class="text-danger">*</span></label>
+            <select id="k-pays" class="form-select" formControlName="pays" [class.is-invalid]="invalide('pays')">
+              <option value="" disabled>Choisir…</option>
+              @for (p of PAYS; track p) { <option [value]="p">{{ p }}</option> }
+            </select>
           </div>
           <div class="col-md-6">
             <label class="form-label" for="k-tel">Téléphone <span class="text-danger">*</span></label>

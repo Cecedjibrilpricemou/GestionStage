@@ -107,6 +107,17 @@
         </div>
         @if (invalide('entreprise', 'adresse_siege')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Obligatoire.' | t }}</div> }
       </div>
+      <div class="auth-champ">
+        <label for="pays">{{ 'Pays du siège' | t }}</label>
+        <div class="auth-saisie" [class.invalide]="invalide('entreprise', 'pays')">
+          <i class="ri-earth-line" aria-hidden="true"></i>
+          <select id="pays" formControlName="pays" autocomplete="country-name">
+            <option value="" disabled>{{ 'Choisir…' | t }}</option>
+            @for (p of PAYS; track p) { <option [value]="p">{{ p }}</option> }
+          </select>
+        </div>
+        @if (invalide('entreprise', 'pays')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Indiquez le pays du siège.' | t }}</div> }
+      </div>
       <div class="row g-3 mb-3">
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
