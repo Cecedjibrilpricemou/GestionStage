@@ -11,7 +11,7 @@
   </ol>
 
   @if (erreur()) {
-  <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() }}</span></div>
+  <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() | t }}</span></div>
   }
 
   <form [formGroup]="formulaire" (ngSubmit)="onsubmit()" novalidate [class]="'profil-' + type()">
@@ -314,7 +314,7 @@
         @if (envoiEnCours()) {
         <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Création du compte…' | t }}
         } @else if (etape() < 2) {
-        Suivant <i class="ri-arrow-right-line"></i>
+        {{ 'Suivant' | t }} <i class="ri-arrow-right-line"></i>
         } @else {
         {{ profil().bouton }} <i class="ri-arrow-right-line"></i>
         }

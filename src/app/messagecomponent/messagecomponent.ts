@@ -1,3 +1,4 @@
+import { TPipe } from '../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Messagesservice } from '../services/message/messagesservice';
@@ -9,7 +10,7 @@ import { MessageModel } from '../models/message-model/message-model';
  */
 @Component({
   selector: 'app-messagecomponent',
-  imports: [DatePipe],
+  imports: [TPipe, DatePipe],
   templateUrl: './messagecomponent.html',
 })
 export class Messagecomponent implements OnInit {

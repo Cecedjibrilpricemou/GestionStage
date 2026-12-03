@@ -6,56 +6,56 @@
       <div class="col-lg-8 col-xl-7">
 
         @if (chargementOffre()) {
-        <div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+        <div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
         } @else if (!offre()) {
         <!-- Offre introuvable -->
         <div class="gs-carte gs-vide">
           <i class="ri-file-search-line"></i>
-          <p class="mb-3">Cette offre n'existe pas ou a été retirée.</p>
-          <a routerLink="/" fragment="stages" class="btn btn-primary">Voir les offres disponibles</a>
+          <p class="mb-3">{{ 'Cette offre n\'existe pas ou a été retirée.' | t }}</p>
+          <a routerLink="/" fragment="stages" class="btn btn-primary">{{ 'Voir les offres disponibles' | t }}</a>
         </div>
         } @else {
 
         <!-- Résumé de l'offre -->
         <section class="resume-offre mb-4">
-          <span class="etiquette"><i [class]="infoTypeOffre(offre()!.type).icone + ' me-1'"></i>{{ infoTypeOffre(offre()!.type).libelle }}</span>
+          <span class="etiquette"><i [class]="infoTypeOffre(offre()!.type).icone + ' me-1'"></i>{{ infoTypeOffre(offre()!.type).libelle | t }}</span>
           <h1 class="h3 mb-2">{{ offre()!.titre }}</h1>
           <ul class="infos">
             <li><i class="ri-building-line"></i> {{ offre()!.entreprise_nom || offre()!.entreprise.nom_entreprise }}</li>
             <li><i class="ri-map-pin-line"></i> {{ offre() | lieuOffre }}</li>
             <li><i class="ri-time-line"></i> {{ offre()!.duree }}</li>
             @if (offre()!.date_debut) {
-            <li><i class="ri-calendar-line"></i> Début le {{ offre()!.date_debut | date: 'dd/MM/yyyy' }}</li>
+            <li><i class="ri-calendar-line"></i> {{ 'Début le' | t }} {{ offre()!.date_debut | date: 'dd/MM/yyyy' }}</li>
             }
           </ul>
-          <a [routerLink]="['/offres', offre()!.id]" class="lien-detail">Relire l'offre complète <i class="ri-arrow-right-line"></i></a>
+          <a [routerLink]="['/offres', offre()!.id]" class="lien-detail">{{ 'Relire l\'offre complète' | t }} <i class="ri-arrow-right-line"></i></a>
         </section>
 
         @if (offre()!.statut === 'expire') {
         <!-- Offre expirée : formulaire masqué (l'API refuserait aussi) -->
         <div class="gs-carte gs-vide">
           <i class="ri-calendar-close-line" style="color: var(--gs-avertissement)"></i>
-          <p class="mb-3">Cette offre est expirée, les candidatures sont closes.</p>
-          <a routerLink="/" fragment="stages" class="btn btn-primary">Voir d'autres offres</a>
+          <p class="mb-3">{{ 'Cette offre est expirée, les candidatures sont closes.' | t }}</p>
+          <a routerLink="/" fragment="stages" class="btn btn-primary">{{ 'Voir d\'autres offres' | t }}</a>
         </div>
         } @else {
 
         <!-- Formulaire -->
         <form class="gs-carte p-3 p-md-4" [formGroup]="formulaire" (ngSubmit)="postuler()" novalidate>
-          <h2 class="h5 text-primary fw-semibold mb-1">Votre candidature</h2>
-          <p class="aide mb-4">Vous postulez avec votre compte. Les deux éléments sont obligatoires.</p>
+          <h2 class="h5 text-primary fw-semibold mb-1">{{ 'Votre candidature' | t }}</h2>
+          <p class="aide mb-4">{{ 'Vous postulez avec votre compte. Les deux éléments sont obligatoires.' | t }}</p>
 
           <!-- Lettre de motivation -->
           <div class="mb-4">
-            <label for="lettre" class="form-label fw-semibold">Lettre de motivation <span class="text-danger">*</span></label>
+            <label for="lettre" class="form-label fw-semibold">{{ 'Lettre de motivation' | t }} <span class="text-danger">*</span></label>
             <textarea id="lettre" class="form-control" rows="8" formControlName="lettre_motivation"
               [class.is-invalid]="lettre.touched && lettre.invalid"
-              placeholder="Présentez-vous et expliquez pourquoi cette offre vous intéresse…"
+              [placeholder]="'Présentez-vous et expliquez pourquoi cette offre vous intéresse…' | t"
               [attr.maxlength]="LETTRE_MAX" aria-describedby="aide-lettre"></textarea>
             <div class="d-flex justify-content-between mt-1" id="aide-lettre">
               <small class="text-danger">
-                @if (lettre.touched && lettre.hasError('required')) { La lettre de motivation est obligatoire. }
-                @else if (lettre.touched && lettre.hasError('minlength')) { Minimum {{ LETTRE_MIN }} caractères. }
+                @if (lettre.touched && lettre.hasError('required')) { {{ 'La lettre de motivation est obligatoire.' | t }} }
+                @else if (lettre.touched && lettre.hasError('minlength')) { {{ 'Minimum' | t }} {{ LETTRE_MIN }} {{ 'caractères.' | t }} }
               </small>
               <small class="compteur" [class.alerte]="lettre.value.length > LETTRE_MAX - 200">
                 {{ lettre.value.length }} / {{ LETTRE_MAX }}
@@ -65,15 +65,15 @@
 
           <!-- CV : zone de dépôt PDF -->
           <div class="mb-4">
-            <span class="form-label fw-semibold d-block">CV (PDF, 2 Mo max) <span class="text-danger">*</span></span>
+            <span class="form-label fw-semibold d-block">{{ 'CV (PDF, 2 Mo max)' | t }} <span class="text-danger">*</span></span>
 
             <!-- Priorité 2 : CV enregistré dans le profil -->
             @if (aUnCvProfil()) {
-            <div class="gs-choix mb-2" role="radiogroup" aria-label="Choix du CV">
+            <div class="gs-choix mb-2" role="radiogroup" [aria-label]="'Choix du CV' | t">
               <input type="radio" id="cv-profil" name="choix-cv" [checked]="utiliserCvProfil()" (change)="utiliserCvProfil.set(true); erreurCv.set(null)">
-              <label for="cv-profil"><i class="ri-file-text-line"></i>Mon CV enregistré</label>
+              <label for="cv-profil"><i class="ri-file-text-line"></i>{{ 'Mon CV enregistré' | t }}</label>
               <input type="radio" id="cv-autre" name="choix-cv" [checked]="!utiliserCvProfil()" (change)="utiliserCvProfil.set(false)">
-              <label for="cv-autre"><i class="ri-upload-cloud-2-line"></i>Un autre fichier</label>
+              <label for="cv-autre"><i class="ri-upload-cloud-2-line"></i>{{ 'Un autre fichier' | t }}</label>
             </div>
             }
 
@@ -81,8 +81,8 @@
             <div class="fichier">
               <i class="ri-file-text-line"></i>
               <div class="flex-grow-1">
-                <div class="nom">CV de votre profil</div>
-                <small>Joint automatiquement. <a routerLink="/dashboardetudiant/profil">Le modifier</a></small>
+                <div class="nom">{{ 'CV de votre profil' | t }}</div>
+                <small>{{ 'Joint automatiquement.' | t }} <a routerLink="/dashboardetudiant/profil">{{ 'Le modifier' | t }}</a></small>
               </div>
             </div>
             } @else {
@@ -93,7 +93,7 @@
                 <div class="nom text-truncate">{{ f.name }}</div>
                 <small>{{ tailleLisible(f.size) }}</small>
               </div>
-              <button type="button" class="btn-retirer" (click)="retirerFichier()" aria-label="Retirer le fichier">
+              <button type="button" class="btn-retirer" (click)="retirerFichier()" [aria-label]="'Retirer le fichier' | t">
                 <i class="ri-close-line"></i>
               </button>
             </div>
@@ -102,14 +102,14 @@
               (dragover)="onSurvol($event, true)" (dragleave)="onSurvol($event, false)" (drop)="onDepot($event)">
               <input type="file" accept="application/pdf,.pdf" class="visually-hidden" (change)="onFichierChoisi($event)">
               <i class="ri-upload-cloud-2-line"></i>
-              <span><strong>Cliquez pour choisir</strong> ou glissez votre CV ici</span>
-              <small>Format PDF uniquement</small>
+              <span><strong>{{ 'Cliquez pour choisir' | t }}</strong> {{ 'ou glissez votre CV ici' | t }}</span>
+              <small>{{ 'Format PDF uniquement' | t }}</small>
             </label>
             }
             @if (!aUnCvProfil()) {
             <div class="form-check mt-2">
               <input class="form-check-input" type="checkbox" id="garder-cv" [checked]="garderDansProfil()" (change)="garderDansProfil.set($any($event.target).checked)">
-              <label class="form-check-label small" for="garder-cv">Enregistrer ce CV dans mon profil pour mes prochaines candidatures</label>
+              <label class="form-check-label small" for="garder-cv">{{ 'Enregistrer ce CV dans mon profil pour mes prochaines candidatures' | t }}</label>
             </div>
             }
             }
@@ -124,7 +124,7 @@
             <i class="ri-error-warning-line"></i>
             <span>{{ erreurEnvoi() }}
               @if (dejaPostule()) {
-              <a routerLink="/dashboardetudiant/candidature" class="fw-semibold">Voir mes candidatures</a>
+              <a routerLink="/dashboardetudiant/candidature" class="fw-semibold">{{ 'Voir mes candidatures' | t }}</a>
               }
             </span>
           </div>
@@ -132,9 +132,9 @@
 
           <button type="submit" class="btn btn-success btn-lg w-100 fw-semibold" [disabled]="envoiEnCours()">
             @if (envoiEnCours()) {
-            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Envoi en cours…
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>{{ 'Envoi en cours…' | t }}
             } @else {
-            <i class="ri-send-plane-fill me-1"></i> Envoyer ma candidature
+            <i class="ri-send-plane-fill me-1"></i> {{ 'Envoyer ma candidature' | t }}
             }
           </button>
         </form>

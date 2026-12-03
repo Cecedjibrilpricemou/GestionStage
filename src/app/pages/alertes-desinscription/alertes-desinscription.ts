@@ -25,13 +25,13 @@ import { OffreService } from '../../services/offre/offre-service';
               <a routerLink="/connexion" class="btn btn-primary">{{ 'Se connecter' | t }}</a>
             }
             @case ('fait') {
-              <p class="mb-3" role="status">{{ message() }}</p>
+              <p class="mb-3" role="status">{{ message() | t }}</p>
               <a routerLink="/" class="btn btn-light border">{{ 'Voir les offres' | t }}</a>
             }
             @default {
               <p class="mb-3">{{ 'Vous ne recevrez plus d\\'email lorsque de nouvelles offres correspondent à votre profil.' | t }}</p>
               @if (etat() === 'erreur') {
-                <p class="text-danger small" role="alert">{{ message() }}</p>
+                <p class="text-danger small" role="alert">{{ message() | t }}</p>
               }
               <button type="button" class="btn btn-primary" (click)="confirmer()" [disabled]="etat() === 'envoi'">
                 @if (etat() === 'envoi') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }

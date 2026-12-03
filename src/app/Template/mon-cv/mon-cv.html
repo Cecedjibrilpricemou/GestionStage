@@ -1,14 +1,14 @@
-<h2 class="gs-titre-page">Mon CV</h2>
+<h2 class="gs-titre-page">{{ 'Mon CV' | t }}</h2>
 <div class="gs-trait"></div>
-<p class="gs-sous-titre">Complétez votre parcours : votre CV se met en page tout seul, prêt à envoyer aux entreprises.</p>
+<p class="gs-sous-titre">{{ 'Complétez votre parcours : votre CV se met en page tout seul, prêt à envoyer aux entreprises.' | t }}</p>
 
 @if (chargement()) {
-<div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+<div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
 } @else if (sansProfil() || !etat()) {
 <div class="gs-carte gs-vide">
   <i class="ri-user-3-line"></i>
-  <p class="mb-3">Commencez par remplir votre profil : votre nom, votre contact et vos compétences apparaissent en haut du CV.</p>
-  <a routerLink="../profil" class="btn btn-primary">Compléter mon profil</a>
+  <p class="mb-3">{{ 'Commencez par remplir votre profil : votre nom, votre contact et vos compétences apparaissent en haut du CV.' | t }}</p>
+  <a routerLink="../profil" class="btn btn-primary">{{ 'Compléter mon profil' | t }}</a>
 </div>
 } @else {
 
@@ -17,32 +17,32 @@
   <div class="etat-cv">
     @if (etat()!.cv_genere_le) {
     <i class="ri-checkbox-circle-fill text-success"></i>
-    <span>CV utilisé pour vos candidatures depuis le {{ etat()!.cv_genere_le | date: 'd MMM y à HH:mm' }}</span>
+    <span>{{ 'CV utilisé pour vos candidatures depuis le' | t }} {{ etat()!.cv_genere_le | date: 'd MMM y à HH:mm' }}</span>
     } @else if (etat()!.a_un_cv) {
-    <i class="ri-file-pdf-2-line"></i><span>Vos candidatures utilisent le CV que vous avez envoyé.</span>
+    <i class="ri-file-pdf-2-line"></i><span>{{ 'Vos candidatures utilisent le CV que vous avez envoyé.' | t }}</span>
     } @else {
-    <i class="ri-information-line"></i><span>Aucun CV n'est encore proposé à vos candidatures.</span>
+    <i class="ri-information-line"></i><span>{{ 'Aucun CV n\'est encore proposé à vos candidatures.' | t }}</span>
     }
   </div>
   <div class="d-flex flex-wrap gap-2">
     <button type="button" class="btn btn-light border btn-sm" (click)="enregistrer()" [disabled]="enregistrement() || form.pristine">
       @if (enregistrement() && !telechargement() && !utilisation()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
-      <i class="ri-save-3-line me-1"></i>Enregistrer
+      <i class="ri-save-3-line me-1"></i>{{ 'Enregistrer' | t }}
     </button>
     <button type="button" class="btn btn-outline-primary btn-sm" (click)="telecharger()" [disabled]="telechargement() || !etat()!.identite_complete">
       @if (telechargement()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i class="ri-download-2-line me-1"></i> }
-      Télécharger le PDF
+      {{ 'Télécharger le PDF' | t }}
     </button>
     <button type="button" class="btn btn-primary btn-sm" (click)="demanderUtilisation()" [disabled]="utilisation() || !etat()!.identite_complete">
       @if (utilisation()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i class="ri-send-plane-line me-1"></i> }
-      Utiliser pour mes candidatures
+      {{ 'Utiliser pour mes candidatures' | t }}
     </button>
   </div>
 </div>
 
 @if (!etat()!.identite_complete) {
 <p class="alerte-identite mb-3"><i class="ri-error-warning-line"></i>
-  Renseignez votre nom et votre prénom dans <a routerLink="../profil">Mon profil</a> pour créer le PDF.</p>
+  {{ 'Renseignez votre nom et votre prénom dans' | t }} <a routerLink="../profil">{{ 'Mon profil' | t }}</a> {{ 'pour créer le PDF.' | t }}</p>
 }
 
 <div class="row g-3 align-items-start">
@@ -50,164 +50,164 @@
   <form class="col-lg-7" [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
 
     <section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-modele">
-      <h5 class="section-form" id="titre-modele"><i class="ri-palette-line"></i> Modèle</h5>
+      <h5 class="section-form" id="titre-modele"><i class="ri-palette-line"></i> {{ 'Modèle' | t }}</h5>
       <div class="gs-choix" role="radiogroup" aria-labelledby="titre-modele">
         @for (m of MODELES; track m.valeur) {
         <input type="radio" [id]="'modele-' + m.valeur" formControlName="cv_modele" [value]="m.valeur">
-        <label [for]="'modele-' + m.valeur" [title]="m.aide"><i [class]="m.icone"></i>{{ m.libelle }}</label>
+        <label [for]="'modele-' + m.valeur" [title]="m.aide"><i [class]="m.icone"></i>{{ m.libelle | t }}</label>
         }
       </div>
-      <p class="aide mt-2 mb-0"><i class="ri-user-3-line"></i> Nom, contact, compétences, présentation et disponibilité viennent de
-        <a routerLink="../profil">Mon profil</a>. Votre genre et votre date de naissance n'apparaissent jamais sur le CV.</p>
+      <p class="aide mt-2 mb-0"><i class="ri-user-3-line"></i> {{ 'Nom, contact, compétences, présentation et disponibilité viennent de' | t }}
+        <a routerLink="../profil">{{ 'Mon profil' | t }}</a>{{ '. Votre genre et votre date de naissance n\'apparaissent jamais sur le CV.' | t }}</p>
     </section>
 
     <!-- Expériences -->
     <section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-exp" formArrayName="experiences">
-      <h5 class="section-form" id="titre-exp"><i class="ri-briefcase-4-line"></i> Expériences
-        <span class="facultatif">stages, emplois, missions, bénévolat</span></h5>
+      <h5 class="section-form" id="titre-exp"><i class="ri-briefcase-4-line"></i> {{ 'Expériences' | t }}
+        <span class="facultatif">{{ 'stages, emplois, missions, bénévolat' | t }}</span></h5>
       @for (g of experiences.controls; track g; let i = $index, premier = $first, dernier = $last) {
       <fieldset class="element" [formGroupName]="i">
-        <legend class="visually-hidden">Expérience {{ i + 1 }}</legend>
+        <legend class="visually-hidden">{{ 'Expérience' | t }} {{ i + 1 }}</legend>
         <div class="outils">
-          <button type="button" class="btn btn-sm btn-light" (click)="deplacer(experiences, i, -1)" [disabled]="premier" aria-label="Monter"><i class="ri-arrow-up-line"></i></button>
-          <button type="button" class="btn btn-sm btn-light" (click)="deplacer(experiences, i, 1)" [disabled]="dernier" aria-label="Descendre"><i class="ri-arrow-down-line"></i></button>
-          <button type="button" class="btn btn-sm btn-light text-danger" (click)="retirer(experiences, i)" aria-label="Retirer cette expérience"><i class="ri-delete-bin-line"></i></button>
+          <button type="button" class="btn btn-sm btn-light" (click)="deplacer(experiences, i, -1)" [disabled]="premier" [aria-label]="'Monter' | t"><i class="ri-arrow-up-line"></i></button>
+          <button type="button" class="btn btn-sm btn-light" (click)="deplacer(experiences, i, 1)" [disabled]="dernier" [aria-label]="'Descendre' | t"><i class="ri-arrow-down-line"></i></button>
+          <button type="button" class="btn btn-sm btn-light text-danger" (click)="retirer(experiences, i)" [aria-label]="'Retirer cette expérience' | t"><i class="ri-delete-bin-line"></i></button>
         </div>
         <div class="row g-2">
           <div class="col-md-6">
-            <label class="form-label" [for]="'exp-poste-' + i">Poste *</label>
-            <input class="form-control" [id]="'exp-poste-' + i" formControlName="poste" placeholder="Stagiaire développeur" [class.is-invalid]="invalide(g, 'poste')">
+            <label class="form-label" [for]="'exp-poste-' + i">{{ 'Poste *' | t }}</label>
+            <input class="form-control" [id]="'exp-poste-' + i" formControlName="poste" [placeholder]="'Stagiaire développeur' | t" [class.is-invalid]="invalide(g, 'poste')">
           </div>
           <div class="col-md-6">
-            <label class="form-label" [for]="'exp-struct-' + i">Entreprise / organisation *</label>
+            <label class="form-label" [for]="'exp-struct-' + i">{{ 'Entreprise / organisation *' | t }}</label>
             <input class="form-control" [id]="'exp-struct-' + i" formControlName="structure" [class.is-invalid]="invalide(g, 'structure')">
           </div>
           <div class="col-md-4">
-            <label class="form-label" [for]="'exp-lieu-' + i">Ville</label>
+            <label class="form-label" [for]="'exp-lieu-' + i">{{ 'Ville' | t }}</label>
             <input class="form-control" [id]="'exp-lieu-' + i" formControlName="lieu">
           </div>
           <div class="col-6 col-md-4">
-            <label class="form-label" [for]="'exp-debut-' + i">Début *</label>
+            <label class="form-label" [for]="'exp-debut-' + i">{{ 'Début *' | t }}</label>
             <input type="month" class="form-control" [id]="'exp-debut-' + i" formControlName="debut" [class.is-invalid]="invalide(g, 'debut')">
           </div>
           <div class="col-6 col-md-4">
-            <label class="form-label" [for]="'exp-fin-' + i">Fin</label>
+            <label class="form-label" [for]="'exp-fin-' + i">{{ 'Fin' | t }}</label>
             <input type="month" class="form-control" [id]="'exp-fin-' + i" formControlName="fin" [class.is-invalid]="invalide(g, 'fin')">
           </div>
           <div class="col-12">
             <div class="form-check">
               <input class="form-check-input" type="checkbox" [id]="'exp-actuel-' + i" formControlName="en_cours">
-              <label class="form-check-label" [for]="'exp-actuel-' + i">J'occupe ce poste actuellement</label>
+              <label class="form-check-label" [for]="'exp-actuel-' + i">{{ 'J\'occupe ce poste actuellement' | t }}</label>
             </div>
           </div>
           <div class="col-12">
-            <label class="form-label" [for]="'exp-desc-' + i">Missions et résultats</label>
+            <label class="form-label" [for]="'exp-desc-' + i">{{ 'Missions et résultats' | t }}</label>
             <textarea class="form-control" rows="3" [id]="'exp-desc-' + i" formControlName="description" maxlength="1000"
-              placeholder="Une ligne par mission : ce que vous avez fait, avec quel résultat."></textarea>
+              [placeholder]="'Une ligne par mission : ce que vous avez fait, avec quel résultat.' | t"></textarea>
           </div>
         </div>
       </fieldset>
       } @empty {
-      <p class="aide">Même un stage court, un projet associatif ou un job d'été compte.</p>
+      <p class="aide">{{ 'Même un stage court, un projet associatif ou un job d\'été compte.' | t }}</p>
       }
       @if (experiences.length < 15) {
-      <button type="button" class="btn btn-light border btn-sm" (click)="ajouterExperience()"><i class="ri-add-line me-1"></i>Ajouter une expérience</button>
+      <button type="button" class="btn btn-light border btn-sm" (click)="ajouterExperience()"><i class="ri-add-line me-1"></i>{{ 'Ajouter une expérience' | t }}</button>
       }
     </section>
 
     <!-- Formations -->
     <section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-form" formArrayName="formations">
-      <h5 class="section-form" id="titre-form"><i class="ri-graduation-cap-line"></i> Formation</h5>
+      <h5 class="section-form" id="titre-form"><i class="ri-graduation-cap-line"></i> {{ 'Formation' | t }}</h5>
       @for (g of formations.controls; track g; let i = $index, premier = $first, dernier = $last) {
       <fieldset class="element" [formGroupName]="i">
-        <legend class="visually-hidden">Formation {{ i + 1 }}</legend>
+        <legend class="visually-hidden">{{ 'Formation' | t }} {{ i + 1 }}</legend>
         <div class="outils">
-          <button type="button" class="btn btn-sm btn-light" (click)="deplacer(formations, i, -1)" [disabled]="premier" aria-label="Monter"><i class="ri-arrow-up-line"></i></button>
-          <button type="button" class="btn btn-sm btn-light" (click)="deplacer(formations, i, 1)" [disabled]="dernier" aria-label="Descendre"><i class="ri-arrow-down-line"></i></button>
-          <button type="button" class="btn btn-sm btn-light text-danger" (click)="retirer(formations, i)" aria-label="Retirer cette formation"><i class="ri-delete-bin-line"></i></button>
+          <button type="button" class="btn btn-sm btn-light" (click)="deplacer(formations, i, -1)" [disabled]="premier" [aria-label]="'Monter' | t"><i class="ri-arrow-up-line"></i></button>
+          <button type="button" class="btn btn-sm btn-light" (click)="deplacer(formations, i, 1)" [disabled]="dernier" [aria-label]="'Descendre' | t"><i class="ri-arrow-down-line"></i></button>
+          <button type="button" class="btn btn-sm btn-light text-danger" (click)="retirer(formations, i)" [aria-label]="'Retirer cette formation' | t"><i class="ri-delete-bin-line"></i></button>
         </div>
         <div class="row g-2">
           <div class="col-md-6">
-            <label class="form-label" [for]="'for-dip-' + i">Diplôme / formation *</label>
-            <input class="form-control" [id]="'for-dip-' + i" formControlName="diplome" placeholder="Licence en Génie Informatique" [class.is-invalid]="invalide(g, 'diplome')">
+            <label class="form-label" [for]="'for-dip-' + i">{{ 'Diplôme / formation *' | t }}</label>
+            <input class="form-control" [id]="'for-dip-' + i" formControlName="diplome" [placeholder]="'Licence en Génie Informatique' | t" [class.is-invalid]="invalide(g, 'diplome')">
           </div>
           <div class="col-md-6">
-            <label class="form-label" [for]="'for-eta-' + i">Établissement *</label>
+            <label class="form-label" [for]="'for-eta-' + i">{{ 'Établissement *' | t }}</label>
             <input class="form-control" [id]="'for-eta-' + i" formControlName="etablissement" [class.is-invalid]="invalide(g, 'etablissement')">
           </div>
           <div class="col-6 col-md-3">
-            <label class="form-label" [for]="'for-debut-' + i">Début</label>
+            <label class="form-label" [for]="'for-debut-' + i">{{ 'Début' | t }}</label>
             <input type="number" class="form-control" [id]="'for-debut-' + i" formControlName="debut" min="1960" max="2100" placeholder="2022" [class.is-invalid]="invalide(g, 'debut')">
           </div>
           <div class="col-6 col-md-3">
-            <label class="form-label" [for]="'for-fin-' + i">Fin</label>
+            <label class="form-label" [for]="'for-fin-' + i">{{ 'Fin' | t }}</label>
             <input type="number" class="form-control" [id]="'for-fin-' + i" formControlName="fin" min="1960" max="2100" placeholder="2026" [class.is-invalid]="invalide(g, 'fin')">
           </div>
           <div class="col-md-6">
-            <label class="form-label" [for]="'for-det-' + i">Mention, spécialité</label>
+            <label class="form-label" [for]="'for-det-' + i">{{ 'Mention, spécialité' | t }}</label>
             <input class="form-control" [id]="'for-det-' + i" formControlName="details" maxlength="300">
           </div>
         </div>
       </fieldset>
       }
       @if (formations.length < 10) {
-      <button type="button" class="btn btn-light border btn-sm" (click)="ajouterFormation()"><i class="ri-add-line me-1"></i>Ajouter une formation</button>
+      <button type="button" class="btn btn-light border btn-sm" (click)="ajouterFormation()"><i class="ri-add-line me-1"></i>{{ 'Ajouter une formation' | t }}</button>
       }
     </section>
 
     <!-- Langues -->
     <section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-lang" formArrayName="langues">
-      <h5 class="section-form" id="titre-lang"><i class="ri-translate-2"></i> Langues</h5>
+      <h5 class="section-form" id="titre-lang"><i class="ri-translate-2"></i> {{ 'Langues' | t }}</h5>
       @for (g of langues.controls; track g; let i = $index) {
       <div class="row g-2 align-items-end mb-2" [formGroupName]="i">
         <div class="col">
-          <label class="form-label" [for]="'lang-' + i">Langue *</label>
-          <input class="form-control" [id]="'lang-' + i" formControlName="langue" placeholder="Anglais, Wolof, Swahili…" [class.is-invalid]="invalide(g, 'langue')">
+          <label class="form-label" [for]="'lang-' + i">{{ 'Langue *' | t }}</label>
+          <input class="form-control" [id]="'lang-' + i" formControlName="langue" [placeholder]="'Anglais, Wolof, Swahili…' | t" [class.is-invalid]="invalide(g, 'langue')">
         </div>
         <div class="col">
-          <label class="form-label" [for]="'niv-' + i">Niveau</label>
+          <label class="form-label" [for]="'niv-' + i">{{ 'Niveau' | t }}</label>
           <select class="form-select" [id]="'niv-' + i" formControlName="niveau">
             @for (n of NIVEAUX_LANGUE; track n) { <option [value]="n">{{ n }}</option> }
           </select>
         </div>
         <div class="col-auto">
-          <button type="button" class="btn btn-light text-danger" (click)="retirer(langues, i)" aria-label="Retirer cette langue"><i class="ri-delete-bin-line"></i></button>
+          <button type="button" class="btn btn-light text-danger" (click)="retirer(langues, i)" [aria-label]="'Retirer cette langue' | t"><i class="ri-delete-bin-line"></i></button>
         </div>
       </div>
       }
       @if (langues.length < 8) {
-      <button type="button" class="btn btn-light border btn-sm" (click)="ajouterLangue()"><i class="ri-add-line me-1"></i>Ajouter une langue</button>
+      <button type="button" class="btn btn-light border btn-sm" (click)="ajouterLangue()"><i class="ri-add-line me-1"></i>{{ 'Ajouter une langue' | t }}</button>
       }
     </section>
 
     <!-- Liens -->
     <section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-liens" formGroupName="liens">
-      <h5 class="section-form" id="titre-liens"><i class="ri-links-line"></i> Liens <span class="facultatif">facultatif</span></h5>
+      <h5 class="section-form" id="titre-liens"><i class="ri-links-line"></i> {{ 'Liens' | t }} <span class="facultatif">{{ 'facultatif' | t }}</span></h5>
       <div class="row g-2">
         @for (l of [{ cle: 'linkedin', nom: 'LinkedIn', icone: 'ri-linkedin-box-line' }, { cle: 'github', nom: 'GitHub', icone: 'ri-github-line' }, { cle: 'portfolio', nom: 'Portfolio / site', icone: 'ri-global-line' }]; track l.cle) {
         <div class="col-md-4">
           <label class="form-label" [for]="'lien-' + l.cle"><i [class]="l.icone"></i> {{ l.nom }}</label>
-          <input type="url" class="form-control" [id]="'lien-' + l.cle" [formControlName]="l.cle" placeholder="https://…"
+          <input type="url" class="form-control" [id]="'lien-' + l.cle" [formControlName]="l.cle" [placeholder]="'https://…' | t"
             [class.is-invalid]="form.get('liens.' + l.cle)?.invalid && form.get('liens.' + l.cle)?.touched">
         </div>
         }
       </div>
-      <p class="aide mt-2 mb-0">Adresse complète, commençant par https://</p>
+      <p class="aide mt-2 mb-0">{{ 'Adresse complète, commençant par https://' | t }}</p>
     </section>
   </form>
 
   <!-- Aperçu -->
-  <aside class="col-lg-5 colonne-apercu" aria-label="Aperçu du CV">
+  <aside class="col-lg-5 colonne-apercu" [aria-label]="'Aperçu du CV' | t">
     <div class="d-flex justify-content-between align-items-center mb-2">
-      <strong class="text-primary"><i class="ri-eye-line me-1"></i>Aperçu</strong>
+      <strong class="text-primary"><i class="ri-eye-line me-1"></i>{{ 'Aperçu' | t }}</strong>
       <span class="aide">
-        @if (apercuEnCours()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Mise à jour… }
-        @else if (apercuEnAttente()) { <i class="ri-error-warning-line"></i> Complétez les champs obligatoires }
+        @if (apercuEnCours()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>{{ 'Mise à jour…' | t }} }
+        @else if (apercuEnAttente()) { <i class="ri-error-warning-line"></i> {{ 'Complétez les champs obligatoires' | t }} }
       </span>
     </div>
     <div #cadreApercu class="page-a4" [style.height.px]="1123 * echelle()">
       @if (apercuHtml(); as html) {
-      <iframe [srcdoc]="html" sandbox="" title="Aperçu du CV" [style.transform]="'scale(' + echelle() + ')'"></iframe>
+      <iframe [srcdoc]="html" sandbox="" [title]="'Aperçu du CV' | t" [style.transform]="'scale(' + echelle() + ')'"></iframe>
       }
     </div>
   </aside>

@@ -11,6 +11,7 @@ import { provideClientHydration, withEventReplay } from '@angular/platform-brows
 import { ParametresService } from './services/parametres/parametres-service';
 import { Surveillance } from './shared/surveillance';
 import { LANGUE, LangueService } from './shared/preferences/langue';
+import { chargerDictionnaire } from './shared/preferences/traduction';
 import { ThemeService } from './shared/preferences/theme';
 import { langueInterceptor } from './interceptors/langue';
 
@@ -34,6 +35,7 @@ export const appConfig: ApplicationConfig = {
     // Point 12 : dates et nombres au format de la langue choisie (fr ou en)
     { provide: LOCALE_ID, useFactory: () => (inject(LANGUE) === 'en' ? 'en' : 'fr') },
     provideAppInitializer(() => inject(LangueService).appliquer()),
+    provideAppInitializer(() => chargerDictionnaire(inject(LANGUE))),
     provideAppInitializer(() => inject(ThemeService).demarrer()),
     // Paramètres du site (nom, contact, textes...) chargés au démarrage
     provideAppInitializer(() => inject(ParametresService).charger()),

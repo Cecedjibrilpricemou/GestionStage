@@ -1,3 +1,4 @@
+import { TPipe } from './shared/preferences/traduction';
 import { Component, computed, inject } from '@angular/core';
 import { ParametresService } from './services/parametres/parametres-service';
 import { RouterOutlet } from '@angular/router';
@@ -11,7 +12,7 @@ import { Toasts } from './shared/toasts/toasts';
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Toasts],
+  imports: [TPipe, RouterOutlet, Toasts],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

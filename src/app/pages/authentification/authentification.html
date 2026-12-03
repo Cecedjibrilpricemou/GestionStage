@@ -9,7 +9,7 @@
   }
   @if (erreur()) {
   <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i>
-    <span>{{ erreur() }}
+    <span>{{ erreur() | t }}
       @if (espaceAttendu(); as bon) {
       <a [routerLink]="PAGE_CONNEXION[bon]" [queryParams]="{ email: authentification.controls.email.value }" class="d-block fw-semibold mt-1">
         {{ bon === 'pro' ? 'Aller à l’espace professionnel' : 'Aller à la connexion candidat' }} <i class="ri-arrow-right-line"></i>

@@ -1,20 +1,20 @@
-<a routerLink="/admin/listeentreprise" class="btn btn-link px-0 mb-2 text-decoration-none"><i class="ri-arrow-left-line"></i> Entreprises</a>
+<a routerLink="/admin/listeentreprise" class="btn btn-link px-0 mb-2 text-decoration-none"><i class="ri-arrow-left-line"></i> {{ 'Entreprises' | t }}</a>
 
 @if (chargement()) {
-<div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+<div class="gs-carte p-5 text-center"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
 } @else if (erreur()) {
 <div class="gs-carte gs-vide"><i class="ri-wifi-off-line" style="color: var(--gs-danger)"></i>
-  <p class="mb-3">Impossible de charger ce dossier.</p>
-  <button type="button" class="btn btn-primary" (click)="charger()">Réessayer</button></div>
+  <p class="mb-3">{{ 'Impossible de charger ce dossier.' | t }}</p>
+  <button type="button" class="btn btn-primary" (click)="charger()">{{ 'Réessayer' | t }}</button></div>
 } @else if (dossier(); as d) {
 
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
   <div>
     <h2 class="gs-titre-page">{{ d.entreprise.nom_entreprise }}</h2>
     <div class="gs-trait"></div>
-    <p class="gs-sous-titre mb-3">{{ formeLibelle() }} · {{ d.entreprise.secteur_activite }} · inscrite le {{ d.compte.inscrit_le | date: 'dd/MM/yyyy' }}</p>
+    <p class="gs-sous-titre mb-3">{{ formeLibelle() }} · {{ d.entreprise.secteur_activite }} {{ '· inscrite le' | t }} {{ d.compte.inscrit_le | date: 'dd/MM/yyyy' }}</p>
   </div>
-  <span [class]="infoStatut(d.entreprise.statut).badge"><i [class]="infoStatut(d.entreprise.statut).icone"></i>{{ infoStatut(d.entreprise.statut).libelle }}</span>
+  <span [class]="infoStatut(d.entreprise.statut).badge"><i [class]="infoStatut(d.entreprise.statut).icone"></i>{{ infoStatut(d.entreprise.statut).libelle | t }}</span>
 </div>
 
 <section class="gs-carte p-3 p-md-4 mb-4">
@@ -23,12 +23,12 @@
   </ol>
   @if (d.alertes?.length) {
   <div class="kyc-bandeau attente"><i class="ri-alarm-warning-line"></i>
-    <div><strong>Points d'attention</strong>
+    <div><strong>{{ 'Points d\'attention' | t }}</strong>
       <ul class="mb-0 ps-3 mt-1">@for (a of d.alertes; track a) { <li>{{ a }}</li> }</ul></div></div>
   }
   @if (d.entreprise.decide_le && d.entreprise.statut !== 'en_cours') {
-  <p class="small mt-3 mb-0" style="color: var(--gs-texte-doux)">Dernière décision le {{ d.entreprise.decide_le | date: 'dd/MM/yyyy à HH:mm' }}
-    @if (d.entreprise.decide_par) { par {{ d.entreprise.decide_par }} }
+  <p class="small mt-3 mb-0" style="color: var(--gs-texte-doux)">{{ 'Dernière décision le' | t }} {{ d.entreprise.decide_le | date: 'dd/MM/yyyy à HH:mm' }}
+    @if (d.entreprise.decide_par) { {{ 'par' | t }} {{ d.entreprise.decide_par }} }
     @if (d.entreprise.motif_decision) { — « {{ d.entreprise.motif_decision }} » }</p>
   }
 </section>
@@ -37,44 +37,44 @@
   <div class="col-xl-7">
     <!-- Pièces -->
     <section class="gs-carte p-3 p-md-4 mb-4" aria-labelledby="titre-pieces">
-      <h5 id="titre-pieces" class="text-primary fw-semibold mb-3"><i class="ri-folder-shield-2-line me-1" style="color:#5bb848"></i> Pièces justificatives</h5>
+      <h5 id="titre-pieces" class="text-primary fw-semibold mb-3"><i class="ri-folder-shield-2-line me-1" style="color:#5bb848"></i> {{ 'Pièces justificatives' | t }}</h5>
       @for (piece of d.pieces; track piece.type) {
       <div class="kyc-piece">
         <div class="kyc-piece-icone" [class.ok]="piece.document?.statut === 'conforme'" [class.ko]="piece.document?.statut === 'non_conforme'">
           <i [class]="piece.document ? (piece.document.mime === 'application/pdf' ? 'ri-file-pdf-2-line' : 'ri-image-line') : 'ri-file-forbid-line'"></i>
         </div>
         <div class="kyc-piece-corps">
-          <div class="kyc-piece-titre">{{ piece.libelle }}
+          <div class="kyc-piece-titre">{{ piece.libelle | t }}
             <span class="kyc-tag" [class.requis]="piece.obligatoire">{{ piece.obligatoire ? 'Obligatoire' : 'Facultatif' }}</span></div>
           @if (piece.document; as doc) {
           <div class="kyc-piece-fichier">{{ doc.nom_original }} · {{ taille(doc.taille) }} · {{ doc.updated_at | date: 'dd/MM/yyyy' }}
-            <span [class]="STATUTS_PIECE[doc.statut].badge + ' ms-1'"><i [class]="STATUTS_PIECE[doc.statut].icone"></i> {{ STATUTS_PIECE[doc.statut].libelle }}</span></div>
+            <span [class]="STATUTS_PIECE[doc.statut].badge + ' ms-1'"><i [class]="STATUTS_PIECE[doc.statut].icone"></i> {{ STATUTS_PIECE[doc.statut].libelle | t }}</span></div>
           @if (doc.statut === 'non_conforme' && doc.commentaire && pieceRefusee() !== piece.type) {
           <div class="kyc-piece-commentaire">{{ doc.commentaire }}</div>
           }
           @if (pieceRefusee() === piece.type) {
           <div class="mt-2">
-            <label class="form-label small fw-semibold" [for]="'com-' + piece.type">Ce qui ne va pas (visible par l'entreprise)</label>
+            <label class="form-label small fw-semibold" [for]="'com-' + piece.type">{{ 'Ce qui ne va pas (visible par l\'entreprise)' | t }}</label>
             <textarea [id]="'com-' + piece.type" class="form-control form-control-sm" rows="2" maxlength="500" [(ngModel)]="commentaire"
-              placeholder="Ex : document illisible, nom différent de la raison sociale, attestation expirée…"></textarea>
+              [placeholder]="'Ex : document illisible, nom différent de la raison sociale, attestation expirée…' | t"></textarea>
             <div class="d-flex gap-2 mt-2">
               <button type="button" class="btn btn-danger btn-sm" [disabled]="!commentaire.trim() || verification() === piece.type"
-                (click)="confirmerRefusPiece(piece)">Marquer non conforme</button>
-              <button type="button" class="btn btn-link btn-sm" (click)="pieceRefusee.set(null)">Annuler</button>
+                (click)="confirmerRefusPiece(piece)">{{ 'Marquer non conforme' | t }}</button>
+              <button type="button" class="btn btn-link btn-sm" (click)="pieceRefusee.set(null)">{{ 'Annuler' | t }}</button>
             </div>
           </div>
           }
           } @else {
-          <div class="kyc-piece-fichier">Non déposée</div>
+          <div class="kyc-piece-fichier">{{ 'Non déposée' | t }}</div>
           }
         </div>
         @if (piece.document && pieceRefusee() !== piece.type) {
         <div class="kyc-piece-actions">
-          <button type="button" class="btn btn-outline-primary btn-sm" (click)="voir(piece)"><i class="ri-eye-line"></i> Ouvrir</button>
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="voir(piece)"><i class="ri-eye-line"></i> {{ 'Ouvrir' | t }}</button>
           @if (examinable()) {
-          <button type="button" class="gs-btn-action succes" title="Conforme" aria-label="Marquer conforme"
+          <button type="button" class="gs-btn-action succes" [title]="'Conforme' | t" [aria-label]="'Marquer conforme' | t"
             [disabled]="verification() === piece.type || piece.document.statut === 'conforme'" (click)="conforme(piece)"><i class="ri-check-line"></i></button>
-          <button type="button" class="gs-btn-action danger" title="Non conforme" aria-label="Marquer non conforme"
+          <button type="button" class="gs-btn-action danger" [title]="'Non conforme' | t" [aria-label]="'Marquer non conforme' | t"
             [disabled]="verification() === piece.type" (click)="refuserPiece(piece)"><i class="ri-close-line"></i></button>
           }
         </div>
@@ -85,21 +85,21 @@
 
     <!-- Informations -->
     <section class="gs-carte p-3 p-md-4 mb-4" aria-labelledby="titre-infos">
-      <h5 id="titre-infos" class="text-primary fw-semibold mb-3"><i class="ri-building-2-line me-1" style="color:#5bb848"></i> Informations déclarées</h5>
+      <h5 id="titre-infos" class="text-primary fw-semibold mb-3"><i class="ri-building-2-line me-1" style="color:#5bb848"></i> {{ 'Informations déclarées' | t }}</h5>
       <dl class="kyc-infos">
-        <div><dt>RCCM</dt><dd>{{ d.entreprise.rccm || '—' }}</dd></div>
-        <div><dt>NIF</dt><dd>{{ d.entreprise.nif || '—' }}</dd></div>
-        @if (d.entreprise.numero_agrement) { <div><dt>Agrément</dt><dd>{{ d.entreprise.numero_agrement }}</dd></div> }
-        <div><dt>Siège</dt><dd>{{ d.entreprise.adresse_siege || '—' }}, {{ d.entreprise.localisation }}@if (d.entreprise.pays) { ({{ d.entreprise.pays }}) } @else { <span class="text-danger">· pays non renseigné</span> }</dd></div>
-        <div><dt>Téléphone</dt><dd>{{ d.entreprise.contact }}</dd></div>
-        <div><dt>Site web</dt><dd>
+        <div><dt>{{ 'RCCM' | t }}</dt><dd>{{ d.entreprise.rccm || '—' }}</dd></div>
+        <div><dt>{{ 'NIF' | t }}</dt><dd>{{ d.entreprise.nif || '—' }}</dd></div>
+        @if (d.entreprise.numero_agrement) { <div><dt>{{ 'Agrément' | t }}</dt><dd>{{ d.entreprise.numero_agrement }}</dd></div> }
+        <div><dt>{{ 'Siège' | t }}</dt><dd>{{ d.entreprise.adresse_siege || '—' }}, {{ d.entreprise.localisation }}@if (d.entreprise.pays) { ({{ d.entreprise.pays }}) } @else { <span class="text-danger">{{ '· pays non renseigné' | t }}</span> }</dd></div>
+        <div><dt>{{ 'Téléphone' | t }}</dt><dd>{{ d.entreprise.contact }}</dd></div>
+        <div><dt>{{ 'Site web' | t }}</dt><dd>
           @if (d.entreprise.site_web) { <a [href]="d.entreprise.site_web" target="_blank" rel="noopener noreferrer">{{ d.entreprise.site_web }}</a> } @else { — }</dd></div>
-        <div><dt>Responsable</dt><dd>{{ d.entreprise.resp_prenom }} {{ d.entreprise.resp_nom }} — {{ d.entreprise.resp_fonction }}
+        <div><dt>{{ 'Responsable' | t }}</dt><dd>{{ d.entreprise.resp_prenom }} {{ d.entreprise.resp_nom }} — {{ d.entreprise.resp_fonction }}
           <small class="d-block" style="color: var(--gs-texte-doux)">{{ d.entreprise.resp_representant_legal ? 'Représentant légal' : 'Mandaté (mandat requis)' }}</small></dd></div>
-        <div><dt>Contact du responsable</dt><dd>{{ d.entreprise.resp_email }}<br>{{ d.entreprise.resp_telephone }}</dd></div>
-        <div><dt>Email de connexion</dt><dd>{{ d.compte.email }}
-          @if (d.compte.email_verifie) { <i class="ri-checkbox-circle-fill" style="color:#3d9a2b" title="Email vérifié par code"></i> }</dd></div>
-        <div><dt>Soumis le</dt><dd>{{ d.entreprise.soumis_le ? (d.entreprise.soumis_le | date: 'dd/MM/yyyy à HH:mm') : 'Pas encore soumis' }}</dd></div>
+        <div><dt>{{ 'Contact du responsable' | t }}</dt><dd>{{ d.entreprise.resp_email }}<br>{{ d.entreprise.resp_telephone }}</dd></div>
+        <div><dt>{{ 'Email de connexion' | t }}</dt><dd>{{ d.compte.email }}
+          @if (d.compte.email_verifie) { <i class="ri-checkbox-circle-fill" style="color:#3d9a2b" [title]="'Email vérifié par code' | t"></i> }</dd></div>
+        <div><dt>{{ 'Soumis le' | t }}</dt><dd>{{ d.entreprise.soumis_le ? (d.entreprise.soumis_le | date: 'dd/MM/yyyy à HH:mm') : 'Pas encore soumis' }}</dd></div>
       </dl>
     </section>
   </div>
@@ -107,23 +107,23 @@
   <div class="col-xl-5">
     <!-- Décision -->
     <section class="gs-carte p-3 p-md-4 mb-4" aria-labelledby="titre-decision">
-      <h5 id="titre-decision" class="text-primary fw-semibold mb-2"><i class="ri-scales-3-line me-1" style="color:#5bb848"></i> Décision</h5>
+      <h5 id="titre-decision" class="text-primary fw-semibold mb-2"><i class="ri-scales-3-line me-1" style="color:#5bb848"></i> {{ 'Décision' | t }}</h5>
       @if (examinable()) {
       <p class="small mb-3" style="color: var(--gs-texte-doux)">
         @if (toutesConformes()) { Toutes les pièces obligatoires sont conformes : vous pouvez valider. }
-        @else { Marquez chaque pièce obligatoire conforme pour pouvoir valider. }</p>
+        @else { {{ 'Marquez chaque pièce obligatoire conforme pour pouvoir valider.' | t }} }</p>
       <div class="d-grid gap-2">
         <button type="button" class="btn btn-primary" [disabled]="!toutesConformes()" (click)="ouvrirDecision('valider')">
-          <i class="ri-shield-check-line"></i> Valider l'entreprise</button>
+          <i class="ri-shield-check-line"></i> {{ 'Valider l\'entreprise' | t }}</button>
         @if (statut() === 'en_cours') {
         <button type="button" class="btn btn-outline-primary" (click)="ouvrirDecision('completer')">
-          <i class="ri-question-answer-line"></i> Demander des compléments @if (nonConformes()) { ({{ nonConformes() }}) }</button>
+          <i class="ri-question-answer-line"></i> {{ 'Demander des compléments' | t }} @if (nonConformes()) { ({{ nonConformes() }}) }</button>
         }
-        <button type="button" class="btn btn-outline-danger" (click)="ouvrirDecision('refuser')"><i class="ri-forbid-line"></i> Refuser</button>
+        <button type="button" class="btn btn-outline-danger" (click)="ouvrirDecision('refuser')"><i class="ri-forbid-line"></i> {{ 'Refuser' | t }}</button>
       </div>
       } @else if (statut() === 'valider') {
-      <p class="mb-3">Entreprise validée. Vous pouvez suspendre son compte si nécessaire.</p>
-      <button type="button" class="btn btn-outline-danger w-100" (click)="ouvrirDecision('refuser')"><i class="ri-forbid-line"></i> Suspendre / refuser</button>
+      <p class="mb-3">{{ 'Entreprise validée. Vous pouvez suspendre son compte si nécessaire.' | t }}</p>
+      <button type="button" class="btn btn-outline-danger w-100" (click)="ouvrirDecision('refuser')"><i class="ri-forbid-line"></i> {{ 'Suspendre / refuser' | t }}</button>
       } @else {
       <p class="mb-0" style="color: var(--gs-texte-doux)">
         {{ statut() === 'annuler' ? 'Demande refusée : l\'entreprise peut corriger et renvoyer son dossier.' : 'Le dossier n\'a pas encore été envoyé par l\'entreprise.' }}</p>
@@ -132,7 +132,7 @@
 
     <!-- Historique -->
     <section class="gs-carte p-3 p-md-4 mb-4" aria-labelledby="titre-histo">
-      <h5 id="titre-histo" class="text-primary fw-semibold mb-3"><i class="ri-history-line me-1" style="color:#5bb848"></i> Historique</h5>
+      <h5 id="titre-histo" class="text-primary fw-semibold mb-3"><i class="ri-history-line me-1" style="color:#5bb848"></i> {{ 'Historique' | t }}</h5>
       <ul class="kyc-historique">
         @for (h of d.historique; track $index) {
         <li><i [class]="ACTIONS[h.action]?.icone ?? 'ri-information-line'"></i>

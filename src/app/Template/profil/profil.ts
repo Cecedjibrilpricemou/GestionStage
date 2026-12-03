@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -34,7 +35,7 @@ import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
  */
 @Component({
   selector: 'app-profil',
-  imports: [ReactiveFormsModule, MesDonnees, RouterLink],
+  imports: [TPipe, ReactiveFormsModule, MesDonnees, RouterLink],
   templateUrl: './profil.html',
   styleUrl: './profil.css'
 })

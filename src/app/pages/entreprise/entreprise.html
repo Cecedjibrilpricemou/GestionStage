@@ -12,7 +12,7 @@
   </ol>
 
   @if (erreur()) {
-  <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() }}</span></div>
+  <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() | t }}</span></div>
   }
 
   <form [formGroup]="formulaire" (ngSubmit)="onsubmit()" novalidate>
@@ -276,7 +276,7 @@
         @if (envoiEnCours()) {
         <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Envoi…' | t }}
         } @else if (etape() < 2) {
-        Continuer <i class="ri-arrow-right-line"></i>
+        {{ 'Continuer' | t }} <i class="ri-arrow-right-line"></i>
         } @else {
         {{ 'Créer mon compte' | t }} <i class="ri-arrow-right-line"></i>
         }

@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -25,7 +26,7 @@ const LIBELLES_CHAMPS: Record<string, string> = {
  */
 @Component({
   selector: 'app-dossier-stage',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, DecimalPipe, Etoiles],
+  imports: [TPipe, ReactiveFormsModule, RouterLink, DatePipe, DecimalPipe, Etoiles],
   templateUrl: './dossier-stage.html',
   styleUrl: './dossier-stage.css',
 })

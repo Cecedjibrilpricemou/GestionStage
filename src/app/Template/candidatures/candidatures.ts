@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -22,7 +23,7 @@ import { LieuOffrePipe } from '../../shared/lieu-offre';
  */
 @Component({
   selector: 'app-candidatures',
-  imports: [DatePipe, RouterLink, LieuOffrePipe],
+  imports: [TPipe, DatePipe, RouterLink, LieuOffrePipe],
   templateUrl: './candidatures.html',
   styleUrl: './candidatures.css'
 })

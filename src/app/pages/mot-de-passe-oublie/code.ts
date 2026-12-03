@@ -23,7 +23,7 @@ import { EtatReinitialisation, lireReinitialisation, majReinitialisation, oublie
       </p>
 
       @if (erreur()) {
-      <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() }}</span></div>
+      <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() | t }}</span></div>
       }
 
       <form (ngSubmit)="valider()" novalidate>
