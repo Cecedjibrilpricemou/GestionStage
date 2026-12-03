@@ -17,7 +17,7 @@ form.profil-professionnel { --profil: #8a6800; --profil-fond: rgba(228, 171, 0, 
 
 /* Panneau des informations du profil */
 .panneau-profil { border: 1.5px solid var(--gs-bordure); border-left: 4px solid var(--profil); border-radius: 14px;
-                  background: #fff; padding: 1rem 1.1rem .25rem; margin: 0 0 1.4rem;
+                  background: var(--gs-surface); padding: 1rem 1.1rem .25rem; margin: 0 0 1.4rem;
                   animation: apparition .25s ease-out; }
 .titre-profil { margin: 0 0 .15rem; font-size: 1rem; font-weight: 700; color: var(--profil); }
 .titre-profil i { margin-right: .25rem; }
@@ -29,7 +29,7 @@ form.profil-professionnel { --profil: #8a6800; --profil-fond: rgba(228, 171, 0, 
 /* Choix courts (niveau, diplôme, expérience) en boutons segmentés */
 .segments { display: flex; flex-wrap: wrap; gap: .45rem; }
 .segments input { position: absolute; opacity: 0; pointer-events: none; }
-.segments label { min-width: 52px; padding: .55rem .9rem; border-radius: 10px; border: 1.5px solid var(--gs-bordure); background: #fff;
+.segments label { min-width: 52px; padding: .55rem .9rem; border-radius: 10px; border: 1.5px solid var(--gs-bordure); background: var(--gs-surface);
                   font-weight: 600; font-size: .9rem; color: var(--gs-texte); text-align: center; cursor: pointer;
                   transition: border-color .15s, background .15s, color .15s; }
 .segments label:hover { border-color: var(--profil); }

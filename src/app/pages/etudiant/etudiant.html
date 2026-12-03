@@ -1,12 +1,12 @@
 <app-auth-layout surtitre="Candidats" [accroche]="profil().titre" [arguments]="arguments">
 
-  <h2 class="auth-titre">Créer mon compte</h2>
-  <p class="auth-sous-titre">Gratuit, en une minute. Déjà inscrit ? <a routerLink="/connexion">Se connecter</a></p>
+  <h2 class="auth-titre">{{ 'Créer mon compte' | t }}</h2>
+  <p class="auth-sous-titre">{{ 'Gratuit, en une minute. Déjà inscrit ?' | t }} <a routerLink="/connexion">{{ 'Se connecter' | t }}</a></p>
 
-  <ol class="auth-progression" aria-label="Étapes de l'inscription">
+  <ol class="auth-progression" [aria-label]="'Étapes de l\'inscription' | t">
     @for (libelle of ETAPES; track libelle; let i = $index) {
     <li [class.actif]="i === etape()" [class.fait]="i < etape()" [attr.aria-current]="i === etape() ? 'step' : null">
-      {{ i + 1 }}. {{ libelle }}</li>
+      {{ i + 1 }}. {{ libelle | t }}</li>
     }
   </ol>
 
@@ -19,13 +19,13 @@
     <!-- Étape 1 : Vous -->
     @if (etape() === 0) {
     <div class="etape">
-      <span class="auth-label" id="libelle-profil">Je suis</span>
+      <span class="auth-label" id="libelle-profil">{{ 'Je suis' | t }}</span>
       <div class="auth-choix choix-profil" role="radiogroup" aria-labelledby="libelle-profil">
         @for (t of TYPES_PROFIL; track t.valeur) {
         <input type="radio" [id]="'insc-' + t.valeur" formControlName="type_profil" [value]="t.valeur">
         <label [for]="'insc-' + t.valeur" [class]="'carte-' + t.valeur">
           <i [class]="t.icone" aria-hidden="true"></i>
-          <span><strong>{{ t.libelle }}</strong><small class="d-block">{{ t.aide }}</small></span>
+          <span><strong>{{ t.libelle | t }}</strong><small class="d-block">{{ t.aide | t }}</small></span>
         </label>
         }
       </div>
@@ -33,85 +33,85 @@
       <div class="row g-3 mb-3">
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="prenom">Prénom</label>
+            <label for="prenom">{{ 'Prénom' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('prenom')">
               <i class="ri-user-3-line" aria-hidden="true"></i>
               <input id="prenom" type="text" formControlName="prenom" autocomplete="given-name">
             </div>
-            @if (invalide('prenom')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+            @if (invalide('prenom')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Obligatoire.' | t }}</div> }
           </div>
         </div>
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="nom">Nom</label>
+            <label for="nom">{{ 'Nom' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('nom')">
               <i class="ri-user-3-line" aria-hidden="true"></i>
               <input id="nom" type="text" formControlName="nom" autocomplete="family-name">
             </div>
-            @if (invalide('nom')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+            @if (invalide('nom')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Obligatoire.' | t }}</div> }
           </div>
         </div>
       </div>
 
       <div class="auth-champ">
-        <span class="auth-label" id="libelle-genre">Genre</span>
+        <span class="auth-label" id="libelle-genre">{{ 'Genre' | t }}</span>
         <div class="segments" role="radiogroup" aria-labelledby="libelle-genre" [class.invalide]="invalide('sexe')">
           @for (g of GENRES; track g.valeur) {
           <input type="radio" [id]="'genre-' + g.valeur" formControlName="sexe" [value]="g.valeur">
-          <label [for]="'genre-' + g.valeur"><i [class]="g.icone" aria-hidden="true"></i> {{ g.libelle }}</label>
+          <label [for]="'genre-' + g.valeur"><i [class]="g.icone" aria-hidden="true"></i> {{ g.libelle | t }}</label>
           }
         </div>
-        @if (invalide('sexe')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Indiquez votre genre.</div> }
+        @if (invalide('sexe')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Indiquez votre genre.' | t }}</div> }
       </div>
 
       <div class="auth-champ">
-        <span class="auth-label" id="libelle-naissance">Date de naissance</span>
+        <span class="auth-label" id="libelle-naissance">{{ 'Date de naissance' | t }}</span>
         <div class="date-naissance" role="group" aria-labelledby="libelle-naissance">
           <div class="auth-saisie" [class.invalide]="erreurDate()">
-            <select formControlName="jour" aria-label="Jour">
-              <option value="" disabled>Jour</option>
+            <select formControlName="jour" [aria-label]="'Jour' | t">
+              <option value="" disabled>{{ 'Jour' | t }}</option>
               @for (j of JOURS; track j) { <option [value]="j">{{ j }}</option> }
             </select>
           </div>
           <div class="auth-saisie" [class.invalide]="erreurDate()">
-            <select formControlName="mois" aria-label="Mois">
-              <option value="" disabled>Mois</option>
+            <select formControlName="mois" [aria-label]="'Mois' | t">
+              <option value="" disabled>{{ 'Mois' | t }}</option>
               @for (m of MOIS; track m; let i = $index) { <option [value]="i + 1">{{ m }}</option> }
             </select>
           </div>
           <div class="auth-saisie" [class.invalide]="erreurDate()">
-            <select formControlName="annee_naissance" aria-label="Année" autocomplete="bday-year">
-              <option value="" disabled>Année</option>
+            <select formControlName="annee_naissance" [aria-label]="'Année' | t" autocomplete="bday-year">
+              <option value="" disabled>{{ 'Année' | t }}</option>
               @for (a of ANNEES_NAISSANCE; track a) { <option [value]="a">{{ a }}</option> }
             </select>
           </div>
         </div>
         @if (erreurDate()) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ erreurDate() }}</div> }
-        <div class="auth-aide"><i class="ri-lock-line"></i> Votre genre et votre âge ne sont jamais montrés aux entreprises.</div>
+        <div class="auth-aide"><i class="ri-lock-line"></i> {{ 'Votre genre et votre âge ne sont jamais montrés aux entreprises.' | t }}</div>
       </div>
 
       <div class="row g-3 mb-3">
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="pays">Pays</label>
+            <label for="pays">{{ 'Pays' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('pays')">
               <i class="ri-earth-line" aria-hidden="true"></i>
               <select id="pays" formControlName="pays" autocomplete="country-name">
-                <option value="" disabled>Choisir…</option>
+                <option value="" disabled>{{ 'Choisir…' | t }}</option>
                 @for (p of PAYS; track p) { <option [value]="p">{{ p }}</option> }
               </select>
             </div>
-            @if (invalide('pays')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Indiquez votre pays.</div> }
+            @if (invalide('pays')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Indiquez votre pays.' | t }}</div> }
           </div>
         </div>
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="telephone">Téléphone</label>
+            <label for="telephone">{{ 'Téléphone' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('telephone')">
               <i class="ri-smartphone-line" aria-hidden="true"></i>
-              <input id="telephone" type="tel" formControlName="telephone" placeholder="Indicatif et numéro" autocomplete="tel">
+              <input id="telephone" type="tel" formControlName="telephone" [placeholder]="'Indicatif et numéro' | t" autocomplete="tel">
             </div>
-            @if (invalide('telephone')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Numéro invalide (indicatif, chiffres et espaces).</div> }
+            @if (invalide('telephone')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Numéro invalide (indicatif, chiffres et espaces).' | t }}</div> }
           </div>
         </div>
       </div>
@@ -126,90 +126,90 @@
       @switch (type()) {
       @case ('etudiant') {
       <div class="auth-champ">
-        <label for="universite">Université ou école</label>
+        <label for="universite">{{ 'Université ou école' | t }}</label>
         <div class="auth-saisie" [class.invalide]="invalide('etablissement')">
           <i class="ri-building-line" aria-hidden="true"></i>
           <input id="universite" type="text" formControlName="etablissement" list="liste-universites"
-            placeholder="Nom complet de votre établissement" autocomplete="organization">
+            [placeholder]="'Nom complet de votre établissement' | t" autocomplete="organization">
           <datalist id="liste-universites">@for (u of suggestions(); track u) { <option [value]="u"></option> }</datalist>
         </div>
-        @if (invalide('etablissement')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Indiquez votre université ou école.</div> }
+        @if (invalide('etablissement')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Indiquez votre université ou école.' | t }}</div> }
       </div>
       <div class="row g-3 mb-3">
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="faculte">Faculté</label>
+            <label for="faculte">{{ 'Faculté' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('faculte')">
               <i class="ri-community-line" aria-hidden="true"></i>
-              <input id="faculte" type="text" formControlName="faculte" placeholder="Ex : Faculté des sciences">
+              <input id="faculte" type="text" formControlName="faculte" [placeholder]="'Ex : Faculté des sciences' | t">
             </div>
-            @if (invalide('faculte')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+            @if (invalide('faculte')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Obligatoire.' | t }}</div> }
           </div>
         </div>
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="filiere">Filière</label>
+            <label for="filiere">{{ 'Filière' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('filiere')">
               <i class="ri-book-2-line" aria-hidden="true"></i>
-              <input id="filiere" type="text" formControlName="filiere" placeholder="Ex : Génie informatique">
+              <input id="filiere" type="text" formControlName="filiere" [placeholder]="'Ex : Génie informatique' | t">
             </div>
-            @if (invalide('filiere')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+            @if (invalide('filiere')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Obligatoire.' | t }}</div> }
           </div>
         </div>
       </div>
       <div class="auth-champ">
-        <span class="auth-label" id="libelle-niveau">Niveau en cours</span>
+        <span class="auth-label" id="libelle-niveau">{{ 'Niveau en cours' | t }}</span>
         <div class="segments" role="radiogroup" aria-labelledby="libelle-niveau" [class.invalide]="invalide('niveau_etude')">
           @for (n of NIVEAUX_ETUDIANT; track n.valeur) {
           <input type="radio" [id]="'niv-' + n.court" formControlName="niveau_etude" [value]="n.valeur">
           <label [for]="'niv-' + n.court" [title]="n.valeur">{{ n.court }}</label>
           }
         </div>
-        @if (invalide('niveau_etude')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Choisissez votre niveau.</div> }
+        @if (invalide('niveau_etude')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Choisissez votre niveau.' | t }}</div> }
       </div>
       }
 
       @case ('diplome') {
       <div class="auth-champ">
-        <span class="auth-label" id="libelle-diplome">Diplôme obtenu</span>
+        <span class="auth-label" id="libelle-diplome">{{ 'Diplôme obtenu' | t }}</span>
         <div class="segments" role="radiogroup" aria-labelledby="libelle-diplome" [class.invalide]="invalide('niveau_etude')">
           @for (d of DIPLOMES; track d) {
           <input type="radio" [id]="'dipl-' + d" formControlName="niveau_etude" [value]="d">
           <label [for]="'dipl-' + d">{{ d }}</label>
           }
         </div>
-        @if (invalide('niveau_etude')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Choisissez votre diplôme.</div> }
+        @if (invalide('niveau_etude')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Choisissez votre diplôme.' | t }}</div> }
       </div>
       <div class="row g-3 mb-3">
         <div class="col-sm-7">
           <div class="auth-champ mb-0">
-            <label for="domaine-d">Domaine</label>
+            <label for="domaine-d">{{ 'Domaine' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('domaine')">
               <i class="ri-compass-3-line" aria-hidden="true"></i>
-              <input id="domaine-d" type="text" formControlName="domaine" list="liste-domaines" placeholder="Ex : Finance et comptabilité">
+              <input id="domaine-d" type="text" formControlName="domaine" list="liste-domaines" [placeholder]="'Ex : Finance et comptabilité' | t">
             </div>
-            @if (invalide('domaine')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+            @if (invalide('domaine')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Obligatoire.' | t }}</div> }
           </div>
         </div>
         <div class="col-sm-5">
           <div class="auth-champ mb-0">
-            <label for="annee">Année d'obtention</label>
+            <label for="annee">{{ 'Année d\'obtention' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('annee_diplome')">
               <i class="ri-calendar-line" aria-hidden="true"></i>
               <select id="annee" formControlName="annee_diplome">
-                <option value="" disabled>Année…</option>
+                <option value="" disabled>{{ 'Année…' | t }}</option>
                 @for (a of ANNEES; track a) { <option [value]="a">{{ a }}</option> }
               </select>
             </div>
-            @if (invalide('annee_diplome')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+            @if (invalide('annee_diplome')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Obligatoire.' | t }}</div> }
           </div>
         </div>
       </div>
       <div class="auth-champ">
-        <label for="ecole">Établissement <small class="fw-normal">facultatif</small></label>
+        <label for="ecole">{{ 'Établissement' | t }} <small class="fw-normal">{{ 'facultatif' | t }}</small></label>
         <div class="auth-saisie">
           <i class="ri-building-line" aria-hidden="true"></i>
-          <input id="ecole" type="text" formControlName="etablissement" list="liste-universites" placeholder="Université ou école du diplôme">
+          <input id="ecole" type="text" formControlName="etablissement" list="liste-universites" [placeholder]="'Université ou école du diplôme' | t">
           <datalist id="liste-universites">@for (u of suggestions(); track u) { <option [value]="u"></option> }</datalist>
         </div>
       </div>
@@ -219,34 +219,34 @@
       <div class="row g-3 mb-3">
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="domaine-p">Domaine</label>
+            <label for="domaine-p">{{ 'Domaine' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('domaine')">
               <i class="ri-compass-3-line" aria-hidden="true"></i>
-              <input id="domaine-p" type="text" formControlName="domaine" list="liste-domaines" placeholder="Ex : Informatique">
+              <input id="domaine-p" type="text" formControlName="domaine" list="liste-domaines" [placeholder]="'Ex : Informatique' | t">
             </div>
-            @if (invalide('domaine')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+            @if (invalide('domaine')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Obligatoire.' | t }}</div> }
           </div>
         </div>
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="poste">Métier ou poste</label>
+            <label for="poste">{{ 'Métier ou poste' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('poste')">
               <i class="ri-user-settings-line" aria-hidden="true"></i>
-              <input id="poste" type="text" formControlName="poste" placeholder="Ex : Comptable" autocomplete="organization-title">
+              <input id="poste" type="text" formControlName="poste" [placeholder]="'Ex : Comptable' | t" autocomplete="organization-title">
             </div>
-            @if (invalide('poste')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+            @if (invalide('poste')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Obligatoire.' | t }}</div> }
           </div>
         </div>
       </div>
       <div class="auth-champ">
-        <span class="auth-label" id="libelle-exp">Années d'expérience</span>
+        <span class="auth-label" id="libelle-exp">{{ 'Années d\'expérience' | t }}</span>
         <div class="segments" role="radiogroup" aria-labelledby="libelle-exp" [class.invalide]="invalide('experience')">
           @for (e of EXPERIENCES; track e.valeur) {
           <input type="radio" [id]="'exp-' + e.valeur" formControlName="experience" [value]="e.valeur">
-          <label [for]="'exp-' + e.valeur">{{ e.libelle }}</label>
+          <label [for]="'exp-' + e.valeur">{{ e.libelle | t }}</label>
           }
         </div>
-        @if (invalide('experience')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Choisissez une durée.</div> }
+        @if (invalide('experience')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Choisissez une durée.' | t }}</div> }
       </div>
       }
       }
@@ -258,10 +258,10 @@
     @if (etape() === 2) {
     <div class="etape">
     <div class="auth-champ">
-      <label for="email">Adresse email</label>
+      <label for="email">{{ 'Adresse email' | t }}</label>
       <div class="auth-saisie" [class.invalide]="invalide('email')">
         <i class="ri-mail-line" aria-hidden="true"></i>
-        <input id="email" type="email" formControlName="email" placeholder="vous@exemple.com" autocomplete="email" (input)="erreur.set(null)">
+        <input id="email" type="email" formControlName="email" [placeholder]="'vous@exemple.com' | t" autocomplete="email" (input)="erreur.set(null)">
       </div>
       @if (invalide('email')) {
       <div class="auth-erreur"><i class="ri-error-warning-line"></i>
@@ -270,11 +270,11 @@
     </div>
 
     <div class="auth-champ">
-      <label for="userpassword">Mot de passe</label>
+      <label for="userpassword">{{ 'Mot de passe' | t }}</label>
       <div class="auth-saisie" [class.invalide]="invalide('password')">
         <i class="ri-lock-2-line" aria-hidden="true"></i>
         <input id="userpassword" [type]="showPassword ? 'text' : 'password'" formControlName="password"
-          placeholder="8 caractères minimum" autocomplete="new-password" aria-describedby="force-mdp">
+          [placeholder]="'8 caractères minimum' | t" autocomplete="new-password" aria-describedby="force-mdp">
         <button type="button" class="auth-oeil" (click)="showPassword = !showPassword"
           [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
           <i [class]="showPassword ? 'ri-eye-off-line' : 'ri-eye-line'"></i>
@@ -283,12 +283,12 @@
       @if (force().niveau) {
       <div class="auth-force" [attr.data-niveau]="force().niveau" id="force-mdp" aria-live="polite">
         <div class="auth-force-barres" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-        <small>{{ force().libelle }}</small>
+        <small>{{ force().libelle | t }}</small>
       </div>
       } @else if (invalide('password')) {
-      <div class="auth-erreur"><i class="ri-error-warning-line"></i> Le mot de passe est obligatoire (8 caractères minimum).</div>
+      <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Le mot de passe est obligatoire (8 caractères minimum).' | t }}</div>
       } @else {
-      <div class="auth-aide" id="force-mdp">Astuce : mélangez lettres, chiffres et un symbole.</div>
+      <div class="auth-aide" id="force-mdp">{{ 'Astuce : mélangez lettres, chiffres et un symbole.' | t }}</div>
       }
     </div>
 
@@ -298,21 +298,21 @@
     @if (etape() === 2) {
     <label class="auth-case" [class.invalide]="invalide('cgu')">
       <input type="checkbox" formControlName="cgu">
-      <span>J'accepte les <a routerLink="/conditions" target="_blank">conditions d'utilisation</a>
-        et la <a routerLink="/confidentialite" target="_blank">politique de confidentialité</a>.
-        <small>Vous pourrez télécharger vos données ou supprimer votre compte à tout moment.</small></span>
+      <span>{{ 'J\'accepte les' | t }} <a routerLink="/conditions" target="_blank">{{ 'conditions d\'utilisation' | t }}</a>
+        {{ 'et la' | t }} <a routerLink="/confidentialite" target="_blank">{{ 'politique de confidentialité' | t }}</a>.
+        <small>{{ 'Vous pourrez télécharger vos données ou supprimer votre compte à tout moment.' | t }}</small></span>
     </label>
-    @if (invalide('cgu')) { <div class="auth-erreur mb-3"><i class="ri-error-warning-line"></i> Cochez la case pour créer votre compte.</div> }
+    @if (invalide('cgu')) { <div class="auth-erreur mb-3"><i class="ri-error-warning-line"></i> {{ 'Cochez la case pour créer votre compte.' | t }}</div> }
     }
 
     <div class="auth-navigation">
       @if (etape() > 0) {
       <button type="button" class="auth-bouton secondaire" (click)="precedent()" [disabled]="envoiEnCours()">
-        <i class="ri-arrow-left-line"></i> Retour</button>
+        <i class="ri-arrow-left-line"></i> {{ 'Retour' | t }}</button>
       }
       <button type="submit" class="auth-bouton" [disabled]="envoiEnCours()">
         @if (envoiEnCours()) {
-        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Création du compte…
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Création du compte…' | t }}
         } @else if (etape() < 2) {
         Suivant <i class="ri-arrow-right-line"></i>
         } @else {
@@ -320,14 +320,14 @@
         }
       </button>
     </div>
-    @if (etape() === 2) { <p class="auth-mention">Vous ajouterez votre CV et vos compétences juste après.</p> }
+    @if (etape() === 2) { <p class="auth-mention">{{ 'Vous ajouterez votre CV et vos compétences juste après.' | t }}</p> }
   </form>
 
   @if (etape() === 0) {
-  <div class="auth-separateur">Vous recrutez ?</div>
+  <div class="auth-separateur">{{ 'Vous recrutez ?' | t }}</div>
   <a routerLink="/pro/inscription" class="auth-raccourci">
     <i class="ri-building-4-line"></i>
-    <span class="flex-grow-1"><strong>Créer un compte entreprise</strong><small>Publiez vos offres gratuitement</small></span>
+    <span class="flex-grow-1"><strong>{{ 'Créer un compte entreprise' | t }}</strong><small>{{ 'Publiez vos offres gratuitement' | t }}</small></span>
     <i class="ri-arrow-right-s-line"></i>
   </a>
   }

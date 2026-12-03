@@ -27,7 +27,7 @@
       <button type="button" class="message w-100 text-start d-flex gap-3 align-items-start p-3 border-0 bg-transparent border-bottom"
         (click)="ouvert.set(m)">
         <span class="d-grid flex-shrink-0 rounded-circle fw-semibold"
-          style="place-items:center;width:40px;height:40px;background:rgba(129,216,111,.2);color:var(--gs-primaire)">
+          style="place-items:center;width:40px;height:40px;background:rgba(129,216,111,.2);color:var(--gs-primaire-texte)">
           {{ m.nom.charAt(0).toUpperCase() }}
         </span>
         <span class="flex-grow-1 overflow-hidden">
@@ -35,7 +35,7 @@
             <strong class="text-truncate" style="color: var(--gs-texte)">{{ m.nom }}</strong>
             <small class="text-nowrap" style="color: var(--gs-gris)">{{ m.created_at | date: 'dd/MM/yyyy HH:mm' }}</small>
           </span>
-          <span class="d-block text-truncate" style="color: var(--gs-primaire)">{{ m.sujet }}</span>
+          <span class="d-block text-truncate" style="color: var(--gs-primaire-texte)">{{ m.sujet }}</span>
           <span class="d-block text-truncate small" style="color: var(--gs-texte-doux)">{{ m.message }}</span>
         </span>
       </button>

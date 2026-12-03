@@ -4,7 +4,7 @@
   <header class="barre-mobile d-lg-none">
     <a class="logo" routerLink="/"><app-logo [hauteur]="28" /></a>
     <button type="button" class="btn-menu" (click)="menuOuvert.set(!menuOuvert())"
-      [attr.aria-expanded]="menuOuvert()" aria-controls="menu-espace" aria-label="Ouvrir le menu">
+      [attr.aria-expanded]="menuOuvert()" aria-controls="menu-espace" [aria-label]="'Ouvrir le menu' | t">
       <i [class]="menuOuvert() ? 'ri-close-line' : 'ri-menu-line'"></i>
     </button>
   </header>
@@ -16,7 +16,7 @@
     <div class="utilisateur">
       <span class="avatar"><i [class]="iconeEspace()"></i></span>
       <div class="overflow-hidden">
-        <div class="role">{{ libelleEspace() }}</div>
+        <div class="role">{{ libelleEspace() | t }}</div>
         <div class="email text-truncate" [title]="session()?.email">{{ session()?.email }}</div>
       </div>
     </div>
@@ -26,20 +26,21 @@
       <li>
         @if (lien.fragment) {
         <a [routerLink]="lien.route" [fragment]="lien.fragment" (click)="fermerMenu()">
-          <i [class]="lien.icone"></i> {{ lien.libelle }}
+          <i [class]="lien.icone"></i> {{ lien.libelle | t }}
         </a>
         } @else {
         <a [routerLink]="lien.route" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: !!lien.exact }"
           (click)="fermerMenu()">
-          <i [class]="lien.icone"></i> {{ lien.libelle }}
+          <i [class]="lien.icone"></i> {{ lien.libelle | t }}
         </a>
         }
       </li>
       }
     </ul>
 
+    <div class="preferences"><app-preferences-affichage fond="fonce" /></div>
     <button type="button" class="deconnexion" (click)="demanderDeconnexion()" aria-haspopup="dialog">
-      <i class="ri-logout-box-r-line"></i> Déconnexion
+      <i class="ri-logout-box-r-line"></i> {{ 'Déconnexion' | t }}
     </button>
   </nav>
 
@@ -64,16 +65,15 @@
 @if (conditionsAAccepter()) {
 <div class="gs-modale-fond"></div>
 <div class="gs-modale gs-carte p-4" role="alertdialog" aria-modal="true" aria-labelledby="titre-conditions">
-  <h5 id="titre-conditions" class="text-primary fw-semibold"><i class="ri-file-shield-2-line me-1"></i> Conditions d'utilisation</h5>
-  <p>Nos <a routerLink="/conditions" target="_blank">conditions d'utilisation</a> et notre
-    <a routerLink="/confidentialite" target="_blank">politique de confidentialité</a> ont été mises à jour
-    (ou n'avaient pas encore été acceptées pour ce compte). Merci de les lire et de les accepter pour continuer.</p>
+  <h5 id="titre-conditions" class="text-primary fw-semibold"><i class="ri-file-shield-2-line me-1"></i> {{ 'Conditions d\'utilisation' | t }}</h5>
+  <p>{{ 'Nos' | t }} <a routerLink="/conditions" target="_blank">{{ 'conditions d\'utilisation' | t }}</a> {{ 'et notre' | t }}
+    <a routerLink="/confidentialite" target="_blank">{{ 'politique de confidentialité' | t }}</a> {{ 'ont été mises à jour (ou n\'avaient pas encore été acceptées pour ce compte). Merci de les lire et de les accepter pour continuer.' | t }}</p>
   <div class="form-check mb-4">
     <input id="accepter-cgu" type="checkbox" class="form-check-input" [checked]="cguCochee()" (change)="cguCochee.set($any($event.target).checked)">
-    <label for="accepter-cgu" class="form-check-label">J'accepte les conditions d'utilisation et la politique de confidentialité.</label>
+    <label for="accepter-cgu" class="form-check-label">{{ 'J\'accepte les conditions d\'utilisation et la politique de confidentialité.' | t }}</label>
   </div>
   <div class="d-flex justify-content-end gap-2">
-    <button type="button" class="btn btn-light border" (click)="onLogout()">Se déconnecter</button>
+    <button type="button" class="btn btn-light border" (click)="onLogout()">{{ 'Se déconnecter' | t }}</button>
     <button type="button" class="btn btn-primary" [disabled]="!cguCochee() || acceptationEnCours()" (click)="accepterConditions()">
       @if (acceptationEnCours()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
       Continuer</button>

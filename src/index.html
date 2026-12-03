@@ -7,6 +7,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Stages, alternances et premiers emplois partout en Afrique : les candidats trouvent une offre, les entreprises recrutent.">
   <meta name="theme-color" content="#073341">
+  <meta name="color-scheme" content="light dark">
+  <!-- Point 12 : thème appliqué avant l'affichage (pas de flash blanc en mode sombre) -->
+  <script>
+    (function () {
+      try {
+        var m = localStorage.getItem('gs_theme') || 'auto';
+        var s = m === 'sombre' || (m === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', s ? 'sombre' : 'clair');
+        document.documentElement.setAttribute('data-bs-theme', s ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <!-- Police Public Sans : importée par assets/css/style.min.css (thème du projet) -->
 </head>

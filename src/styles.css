@@ -18,24 +18,69 @@ body { margin: 0; }
   --gs-primaire-fonce: #032833;  /* footer, survols */
   --gs-accent: #81d86f;          /* vert : btn-success, soulignés */
   --gs-fond: #f5fdff;            /* bg-light */
+  --gs-sur-fonce: #f5fdff;       /* texte clair sur fond de marque (identique dans les deux thèmes) */
   --gs-texte: #141822;           /* text-dark */
   --gs-texte-doux: #8797a7;      /* paragraphes */
   --gs-gris: #959797;            /* secondary */
   --gs-avertissement: #e4ab00;
   --gs-danger: #dc3545;
   --gs-bordure: #e3eef1;
+  /* Point 12 : couleur de marque utilisée en TEXTE (titres, liens) et fond des cartes */
+  --gs-primaire-texte: #073341;
+  --gs-surface: #ffffff;
+  --gs-surface-douce: #f5fdff;
 }
+
+/* ==========================================================================
+   Point 12 — mode sombre (html[data-theme="sombre"], posé par ThemeService
+   et par le script d'index.html). Bootstrap suit via data-bs-theme="dark".
+   Le bleu pétrole reste la couleur des fonds de marque (boutons, menus) ;
+   en texte, il devient un bleu clair lisible sur fond sombre.
+   ========================================================================== */
+[data-theme="sombre"] {
+  color-scheme: dark;
+  --gs-primaire-texte: #8fd3e6;
+  --gs-fond: #0d171b;
+  --gs-surface: #142228;
+  --gs-surface-douce: #182a31;
+  --gs-texte: #e4eef1;
+  --gs-texte-doux: #9db1bb;
+  --gs-bordure: #26393f;
+  --bs-body-bg: #0d171b;
+  --bs-body-color: #e4eef1;
+  --bs-secondary-color: #9db1bb;
+  --bs-border-color: #26393f;
+}
+[data-theme="sombre"] body { background: var(--gs-fond); color: var(--gs-texte); }
+[data-theme="sombre"] .text-primary, [data-theme="sombre"] .text-dark { color: var(--gs-primaire-texte) !important; }
+[data-theme="sombre"] .text-muted, [data-theme="sombre"] .text-secondary { color: var(--gs-texte-doux) !important; }
+[data-theme="sombre"] .bg-white, [data-theme="sombre"] .bg-light { background-color: var(--gs-surface) !important; }
+[data-theme="sombre"] .btn-light { background: var(--gs-surface-douce); color: var(--gs-texte); border-color: var(--gs-bordure) !important; }
+[data-theme="sombre"] .btn-light:hover { background: #20363e; color: var(--gs-texte); }
+[data-theme="sombre"] .btn-outline-primary { color: var(--gs-primaire-texte); border-color: var(--gs-primaire-texte); }
+[data-theme="sombre"] .btn-outline-primary:hover { background: var(--gs-primaire); color: #fff; }
+[data-theme="sombre"] .form-control, [data-theme="sombre"] .form-select { background-color: #0f1e23; color: var(--gs-texte); border-color: var(--gs-bordure); }
+[data-theme="sombre"] .form-control::placeholder { color: #6f8691; }
+[data-theme="sombre"] .form-control:disabled, [data-theme="sombre"] .form-select:disabled { background-color: #16262c; color: var(--gs-texte-doux); }
+[data-theme="sombre"] a { color: var(--gs-primaire-texte); }
+[data-theme="sombre"] .gs-carte { box-shadow: none; }
+[data-theme="sombre"] .badge-attente  { color: #f2c94c; }
+[data-theme="sombre"] .badge-acceptee { color: #9be38a; }
+[data-theme="sombre"] .badge-refusee  { color: #ff8a95; }
+[data-theme="sombre"] .badge-vue      { color: #9cc3f5; }
+[data-theme="sombre"] .badge-entretien { background: rgba(143, 211, 230, .14); color: var(--gs-primaire-texte); }
+[data-theme="sombre"] .modal-content, [data-theme="sombre"] .dropdown-menu { background: var(--gs-surface); color: var(--gs-texte); }
 
 /* Carte de contenu des espaces connectés */
 .gs-carte {
-  background: #fff;
+  background: var(--gs-surface);
   border: 1px solid var(--gs-bordure);
   border-radius: 14px;
   box-shadow: 0 2px 10px rgba(7, 51, 65, .05);
 }
 
 /* Titre de page + trait vert (même motif que .section-title-border) */
-.gs-titre-page { color: var(--gs-primaire); font-weight: 600 !important; margin-bottom: .25rem; }
+.gs-titre-page { color: var(--gs-primaire-texte); font-weight: 600 !important; margin-bottom: .25rem; }
 .gs-sous-titre { color: var(--gs-texte-doux); font-size: 1rem; margin-bottom: 1.5rem; }
 .gs-trait { width: 50px; height: 3px; border-radius: 2px; background: var(--gs-accent); margin: .5rem 0 1rem; }
 
@@ -46,7 +91,7 @@ body { margin: 0; }
 .badge-acceptee { background: rgba(129, 216, 111, .2); color: #2f7a20; }
 .badge-refusee  { background: rgba(220, 53, 69, .12); color: #b02a37; }
 .badge-vue       { background: rgba(140, 176, 223, .22); color: #2c5a92; }   /* priorité 2 */
-.badge-entretien { background: rgba(7, 51, 65, .1); color: var(--gs-primaire); }
+.badge-entretien { background: rgba(7, 51, 65, .1); color: var(--gs-primaire-texte); }
 
 /* Champs de formulaire : focus aux couleurs du thème */
 .gs-carte .form-control:focus, .gs-carte .form-select:focus {
@@ -78,7 +123,7 @@ body { margin: 0; }
 /* Compteurs (tableaux de bord) */
 .gs-stat { display: flex; align-items: center; gap: .9rem; height: 100%; padding: 1rem; }
 .gs-stat .icone { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 1.45rem; flex-shrink: 0;
-                  background: rgba(7, 51, 65, .08); color: var(--gs-primaire); }
+                  background: rgba(7, 51, 65, .08); color: var(--gs-primaire-texte); }
 .gs-stat .icone.attente  { background: rgba(228, 171, 0, .14); color: #9a7400; }
 .gs-stat .icone.succes   { background: rgba(129, 216, 111, .2); color: #2f7a20; }
 .gs-stat .icone.danger   { background: rgba(220, 53, 69, .12); color: #b02a37; }
@@ -87,10 +132,10 @@ body { margin: 0; }
 
 /* Filtres en pastilles */
 .gs-filtres { display: flex; flex-wrap: wrap; gap: .5rem; }
-.gs-filtres button { border: 1px solid var(--gs-bordure); background: #fff; color: var(--gs-texte); border-radius: 50rem;
+.gs-filtres button { border: 1px solid var(--gs-bordure); background: var(--gs-surface); color: var(--gs-texte); border-radius: 50rem;
                      padding: .4rem .9rem; font-size: .9rem; transition: all .2s; }
 .gs-filtres button:hover { border-color: var(--gs-primaire); }
-.gs-filtres button.actif { background: var(--gs-primaire); border-color: var(--gs-primaire); color: var(--gs-fond); }
+.gs-filtres button.actif { background: var(--gs-primaire); border-color: var(--gs-primaire); color: var(--gs-sur-fonce); }
 .gs-filtres .compteur { display: inline-block; min-width: 1.4rem; margin-left: .3rem; padding: 0 .35rem; border-radius: 50rem;
                         background: rgba(129, 216, 111, .25); font-size: .78rem; font-weight: 600; }
 
@@ -101,7 +146,7 @@ body { margin: 0; }
 
 /* Tableaux */
 .gs-table { margin-bottom: 0; }
-.gs-table thead th { background: var(--gs-fond); color: var(--gs-primaire); font-size: .8rem; text-transform: uppercase;
+.gs-table thead th { background: var(--gs-fond); color: var(--gs-primaire-texte); font-size: .8rem; text-transform: uppercase;
                      letter-spacing: .5px; font-weight: 600; border-bottom: 1px solid var(--gs-bordure); padding: .85rem 1rem; white-space: nowrap; }
 .gs-table td { padding: .9rem 1rem; border-color: var(--gs-bordure); vertical-align: middle; }
 .gs-table tbody tr:hover { background: rgba(245, 253, 255, .8); }
@@ -122,8 +167,8 @@ body { margin: 0; }
 
 /* Boutons d'action (icône seule) */
 .gs-btn-action { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--gs-bordure);
-                 background: #fff; color: var(--gs-primaire); font-size: 1.1rem; margin: 0 .15rem; transition: all .2s; }
-.gs-btn-action:hover:not(:disabled) { background: var(--gs-primaire); color: var(--gs-fond); border-color: var(--gs-primaire); }
+                 background: var(--gs-surface); color: var(--gs-primaire-texte); font-size: 1.1rem; margin: 0 .15rem; transition: all .2s; }
+.gs-btn-action:hover:not(:disabled) { background: var(--gs-primaire); color: var(--gs-sur-fonce); border-color: var(--gs-primaire); }
 .gs-btn-action.succes { color: #2f7a20; }
 .gs-btn-action.succes:hover:not(:disabled) { background: var(--gs-accent); color: var(--gs-primaire); border-color: var(--gs-accent); }
 .gs-btn-action.danger { color: var(--gs-danger); }
@@ -132,8 +177,8 @@ body { margin: 0; }
 
 /* Bouton contour aux couleurs du thème (Bootstrap utilise son bleu par défaut) */
 .btn.btn-outline-primary { --bs-btn-color: var(--gs-primaire); --bs-btn-border-color: var(--gs-primaire);
-  --bs-btn-hover-bg: var(--gs-primaire); --bs-btn-hover-border-color: var(--gs-primaire); --bs-btn-hover-color: var(--gs-fond);
-  --bs-btn-active-bg: var(--gs-primaire-fonce); --bs-btn-active-color: var(--gs-fond); border: 1px solid var(--gs-primaire); }
+  --bs-btn-hover-bg: var(--gs-primaire); --bs-btn-hover-border-color: var(--gs-primaire); --bs-btn-hover-color: var(--gs-sur-fonce);
+  --bs-btn-active-bg: var(--gs-primaire-fonce); --bs-btn-active-color: var(--gs-sur-fonce); border: 1px solid var(--gs-primaire); }
 
 /* Badges de statut des offres et des entreprises */
 .badge-encours   { background: rgba(129, 216, 111, .2); color: #2f7a20; }
@@ -148,7 +193,7 @@ body { margin: 0; }
 /* ---------- Priorité 2 : type d'offre (stage, emploi, alternance, freelance) ---------- */
 .badge-type { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .6rem; border-radius: 6px;
               font-size: .75rem; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
-.badge-type-stage      { background: rgba(7, 51, 65, .08);    color: var(--gs-primaire); }
+.badge-type-stage      { background: rgba(7, 51, 65, .08);    color: var(--gs-primaire-texte); }
 .badge-type-emploi     { background: rgba(129, 216, 111, .2); color: #2f7a20; }
 .badge-type-alternance { background: rgba(140, 176, 223, .22); color: #2c5a92; }
 .badge-type-freelance  { background: rgba(228, 171, 0, .16);  color: #8a6800; }
@@ -157,7 +202,7 @@ body { margin: 0; }
 .gs-choix { display: flex; flex-wrap: wrap; gap: .5rem; }
 .gs-choix input { position: absolute; opacity: 0; pointer-events: none; }
 .gs-choix label { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem .9rem; border-radius: 10px; cursor: pointer;
-                  border: 1px solid var(--gs-bordure); background: #fff; color: var(--gs-texte); font-weight: 600; font-size: .92rem;
+                  border: 1px solid var(--gs-bordure); background: var(--gs-surface); color: var(--gs-texte); font-weight: 600; font-size: .92rem;
                   transition: border-color .15s, background .15s; }
 .gs-choix label:hover { border-color: var(--gs-accent); }
 .gs-choix input:checked + label { border-color: var(--gs-primaire); background: var(--gs-primaire); color: #fff; }
@@ -166,13 +211,13 @@ body { margin: 0; }
 
 /* Étiquettes de compétences */
 .gs-tag { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .65rem; border-radius: 50rem;
-          background: rgba(129, 216, 111, .16); color: var(--gs-primaire); font-size: .85rem; font-weight: 600; }
+          background: rgba(129, 216, 111, .16); color: var(--gs-primaire-texte); font-size: .85rem; font-weight: 600; }
 .gs-tag button { border: 0; background: none; padding: 0; color: inherit; line-height: 1; opacity: .7; }
 .gs-tag button:hover { opacity: 1; }
 
 /* ---------- Priorité 2 : dossier candidat (tableau des candidatures reçues) ---------- */
 .btn-lien-titre { border: 0; background: none; padding: 0; text-align: left; display: inline-flex; align-items: center; gap: .4rem; }
-.btn-lien-titre:hover { color: var(--gs-primaire); text-decoration: underline; }
+.btn-lien-titre:hover { color: var(--gs-primaire-texte); text-decoration: underline; }
 .pastille-nouveau { width: 8px; height: 8px; border-radius: 50%; background: var(--gs-accent); flex-shrink: 0;
                     box-shadow: 0 0 0 3px rgba(129, 216, 111, .25); }
 .gs-table tr.nouvelle .titre { font-weight: 700; }
@@ -190,8 +235,8 @@ body { margin: 0; }
 .dossier .lettre { white-space: pre-line; color: var(--gs-texte); background: var(--gs-fond); border-radius: 10px; padding: .9rem 1rem; margin: 0; }
 .encart { display: flex; gap: .65rem; align-items: flex-start; margin-top: 1rem; padding: .8rem 1rem; border-radius: 10px;
           background: rgba(7, 51, 65, .05); border-left: 3px solid var(--gs-primaire); color: var(--gs-texte); font-size: .95rem; }
-.encart > i { font-size: 1.25rem; color: var(--gs-primaire); }
-.decision { margin-top: 1rem; padding: 1rem; border-radius: 12px; border: 1px solid var(--gs-bordure); background: #fff; }
+.encart > i { font-size: 1.25rem; color: var(--gs-primaire-texte); }
+.decision { margin-top: 1rem; padding: 1rem; border-radius: 12px; border: 1px solid var(--gs-bordure); background: var(--gs-surface); }
 
 /* ---------- Petits écrans (audit responsive) ---------- */
 /* La recherche prend toute la largeur quand elle passe sous les filtres */

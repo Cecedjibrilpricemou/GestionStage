@@ -1,3 +1,5 @@
+import { TPipe } from '../preferences/traduction';
+import { PreferencesAffichage } from '../preferences/preferences-affichage';
 import { Component, inject, input, ViewEncapsulation } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Logo } from '../logo/logo';
@@ -24,7 +26,7 @@ export interface ArgumentAuth {
  */
 @Component({
   selector: 'app-auth-layout',
-  imports: [RouterLink, Logo],
+  imports: [TPipe, PreferencesAffichage, RouterLink, Logo],
   encapsulation: ViewEncapsulation.None,
   styleUrl: './auth-layout.css',
   template: `
@@ -32,30 +34,33 @@ export interface ArgumentAuth {
       <!-- Panneau de marque -->
       <aside class="auth-marque" aria-hidden="false">
         <div class="auth-marque-haut">
-          <a routerLink="/" class="auth-logo" aria-label="Retour à l'accueil"><app-logo [hauteur]="36" /></a>
-          @if (theme() !== 'admin') {
-          <a routerLink="/" class="auth-retour"><i class="ri-arrow-left-line"></i><span>Accueil</span></a>
-          }
+          <a routerLink="/" class="auth-logo" [aria-label]="'Retour à l\\'accueil' | t"><app-logo [hauteur]="36" /></a>
+          <div class="d-flex align-items-center gap-2">
+            <app-preferences-affichage fond="fonce" />
+            @if (theme() !== 'admin') {
+            <a routerLink="/" class="auth-retour"><i class="ri-arrow-left-line"></i><span>{{ 'Accueil' | t }}</span></a>
+            }
+          </div>
         </div>
 
         <div class="auth-marque-contenu">
-          <span class="auth-surtitre">{{ surtitre() }}</span>
-          <h1 class="auth-accroche">{{ accroche() }}</h1>
-          <p class="auth-description">{{ description() || parametres.p().description_courte }}</p>
+          <span class="auth-surtitre">{{ surtitre() | t }}</span>
+          <h1 class="auth-accroche">{{ accroche() | t }}</h1>
+          <p class="auth-description">{{ (description() || parametres.p().description_courte) | t }}</p>
 
           @if (arguments().length) {
           <ul class="auth-arguments">
             @for (a of arguments(); track a.titre) {
             <li>
               <span class="auth-argument-icone"><i [class]="a.icone"></i></span>
-              <span><strong>{{ a.titre }}</strong><small>{{ a.texte }}</small></span>
+              <span><strong>{{ a.titre | t }}</strong><small>{{ a.texte | t }}</small></span>
             </li>
             }
           </ul>
           }
         </div>
 
-        <p class="auth-marque-bas">© {{ annee }} {{ parametres.p().nom_plateforme }} · {{ parametres.p().slogan }}</p>
+        <p class="auth-marque-bas">© {{ annee }} {{ parametres.p().nom_plateforme }} · {{ parametres.p().slogan | t }}</p>
       </aside>
 
       <!-- Formulaire -->

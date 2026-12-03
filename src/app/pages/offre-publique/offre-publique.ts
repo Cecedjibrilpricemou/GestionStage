@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -22,7 +23,7 @@ import { jobPosting } from '../../shared/donnees-structurees';
  */
 @Component({
   selector: 'app-offre-publique',
-  imports: [RouterLink, DatePipe, EntetePublique, LieuOffrePipe, MontantPipe],
+  imports: [TPipe, RouterLink, DatePipe, EntetePublique, LieuOffrePipe, MontantPipe],
   templateUrl: './offre-publique.html',
   styleUrl: './offre-publique.css',
   // Point 2 : rendue par le serveur pour les robots, redessinée dans le navigateur (session)

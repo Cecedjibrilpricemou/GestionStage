@@ -1,11 +1,11 @@
 /* Point 5 — dossier de stage (couleurs du thème : styles.css --gs-*) */
-.retour { color: var(--gs-primaire); font-weight: 600; text-decoration: none; display: inline-flex; gap: .3rem; align-items: center; }
-.section-form { display: flex; align-items: center; gap: .5rem; color: var(--gs-primaire); font-size: 1.05rem; font-weight: 600 !important; margin-bottom: 1rem; }
+.retour { color: var(--gs-primaire-texte); font-weight: 600; text-decoration: none; display: inline-flex; gap: .3rem; align-items: center; }
+.section-form { display: flex; align-items: center; gap: .5rem; color: var(--gs-primaire-texte); font-size: 1.05rem; font-weight: 600 !important; margin-bottom: 1rem; }
 .section-form i { color: #5bb848; }
-.sous-section { color: var(--gs-primaire); font-weight: 600; margin: .6rem 0 0; display: flex; gap: .35rem; align-items: center; }
+.sous-section { color: var(--gs-primaire-texte); font-weight: 600; margin: .6rem 0 0; display: flex; gap: .35rem; align-items: center; }
 .form-label { color: var(--gs-texte); font-weight: 500; font-size: .92rem; margin-bottom: .25rem; }
 .aide { color: var(--gs-texte-doux); font-size: .88rem; }
-.aide a, .fiche a { color: var(--gs-primaire); }
+.aide a, .fiche a { color: var(--gs-primaire-texte); }
 .texte { white-space: pre-line; }
 
 /* Frise des étapes */
@@ -38,7 +38,7 @@
 /* Points d'étape */
 .nouveau-suivi { padding: .9rem; border-radius: 12px; background: #f5fdff; border: 1px solid var(--gs-bordure); margin-bottom: 1rem; }
 .suivi { border-top: 1px solid var(--gs-bordure); padding: .85rem 0; }
-.suivi header { display: flex; justify-content: space-between; gap: .5rem; margin-bottom: .3rem; color: var(--gs-primaire); }
+.suivi header { display: flex; justify-content: space-between; gap: .5rem; margin-bottom: .3rem; color: var(--gs-primaire-texte); }
 .commentaire { display: flex; gap: .55rem; padding: .6rem .8rem; border-left: 3px solid var(--gs-accent); background: rgba(129, 216, 111, .08); border-radius: 0 8px 8px 0; }
 .commentaire i { color: #3d9a2b; font-size: 1.1rem; }
 
@@ -54,4 +54,4 @@
 .note.n4 { background: rgba(129, 216, 111, .2); color: #2f7a20; }
 
 .attestation { border: 1px solid rgba(129, 216, 111, .6); }
-.attestation .code { font-family: monospace; font-size: 1.15rem; font-weight: 700; letter-spacing: .08em; color: var(--gs-primaire); }
+.attestation .code { font-family: monospace; font-size: 1.15rem; font-weight: 700; letter-spacing: .08em; color: var(--gs-primaire-texte); }

@@ -1,3 +1,5 @@
+import { TPipe } from '../preferences/traduction';
+import { PreferencesAffichage } from '../preferences/preferences-affichage';
 import { Component, inject, input, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../services/Auth/auth-service';
@@ -31,7 +33,7 @@ export interface LienMenu {
  */
 @Component({
   selector: 'app-espace-layout',
-  imports: [RouterLink, RouterLinkActive, Logo, Confirmation],
+  imports: [TPipe, PreferencesAffichage, RouterLink, RouterLinkActive, Logo, Confirmation],
   templateUrl: './espace-layout.html',
   styleUrl: './espace-layout.css'
 })

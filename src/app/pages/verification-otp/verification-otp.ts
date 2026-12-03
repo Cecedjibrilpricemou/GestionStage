@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/Auth/auth-service';
@@ -18,7 +19,7 @@ import { PAGE_DOSSIER } from '../../guards/entreprise-validee.guard';
  */
 @Component({
   selector: 'app-verification-otp',
-  imports: [RouterLink, AuthLayout, SaisieCode],
+  imports: [TPipe, RouterLink, AuthLayout, SaisieCode],
   templateUrl: './verification-otp.html',
 })
 export class VerificationOtp implements OnInit {

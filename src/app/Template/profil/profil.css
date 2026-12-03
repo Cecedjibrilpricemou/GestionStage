@@ -1,5 +1,5 @@
 /* Profil étudiant — couleurs du thème (styles.css : --gs-*) */
-.section-form { display: flex; align-items: center; gap: .5rem; color: var(--gs-primaire); font-size: 1.05rem;
+.section-form { display: flex; align-items: center; gap: .5rem; color: var(--gs-primaire-texte); font-size: 1.05rem;
                 font-weight: 600 !important; margin-bottom: 1rem; }
 .section-form i { color: #5bb848; }
 .form-label { color: var(--gs-texte); font-weight: 500; font-size: .95rem; }
@@ -15,4 +15,4 @@
 .champ-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; min-height: 44px; cursor: text; }
 .champ-tags input { flex: 1; min-width: 140px; border: 0; outline: 0; padding: .1rem 0; background: transparent; }
 .champ-tags:focus-within { border-color: var(--gs-primaire); box-shadow: 0 0 0 .2rem rgba(7, 51, 65, .12); }
-.aide a { color: var(--gs-primaire); font-weight: 600; }
+.aide a { color: var(--gs-primaire-texte); font-weight: 600; }

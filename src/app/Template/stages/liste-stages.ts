@@ -66,7 +66,7 @@ import { infoTypeOffre } from '../../shared/type-offre';
                    border: 1px solid var(--gs-bordure); transition: border-color .15s, transform .15s; }
     .carte-stage:hover { border-color: var(--gs-accent); transform: translateY(-2px); }
     .carte-stage.attente { border-left: 4px solid var(--gs-avertissement); }
-    .titre { color: var(--gs-primaire); font-size: 1.02rem; }
+    .titre { color: var(--gs-primaire-texte); font-size: 1.02rem; }
     .meta { color: var(--gs-texte-doux); font-size: .88rem; display: inline-flex; gap: .3rem; align-items: center; }
     .action { margin-top: .35rem; color: #8a6500; font-weight: 600; font-size: .9rem; display: inline-flex; gap: .3rem; align-items: center; }
     .a-faire { color: #8a6500; background: #fff8e1; border: 1px solid #f3dd9b; border-radius: 10px; padding: .6rem .9rem; font-size: .92rem; }

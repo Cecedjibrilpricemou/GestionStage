@@ -2,11 +2,11 @@
 <section class="min-vh-100 d-flex align-items-center justify-content-center bg-light px-3">
   <div class="gs-carte p-4 p-md-5 text-center" style="max-width: 460px; width: 100%;">
     <i class="ri-shield-keyhole-line d-block mb-2" style="font-size: 3rem; color: var(--gs-danger)"></i>
-    <h1 class="h3 text-primary mb-2">Accès refusé</h1>
-    <p class="mb-4">Cette page est réservée à un autre type de compte.</p>
+    <h1 class="h3 text-primary mb-2">{{ 'Accès refusé' | t }}</h1>
+    <p class="mb-4">{{ 'Cette page est réservée à un autre type de compte.' | t }}</p>
     <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
-      <a routerLink="/" class="btn btn-primary">Retour à l'accueil</a>
-      <button type="button" class="btn btn-success" (click)="changerCompte()">Changer de compte</button>
+      <a routerLink="/" class="btn btn-primary">{{ 'Retour à l\'accueil' | t }}</a>
+      <button type="button" class="btn btn-success" (click)="changerCompte()">{{ 'Changer de compte' | t }}</button>
     </div>
   </div>
 </section>
