@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/Auth/auth-service';
@@ -28,7 +29,7 @@ const TELEPHONE = /^\+?[0-9 ()-]{6,30}$/;
  */
 @Component({
   selector: 'app-parametreadmin',
-  imports: [ReactiveFormsModule, MotDePasse, Logo],
+  imports: [TPipe, ReactiveFormsModule, MotDePasse, Logo],
   templateUrl: './parametreadmin.html',
   styleUrl: './parametreadmin.css',
 })

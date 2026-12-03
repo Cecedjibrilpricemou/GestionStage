@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -21,7 +22,7 @@ import { ParametresService } from '../../services/parametres/parametres-service'
  */
 @Component({
   selector: 'app-dashboardadmin',
-  imports: [RouterLink, DatePipe],
+  imports: [TPipe, RouterLink, DatePipe],
   templateUrl: './dashboardadmin.html',
 })
 export class Dashboardadmin implements OnInit {

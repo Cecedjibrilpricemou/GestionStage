@@ -1,8 +1,8 @@
 /* Page publique d'une entreprise — couleurs du thème (--gs-*) */
 .page-publique { min-height: 100vh; background: var(--gs-fond); }
 
-.bandeau { background: linear-gradient(to right, #073341, #032833); color: var(--gs-fond); padding: 2rem 0; }
-.bandeau h1 { color: var(--gs-fond); font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 700 !important; margin: 0 0 .3rem; }
+.bandeau { background: linear-gradient(to right, #073341, #032833); color: var(--gs-sur-fonce); padding: 2rem 0; }
+.bandeau h1 { color: var(--gs-sur-fonce); font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 700 !important; margin: 0 0 .3rem; }
 .avatar { width: 72px; height: 72px; border-radius: 18px; display: grid; place-items: center; flex-shrink: 0;
           background: var(--gs-accent); color: var(--gs-primaire); font-weight: 800; font-size: 2rem; text-transform: uppercase; }
 .infos { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; }
@@ -10,7 +10,7 @@
 .infos i { color: var(--gs-accent); margin-right: .25rem; }
 .reseaux { display: flex; gap: .5rem; }
 .reseaux a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; font-size: 1.2rem;
-             color: var(--gs-fond); background: rgba(245, 253, 255, .08); border: 1px solid rgba(245, 253, 255, .15); }
+             color: var(--gs-sur-fonce); background: rgba(245, 253, 255, .08); border: 1px solid rgba(245, 253, 255, .15); }
 .reseaux a:hover { color: var(--gs-accent); border-color: var(--gs-accent); }
 
 .description { white-space: pre-line; color: var(--gs-texte); line-height: 1.7; }
@@ -20,6 +20,25 @@
                transition: border-color .15s, transform .15s; }
 .carte-offre:hover { border-color: var(--gs-accent); transform: translateY(-2px); }
 .carte-offre.expiree { opacity: .7; }
-.carte-offre .titre { color: var(--gs-primaire); font-size: 1.02rem; }
+.carte-offre .titre { color: var(--gs-primaire-texte); font-size: 1.02rem; }
 .carte-offre small { color: var(--gs-texte-doux); }
 .carte-offre small i { color: #5bb848; }
+
+/* Point 15 : avis */
+.avis-synthese { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: center; }
+.avis-moyenne { display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .5rem 1.25rem; border-right: 1px solid var(--gs-bordure); }
+.avis-moyenne strong { font-size: 2.4rem; line-height: 1; color: var(--gs-primaire-texte); }
+.avis-moyenne span { color: var(--gs-texte-doux); font-size: .85rem; }
+.avis-moyenne small { color: var(--gs-texte-doux); }
+.avis-barres { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; }
+.avis-barres li { display: grid; grid-template-columns: minmax(120px, 190px) 1fr 2.2rem; gap: .75rem; align-items: center; font-size: .92rem; }
+.barre { height: 8px; border-radius: 99px; background: var(--gs-surface-douce); overflow: hidden; }
+.barre span { display: block; height: 100%; border-radius: 99px; background: var(--gs-accent); }
+.avis { padding: 1rem 0; border-top: 1px solid var(--gs-bordure); }
+.avis-texte { white-space: pre-line; color: var(--gs-texte); }
+.avis-reponse { padding: .6rem .9rem; border-left: 3px solid var(--gs-accent); background: var(--gs-surface-douce); border-radius: 0 10px 10px 0; font-size: .93rem; }
+.aide { color: var(--gs-texte-doux); }
+@media (max-width: 575.98px) {
+  .avis-synthese { grid-template-columns: 1fr; }
+  .avis-moyenne { border-right: 0; border-bottom: 1px solid var(--gs-bordure); }
+}

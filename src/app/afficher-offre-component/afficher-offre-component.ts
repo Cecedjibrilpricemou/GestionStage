@@ -1,3 +1,4 @@
+import { TPipe } from '../shared/preferences/traduction';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -17,7 +18,7 @@ import { LieuOffrePipe, MontantPipe } from '../shared/lieu-offre';
 @Component({
   selector: 'app-afficher-offre-component',
   standalone: true,
-  imports: [RouterLink, DatePipe, TableauCandidatures, LieuOffrePipe, MontantPipe],
+  imports: [TPipe, RouterLink, DatePipe, TableauCandidatures, LieuOffrePipe, MontantPipe],
   templateUrl: './afficher-offre-component.html',
 })
 export class AfficherOffreComponent implements OnInit {

@@ -32,7 +32,7 @@ import { Component, ElementRef, input, OnInit, output, signal, viewChildren } fr
   styles: `
     .cases-otp { display: grid; gap: .5rem; border: 0; padding: 0; margin: 0 0 1rem; max-width: 420px; }
     .cases-otp input { width: 100%; min-width: 0; aspect-ratio: 1 / 1.2; max-height: 70px; text-align: center; font-size: 1.7rem;
-                       font-weight: 700; font-family: 'Courier New', monospace; color: var(--gs-primaire); background: #fff;
+                       font-weight: 700; font-family: 'Courier New', monospace; color: var(--gs-primaire-texte); background: var(--gs-surface);
                        caret-color: var(--gs-accent); border: 1.5px solid var(--gs-bordure); border-radius: 14px;
                        transition: border-color .15s, box-shadow .15s, transform .1s; }
     .cases-otp input:focus { outline: none; border-color: var(--gs-primaire); box-shadow: 0 0 0 4px rgba(7, 51, 65, .08); transform: translateY(-1px); }

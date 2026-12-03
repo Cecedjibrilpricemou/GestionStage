@@ -1,5 +1,6 @@
+import { TPipe, Traduction } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { OffreService } from '../../services/offre/offre-service';
 import { ParametresService } from '../../services/parametres/parametres-service';
@@ -10,6 +11,8 @@ import { EntetePublique } from '../../shared/entete-publique/entete-publique';
 import { LieuOffrePipe } from '../../shared/lieu-offre';
 import { resumer, Seo } from '../../shared/seo';
 import { organisation } from '../../shared/donnees-structurees';
+import { SyntheseAvis } from '../../services/avis/avis-service';
+import { Etoiles } from '../../shared/etoiles/etoiles';
 
 /**
  * Priorité 2 — page PUBLIQUE d'une entreprise : /entreprises/:id
@@ -18,7 +21,7 @@ import { organisation } from '../../shared/donnees-structurees';
  */
 @Component({
   selector: 'app-entreprise-publique',
-  imports: [RouterLink, DatePipe, EntetePublique, LieuOffrePipe],
+  imports: [TPipe, RouterLink, DatePipe, DecimalPipe, EntetePublique, LieuOffrePipe, Etoiles],
   templateUrl: './entreprise-publique.html',
   styleUrl: './entreprise-publique.css',
 })
@@ -27,6 +30,7 @@ export class EntreprisePublique implements OnInit {
   private offreService = inject(OffreService);
   private seo = inject(Seo);
   private parametres = inject(ParametresService);
+  private trad = inject(Traduction);
 
   readonly infoStatutOffre = infoStatutOffre;
   readonly infoTypeOffre = infoTypeOffre;
@@ -35,13 +39,23 @@ export class EntreprisePublique implements OnInit {
   readonly offres = signal<OffreModel[]>([]);
   readonly chargement = signal(true);
   readonly introuvable = signal(false);
+  /** Point 15 : avis publiés (moyenne, critères, liste) */
+  readonly avis = signal<SyntheseAvis | null>(null);
+  readonly criteresAvis = computed(() => Object.entries(this.avis()?.criteres ?? {}));
+  /** « Stagiaire · 2026 » -> « Intern · 2026 » en anglais */
+  auteur(texte: string): string {
+    const [type, annee] = texte.split(' · ');
+    return annee ? `${this.trad.t(type)} · ${annee}` : this.trad.t(type);
+  }
+
   readonly nbOuvertes = computed(() => this.offres().filter((o) => o.statut !== 'expire').length);
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     this.offreService.getEntreprisePublique(id).subscribe({
-      next: ({ entreprise, offres }) => {
+      next: ({ entreprise, offres, avis }) => {
         this.entreprise.set(entreprise);
+        this.avis.set(avis ?? null);
         this.offres.set(offres);
         this.chargement.set(false);
         const ouvertes = this.nbOuvertes();

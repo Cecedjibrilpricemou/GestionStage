@@ -1,3 +1,4 @@
+import { TPipe } from '../preferences/traduction';
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/Auth/auth-service';
@@ -13,20 +14,20 @@ import { Confirmation } from '../confirmation/confirmation';
  */
 @Component({
   selector: 'app-mes-donnees',
-  imports: [RouterLink, Confirmation],
+  imports: [TPipe, RouterLink, Confirmation],
   template: `
     <section class="gs-carte p-3 p-md-4 mb-4" aria-labelledby="titre-donnees">
-      <h5 id="titre-donnees" class="text-primary fw-semibold mb-1"><i class="ri-shield-user-line me-1" style="color:#5bb848"></i> Mes données</h5>
+      <h5 id="titre-donnees" class="text-primary fw-semibold mb-1"><i class="ri-shield-user-line me-1" style="color:#5bb848"></i> {{ 'Mes données' | t }}</h5>
       <p class="small mb-3" style="color: var(--gs-texte-doux)">
-        Vos droits sur vos informations personnelles : voir la
-        <a routerLink="/confidentialite" target="_blank">politique de confidentialité</a>.</p>
+        {{ 'Vos droits sur vos informations personnelles : voir la' | t }}
+        <a routerLink="/confidentialite" target="_blank">{{ 'politique de confidentialité' | t }}</a>.</p>
       <div class="d-flex flex-wrap gap-2">
         <button type="button" class="btn btn-outline-primary btn-sm" [disabled]="exportEnCours()" (click)="exporter()">
           @if (exportEnCours()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
           @else { <i class="ri-download-2-line me-1"></i> }
-          Télécharger mes données</button>
+          {{ 'Télécharger mes données' | t }}</button>
         <button type="button" class="btn btn-outline-danger btn-sm" (click)="ouvrirSuppression()">
-          <i class="ri-delete-bin-line me-1"></i> Supprimer mon compte</button>
+          <i class="ri-delete-bin-line me-1"></i> {{ 'Supprimer mon compte' | t }}</button>
       </div>
     </section>
 
@@ -34,11 +35,11 @@ import { Confirmation } from '../confirmation/confirmation';
       message="Votre compte, votre profil, vos candidatures (ou vos offres et votre dossier) et vos fichiers seront effacés. Cette action est irréversible."
       libelleConfirmer="Supprimer mon compte" [danger]="true" [enCours]="suppressionEnCours()"
       (confirmer)="supprimer()" (annuler)="suppressionOuverte.set(false)">
-      <label for="mdp-suppression" class="form-label small fw-semibold">Mot de passe, pour confirmer</label>
+      <label for="mdp-suppression" class="form-label small fw-semibold">{{ 'Mot de passe, pour confirmer' | t }}</label>
       <input id="mdp-suppression" type="password" class="form-control mb-2" autocomplete="current-password"
         [class.is-invalid]="erreur()" [value]="motDePasse()" (input)="motDePasse.set($any($event.target).value); erreur.set(null)">
-      @if (erreur()) { <div class="text-danger small mb-2">{{ erreur() }}</div> }
-      <p class="small mb-4" style="color: var(--gs-texte-doux)">Conseil : téléchargez d'abord vos données si vous souhaitez les garder.</p>
+      @if (erreur()) { <div class="text-danger small mb-2">{{ erreur() | t }}</div> }
+      <p class="small mb-4" style="color: var(--gs-texte-doux)">{{ 'Conseil : téléchargez d\\'abord vos données si vous souhaitez les garder.' | t }}</p>
     </app-confirmation>
   `,
 })

@@ -1,25 +1,25 @@
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-3">
   <div>
-    <h2 class="gs-titre-page">Messages <small class="fw-normal" style="color: var(--gs-gris)">({{ messages().length }})</small></h2>
+    <h2 class="gs-titre-page">{{ 'Messages' | t }} <small class="fw-normal" style="color: var(--gs-gris)">({{ messages().length }})</small></h2>
     <div class="gs-trait"></div>
-    <p class="gs-sous-titre mb-0">Messages envoyés depuis le formulaire de contact de l'accueil.</p>
+    <p class="gs-sous-titre mb-0">{{ 'Messages envoyés depuis le formulaire de contact de l\'accueil.' | t }}</p>
   </div>
   <div class="gs-recherche" style="min-width: 260px">
     <i class="ri-search-line"></i>
-    <input type="search" class="form-control" placeholder="Nom, email, sujet…" aria-label="Rechercher un message"
+    <input type="search" class="form-control" [placeholder]="'Nom, email, sujet…' | t" [aria-label]="'Rechercher un message' | t"
       [value]="recherche()" (input)="recherche.set($any($event.target).value)">
   </div>
 </div>
 
 <div class="gs-carte">
   @if (chargement()) {
-  <div class="p-5 text-center"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+  <div class="p-5 text-center"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
   } @else if (erreur()) {
   <div class="gs-vide"><i class="ri-wifi-off-line" style="color: var(--gs-danger)"></i>
-    <p class="mb-3">Impossible de charger les messages.</p>
-    <button type="button" class="btn btn-primary" (click)="charger()">Réessayer</button></div>
+    <p class="mb-3">{{ 'Impossible de charger les messages.' | t }}</p>
+    <button type="button" class="btn btn-primary" (click)="charger()">{{ 'Réessayer' | t }}</button></div>
   } @else if (affiches().length === 0) {
-  <div class="gs-vide"><i class="ri-mail-line"></i><p class="mb-0">Aucun message.</p></div>
+  <div class="gs-vide"><i class="ri-mail-line"></i><p class="mb-0">{{ 'Aucun message.' | t }}</p></div>
   } @else {
   <ul class="list-unstyled mb-0">
     @for (m of affiches(); track m.id) {
@@ -27,7 +27,7 @@
       <button type="button" class="message w-100 text-start d-flex gap-3 align-items-start p-3 border-0 bg-transparent border-bottom"
         (click)="ouvert.set(m)">
         <span class="d-grid flex-shrink-0 rounded-circle fw-semibold"
-          style="place-items:center;width:40px;height:40px;background:rgba(129,216,111,.2);color:var(--gs-primaire)">
+          style="place-items:center;width:40px;height:40px;background:rgba(129,216,111,.2);color:var(--gs-primaire-texte)">
           {{ m.nom.charAt(0).toUpperCase() }}
         </span>
         <span class="flex-grow-1 overflow-hidden">
@@ -35,7 +35,7 @@
             <strong class="text-truncate" style="color: var(--gs-texte)">{{ m.nom }}</strong>
             <small class="text-nowrap" style="color: var(--gs-gris)">{{ m.created_at | date: 'dd/MM/yyyy HH:mm' }}</small>
           </span>
-          <span class="d-block text-truncate" style="color: var(--gs-primaire)">{{ m.sujet }}</span>
+          <span class="d-block text-truncate" style="color: var(--gs-primaire-texte)">{{ m.sujet }}</span>
           <span class="d-block text-truncate small" style="color: var(--gs-texte-doux)">{{ m.message }}</span>
         </span>
       </button>
@@ -53,11 +53,11 @@
       <h5 id="titre-message" class="text-primary fw-semibold mb-0">{{ m.sujet }}</h5>
       <small style="color: var(--gs-texte-doux)">{{ m.nom }} · {{ m.email }} · {{ m.created_at | date: 'dd/MM/yyyy HH:mm' }}</small>
     </div>
-    <button type="button" class="btn-close" aria-label="Fermer" (click)="ouvert.set(null)"></button>
+    <button type="button" class="btn-close" [aria-label]="'Fermer' | t" (click)="ouvert.set(null)"></button>
   </div>
   <p style="white-space: pre-line; color: var(--gs-texte); font-size: 1rem">{{ m.message }}</p>
   <div class="d-flex justify-content-end pt-2 border-top">
-    <a class="btn btn-primary" [href]="lienReponse(m)"><i class="ri-reply-line me-1"></i> Répondre par email</a>
+    <a class="btn btn-primary" [href]="lienReponse(m)"><i class="ri-reply-line me-1"></i> {{ 'Répondre par email' | t }}</a>
   </div>
 </div>
 }

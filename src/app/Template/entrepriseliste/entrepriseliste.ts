@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -21,7 +22,7 @@ type Action = { type: 'refuser' | 'supprimer'; compte: mesentreprise };
  */
 @Component({
   selector: 'app-entrepriseliste',
-  imports: [DatePipe, FormsModule, Confirmation, RouterLink],
+  imports: [TPipe, DatePipe, FormsModule, Confirmation, RouterLink],
   templateUrl: './entrepriseliste.html',
 })
 export class Entrepriseliste implements OnInit {

@@ -1,2 +1,2 @@
-.code-404 { font-size: clamp(5rem, 18vw, 9rem); font-weight: 800; line-height: 1; color: var(--gs-primaire);
+.code-404 { font-size: clamp(5rem, 18vw, 9rem); font-weight: 800; line-height: 1; color: var(--gs-primaire-texte);
             text-shadow: 6px 6px 0 rgba(129, 216, 111, .45); margin-bottom: .5rem; }

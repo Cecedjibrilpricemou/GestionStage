@@ -1,15 +1,15 @@
 <app-auth-layout [surtitre]="portail.surtitre" [accroche]="portail.accroche" [arguments]="portail.arguments"
   [description]="portail.description ?? ''" [theme]="espace">
 
-  <h2 class="auth-titre">{{ portail.titre }}</h2>
-  <p class="auth-sous-titre">{{ portail.sousTitre }}</p>
+  <h2 class="auth-titre">{{ portail.titre | t }}</h2>
+  <p class="auth-sous-titre">{{ portail.sousTitre | t }}</p>
 
   @if (info()) {
   <div class="auth-alerte info" role="status"><i class="ri-information-line"></i><span>{{ info() }}</span></div>
   }
   @if (erreur()) {
   <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i>
-    <span>{{ erreur() }}
+    <span>{{ erreur() | t }}
       @if (espaceAttendu(); as bon) {
       <a [routerLink]="PAGE_CONNEXION[bon]" [queryParams]="{ email: authentification.controls.email.value }" class="d-block fw-semibold mt-1">
         {{ bon === 'pro' ? 'Aller à l’espace professionnel' : 'Aller à la connexion candidat' }} <i class="ri-arrow-right-line"></i>
@@ -21,10 +21,10 @@
 
   <form [formGroup]="authentification" (ngSubmit)="onsubmit()" novalidate>
     <div class="auth-champ">
-      <label for="email">Adresse email</label>
+      <label for="email">{{ 'Adresse email' | t }}</label>
       <div class="auth-saisie" [class.invalide]="invalide('email')">
         <i class="ri-mail-line" aria-hidden="true"></i>
-        <input id="email" type="email" formControlName="email" [placeholder]="portail.placeholderEmail" autocomplete="email"
+        <input id="email" type="email" formControlName="email" [placeholder]="portail.placeholderEmail | t" autocomplete="email"
           [attr.aria-invalid]="invalide('email')" (input)="erreur.set(null)">
       </div>
       @if (invalide('email')) {
@@ -35,54 +35,54 @@
 
     <div class="auth-champ">
       <div class="auth-label">
-        <label for="userpassword">Mot de passe</label>
+        <label for="userpassword">{{ 'Mot de passe' | t }}</label>
         <a routerLink="/mot-de-passe-oublie" [queryParams]="emailSaisi() ? { email: emailSaisi(), espace } : { espace }"
-          class="auth-lien-bouton text-decoration-none">Mot de passe oublié ?</a>
+          class="auth-lien-bouton text-decoration-none">{{ 'Mot de passe oublié ?' | t }}</a>
       </div>
       <div class="auth-saisie" [class.invalide]="invalide('password')">
         <i class="ri-lock-2-line" aria-hidden="true"></i>
         <input id="userpassword" [type]="showPassword ? 'text' : 'password'" formControlName="password"
-          placeholder="Votre mot de passe" autocomplete="current-password" (input)="erreur.set(null)">
+          [placeholder]="'Votre mot de passe' | t" autocomplete="current-password" (input)="erreur.set(null)">
         <button type="button" class="auth-oeil" (click)="showPassword = !showPassword"
           [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
           <i [class]="showPassword ? 'ri-eye-off-line' : 'ri-eye-line'"></i>
         </button>
       </div>
       @if (invalide('password')) {
-      <div class="auth-erreur"><i class="ri-error-warning-line"></i> Le mot de passe est obligatoire.</div>
+      <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Le mot de passe est obligatoire.' | t }}</div>
       }
     </div>
 
     <button type="submit" class="auth-bouton" [disabled]="enCours()">
       @if (enCours()) {
-      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Connexion…
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Connexion…' | t }}
       } @else {
-      Se connecter <i class="ri-arrow-right-line"></i>
+      {{ 'Se connecter' | t }} <i class="ri-arrow-right-line"></i>
       }
     </button>
   </form>
 
   @switch (espace) {
   @case ('candidat') {
-  <div class="auth-separateur">Pas encore de compte ?</div>
+  <div class="auth-separateur">{{ 'Pas encore de compte ?' | t }}</div>
   <a routerLink="/InscriptionEtudiant" class="auth-raccourci">
     <i class="ri-user-3-line"></i>
-    <span class="flex-grow-1"><strong>Créer mon compte candidat</strong><small>Étudiant, jeune diplômé ou professionnel</small></span>
+    <span class="flex-grow-1"><strong>{{ 'Créer mon compte candidat' | t }}</strong><small>{{ 'Étudiant, jeune diplômé ou professionnel' | t }}</small></span>
     <i class="ri-arrow-right-s-line"></i>
   </a>
-  <p class="auth-mention">Vous recrutez ? <a routerLink="/pro/inscription" class="auth-lien">Espace professionnel</a></p>
+  <p class="auth-mention">{{ 'Vous recrutez ?' | t }} <a routerLink="/pro/inscription" class="auth-lien">{{ 'Espace professionnel' | t }}</a></p>
   }
   @case ('pro') {
-  <div class="auth-separateur">Votre entreprise n'est pas encore inscrite ?</div>
+  <div class="auth-separateur">{{ 'Votre entreprise n\'est pas encore inscrite ?' | t }}</div>
   <a routerLink="/pro/inscription" class="auth-raccourci">
     <i class="ri-building-4-line"></i>
-    <span class="flex-grow-1"><strong>Inscrire mon entreprise</strong><small>Gratuit, compte vérifié par notre équipe</small></span>
+    <span class="flex-grow-1"><strong>{{ 'Inscrire mon entreprise' | t }}</strong><small>{{ 'Gratuit, compte vérifié par notre équipe' | t }}</small></span>
     <i class="ri-arrow-right-s-line"></i>
   </a>
-  <p class="auth-mention">Vous cherchez un stage ou un emploi ? <a routerLink="/connexion" class="auth-lien">Espace candidat</a></p>
+  <p class="auth-mention">{{ 'Vous cherchez un stage ou un emploi ?' | t }} <a routerLink="/connexion" class="auth-lien">{{ 'Espace candidat' | t }}</a></p>
   }
   @case ('admin') {
-  <p class="auth-mention"><i class="ri-lock-2-line"></i> Toutes les connexions sont protégées par un code envoyé par email.</p>
+  <p class="auth-mention"><i class="ri-lock-2-line"></i> {{ 'Toutes les connexions sont protégées par un code envoyé par email.' | t }}</p>
   }
   }
 </app-auth-layout>

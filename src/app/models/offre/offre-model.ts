@@ -31,6 +31,7 @@ export interface EntrepriseModel {
     user_id: number;
     nom_entreprise: string;
     localisation: string | null;
+    pays?: string | null;
     contact: string;
     description: string | null;
     secteur_activite: string;

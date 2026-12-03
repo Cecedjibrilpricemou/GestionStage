@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -8,6 +9,7 @@ import { ArgumentAuth, AuthLayout, forceMotDePasse } from '../../shared/auth-lay
 import { FORMES_JURIDIQUES, identifiantsRequis } from '../../models/kyc/kyc-model';
 import { memoriserConnexion } from '../../shared/connexion';
 import { PAGE_DOSSIER } from '../../guards/entreprise-validee.guard';
+import { PAYS } from '../../shared/profil-candidat';
 
 const TELEPHONE = /^\+?[0-9 ]{8,20}$/;
 const IDENTIFIANT = /^[A-Za-z0-9][A-Za-z0-9./\- ]{3,58}$/;
@@ -24,7 +26,7 @@ const IDENTIFIANT = /^[A-Za-z0-9][A-Za-z0-9./\- ]{3,58}$/;
  */
 @Component({
   selector: 'app-entreprise',
-  imports: [RouterLink, ReactiveFormsModule, AuthLayout],
+  imports: [TPipe, RouterLink, ReactiveFormsModule, AuthLayout],
   templateUrl: './entreprise.html',
 })
 export class Entreprise {
@@ -41,6 +43,7 @@ export class Entreprise {
     { icone: 'ri-shield-check-line', titre: 'Un badge « Entreprise vérifiée »', texte: 'Nous vérifions RCCM, NIF et responsable : les candidats vous font confiance.' },
   ];
 
+  readonly PAYS = PAYS;
   readonly etape = signal(0);
   readonly envoiEnCours = signal(false);
   readonly erreur = signal<string | null>(null);
@@ -52,6 +55,7 @@ export class Entreprise {
       forme_juridique: ['', Validators.required],
       secteur_activite: ['', Validators.required],
       localisation: ['', Validators.required],
+      pays: ['', Validators.required],
       adresse_siege: ['', [Validators.required, Validators.maxLength(255)]],
       contact: ['', [Validators.required, Validators.pattern(TELEPHONE)]],
       site_web: ['', Validators.pattern(/^https?:\/\/.+\..+/)],

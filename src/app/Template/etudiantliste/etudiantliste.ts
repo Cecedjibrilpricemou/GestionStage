@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { EtudiantService } from '../../services/Inscription/etudiant-service';
@@ -18,7 +19,7 @@ import { resumeProfil } from '../../shared/profil-candidat';
  */
 @Component({
   selector: 'app-etudiantliste',
-  imports: [DatePipe, Confirmation],
+  imports: [TPipe, DatePipe, Confirmation],
   templateUrl: './etudiantliste.html',
 })
 export class Etudiantliste implements OnInit {

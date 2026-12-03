@@ -2,13 +2,13 @@
   <app-entete-publique />
 
   @if (chargement()) {
-  <div class="container py-5 text-center"><span class="spinner-border text-primary" role="status" aria-label="Chargement"></span></div>
+  <div class="container py-5 text-center"><span class="spinner-border text-primary" role="status" [aria-label]="'Chargement' | t"></span></div>
   } @else if (introuvable()) {
   <div class="container py-5">
     <div class="gs-carte gs-vide mx-auto" style="max-width: 560px">
       <i class="ri-building-4-line"></i>
-      <p class="mb-3">Cette entreprise n'existe pas ou n'est pas encore vérifiée.</p>
-      <a routerLink="/" fragment="stages" class="btn btn-primary">Voir les offres du moment</a>
+      <p class="mb-3">{{ 'Cette entreprise n\'existe pas ou n\'est pas encore vérifiée.' | t }}</p>
+      <a routerLink="/" fragment="stages" class="btn btn-primary">{{ 'Voir les offres du moment' | t }}</a>
     </div>
   </div>
   } @else if (entreprise(); as e) {
@@ -20,15 +20,15 @@
         <h1>{{ e.nom_entreprise }}</h1>
         <ul class="infos">
           <li><i class="ri-briefcase-4-line"></i> {{ e.secteur_activite }}</li>
-          @if (e.localisation) { <li><i class="ri-map-pin-line"></i> {{ e.localisation }}</li> }
-          <li><i class="ri-verified-badge-fill gs-verifiee"></i> Entreprise vérifiée · inscrite en {{ e.created_at | date: 'MMMM yyyy' }}</li>
+          @if (e.localisation || e.pays) { <li><i class="ri-map-pin-line"></i> {{ e.localisation }}@if (e.localisation && e.pays) {, }{{ e.pays }}</li> }
+          <li><i class="ri-verified-badge-fill gs-verifiee"></i> {{ 'Entreprise vérifiée · inscrite en' | t }} {{ e.created_at | date: 'MMMM yyyy' }}</li>
         </ul>
       </div>
       @if (e.linkedin || e.facebook || e.instagram) {
       <div class="reseaux">
-        @if (e.linkedin) { <a [href]="e.linkedin" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="ri-linkedin-box-line"></i></a> }
-        @if (e.facebook) { <a [href]="e.facebook" target="_blank" rel="noopener" aria-label="Facebook"><i class="ri-facebook-circle-line"></i></a> }
-        @if (e.instagram) { <a [href]="e.instagram" target="_blank" rel="noopener" aria-label="Instagram"><i class="ri-instagram-line"></i></a> }
+        @if (e.linkedin) { <a [href]="e.linkedin" target="_blank" rel="noopener" [aria-label]="'LinkedIn' | t"><i class="ri-linkedin-box-line"></i></a> }
+        @if (e.facebook) { <a [href]="e.facebook" target="_blank" rel="noopener" [aria-label]="'Facebook' | t"><i class="ri-facebook-circle-line"></i></a> }
+        @if (e.instagram) { <a [href]="e.instagram" target="_blank" rel="noopener" [aria-label]="'Instagram' | t"><i class="ri-instagram-line"></i></a> }
       </div>
       }
     </div>
@@ -37,28 +37,69 @@
   <div class="container py-4 py-md-5">
     @if (e.description) {
     <section class="gs-carte p-3 p-md-4 mb-4">
-      <h2 class="h5 fw-semibold text-primary mb-2">À propos</h2>
+      <h2 class="h5 fw-semibold text-primary mb-2">{{ 'À propos' | t }}</h2>
       <p class="description mb-0">{{ e.description }}</p>
     </section>
     }
 
+    <!-- Point 15 : avis des stagiaires et salariés (publiés après vérification) -->
+    @if (avis(); as a) {
+    <section class="gs-carte p-3 p-md-4 mb-4" aria-labelledby="titre-avis">
+      <h2 id="titre-avis" class="h5 fw-semibold text-primary mb-3">{{ 'Avis des stagiaires et salariés' | t }}</h2>
+      @if (a.nombre === 0) {
+        <p class="aide mb-0">{{ 'Aucun avis publié pour le moment.' | t }}</p>
+      } @else {
+        <div class="avis-synthese mb-3">
+          <div class="avis-moyenne">
+            <strong>{{ a.moyenne | number: '1.1-1' }}</strong><span>/5</span>
+            <app-etoiles [valeur]="a.moyenne" />
+            <small>{{ a.nombre }} {{ (a.nombre > 1 ? 'avis vérifiés' : 'avis vérifié') | t }}</small>
+          </div>
+          <ul class="avis-barres">
+            @for (c of criteresAvis(); track c[0]) {
+            <li>
+              <span>{{ c[1] | t }}</span>
+              <span class="barre" aria-hidden="true"><span [style.width.%]="((a.moyennes[c[0]] ?? 0) / 5) * 100"></span></span>
+              <strong>{{ a.moyennes[c[0]] ?? '—' }}</strong>
+            </li>
+            }
+          </ul>
+        </div>
+        @for (x of a.liste; track x.id) {
+        <article class="avis">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <app-etoiles [valeur]="x.note" />
+            <strong>{{ auteur(x.auteur) }}</strong>
+            @if (x.poste) { <span class="aide">· {{ x.poste }}</span> }
+            @if (x.publie_le) { <span class="aide ms-auto small">{{ x.publie_le | date: 'MMM yyyy' }}</span> }
+          </div>
+          <p class="mb-2 avis-texte">{{ x.commentaire }}</p>
+          @if (x.reponse) {
+          <div class="avis-reponse"><strong>{{ 'Réponse de l\'entreprise' | t }}</strong><p class="mb-0">{{ x.reponse }}</p></div>
+          }
+        </article>
+        }
+      }
+    </section>
+    }
+
     <h2 class="h5 fw-semibold text-primary mb-3">
-      Offres de l'entreprise
+      {{ 'Offres de l\'entreprise' | t }}
       <span class="compte">{{ nbOuvertes() }} ouverte{{ nbOuvertes() > 1 ? 's' : '' }}</span>
     </h2>
 
     @if (offres().length === 0) {
-    <div class="gs-carte gs-vide"><i class="ri-inbox-line"></i><p class="mb-0">Aucune offre publiée pour le moment.</p></div>
+    <div class="gs-carte gs-vide"><i class="ri-inbox-line"></i><p class="mb-0">{{ 'Aucune offre publiée pour le moment.' | t }}</p></div>
     } @else {
     <div class="row g-3">
       @for (o of offres(); track o.id) {
       <div class="col-md-6 col-xl-4">
         <a [routerLink]="['/offres', o.id]" class="gs-carte carte-offre h-100" [class.expiree]="o.statut === 'expire'">
           <div class="d-flex justify-content-between gap-2 mb-2">
-            <span [class]="infoTypeOffre(o.type).badge"><i [class]="infoTypeOffre(o.type).icone"></i>{{ infoTypeOffre(o.type).libelle }}</span>
-            <span [class]="infoStatutOffre(o.statut).badge">{{ infoStatutOffre(o.statut).libelle }}</span>
+            <span [class]="infoTypeOffre(o.type).badge"><i [class]="infoTypeOffre(o.type).icone"></i>{{ infoTypeOffre(o.type).libelle | t }}</span>
+            <span [class]="infoStatutOffre(o.statut).badge">{{ infoStatutOffre(o.statut).libelle | t }}</span>
           </div>
-          <strong class="titre">{{ o.titre }}</strong>
+          <strong class="titre">{{ o.titre | t }}</strong>
           <small><i class="ri-map-pin-line"></i> {{ o | lieuOffre }} · <i class="ri-time-line"></i> {{ o.duree }}</small>
         </a>
       </div>

@@ -1,3 +1,4 @@
+import { Traduction } from './preferences/traduction';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { inject, Injectable, PLATFORM_ID, REQUEST, RESPONSE_INIT } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
@@ -30,6 +31,7 @@ export class Seo {
   private requete = inject(REQUEST, { optional: true });
   private reponse = inject(RESPONSE_INIT, { optional: true });
   private siteUrl = inject(SITE_URL, { optional: true });
+  private trad = inject(Traduction);
 
   /** Adresse du site (https://exemple.com), côté navigateur comme côté serveur */
   origine(): string {
@@ -41,6 +43,8 @@ export class Seo {
 
   /** Remplit les balises de la page et les aperçus de partage */
   definir(page: InfosPage, nomSite: string): void {
+    // Point 12 : titres et descriptions fixes traduits (les textes venant de l'API restent tels quels)
+    page = { ...page, titre: this.trad.t(page.titre), description: this.trad.t(page.description) };
     const titre = page.titreComplet ? page.titre : `${page.titre} | ${nomSite}`;
     const description = resumer(page.description, 160);
     const adresse = this.origine() + page.chemin;

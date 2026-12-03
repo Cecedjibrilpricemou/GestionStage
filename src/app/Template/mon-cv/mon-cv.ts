@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, DestroyRef, effect, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -24,7 +25,7 @@ const LARGEUR_A4 = 794;
  */
 @Component({
   selector: 'app-mon-cv',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, Confirmation],
+  imports: [TPipe, ReactiveFormsModule, RouterLink, DatePipe, Confirmation],
   templateUrl: './mon-cv.html',
   styleUrl: './mon-cv.css',
 })

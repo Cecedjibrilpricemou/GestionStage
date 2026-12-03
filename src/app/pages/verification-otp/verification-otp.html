@@ -3,14 +3,13 @@
 
   @if (connexion(); as c) {
   <div class="auth-icone" aria-hidden="true"><i class="ri-mail-send-line"></i></div>
-  <h2 class="auth-titre">Vérifiez votre email</h2>
+  <h2 class="auth-titre">{{ 'Vérifiez votre email' | t }}</h2>
   <p class="auth-sous-titre">
-    Nous avons envoyé un code à 6 chiffres à <strong class="text-nowrap">{{ c.email_masque }}</strong>.
-    Saisissez-le pour accéder à votre espace.
+    {{ 'Nous avons envoyé un code à 6 chiffres à' | t }} <strong class="text-nowrap">{{ c.email_masque }}</strong>{{ '. Saisissez-le pour accéder à votre espace.' | t }}
   </p>
 
   @if (erreur()) {
-  <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() }}</span></div>
+  <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() | t }}</span></div>
   }
 
   <form (ngSubmit)="valider()" novalidate>
@@ -19,36 +18,36 @@
 
     <p class="auth-minuterie" [class.alerte]="secondesAvantExpiration() <= 60" aria-live="polite">
       @if (expire()) {
-      <i class="ri-time-line"></i> Ce code a expiré. Demandez-en un nouveau.
+      <i class="ri-time-line"></i> {{ 'Ce code a expiré. Demandez-en un nouveau.' | t }}
       } @else {
-      <i class="ri-time-line"></i> Le code expire dans <strong>{{ formatDuree(secondesAvantExpiration()) }}</strong>
+      <i class="ri-time-line"></i> {{ 'Le code expire dans' | t }} <strong>{{ formatDuree(secondesAvantExpiration()) }}</strong>
       }
     </p>
 
     <button type="submit" class="auth-bouton" [disabled]="!code() || enCours() || expire()">
       @if (enCours()) {
-      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Vérification…
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Vérification…' | t }}
       } @else {
-      Valider et me connecter <i class="ri-arrow-right-line"></i>
+      {{ 'Valider et me connecter' | t }} <i class="ri-arrow-right-line"></i>
       }
     </button>
   </form>
 
   <div class="auth-renvoi">
-    <span>Vous n'avez rien reçu ?</span>
+    <span>{{ 'Vous n\'avez rien reçu ?' | t }}</span>
     @if (secondesAvantRenvoi() > 0) {
-    <span class="attente">Nouveau code possible dans {{ secondesAvantRenvoi() }} s</span>
+    <span class="attente">{{ 'Nouveau code possible dans' | t }} {{ secondesAvantRenvoi() }} s</span>
     } @else {
     <button type="button" class="auth-lien-bouton" (click)="renvoyer()" [disabled]="renvoiEnCours()">
       @if (renvoiEnCours()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
-      Renvoyer un code
+      {{ 'Renvoyer un code' | t }}
     </button>
     }
   </div>
 
   <p class="auth-mention">
-    Ce n'est pas votre compte ?
-    <a [routerLink]="PAGE_CONNEXION[connexion()?.espace ?? 'candidat']" class="auth-lien" (click)="changerDeCompte()">Changer de compte</a>
+    {{ 'Ce n\'est pas votre compte ?' | t }}
+    <a [routerLink]="PAGE_CONNEXION[connexion()?.espace ?? 'candidat']" class="auth-lien" (click)="changerDeCompte()">{{ 'Changer de compte' | t }}</a>
   </p>
   }
 </app-auth-layout>

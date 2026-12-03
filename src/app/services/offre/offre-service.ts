@@ -1,3 +1,4 @@
+import { SyntheseAvis } from '../avis/avis-service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { AddOfferResponse, EntrepriseModel, OffreModel, OffreModels, OffreResponse } from '../../models/offre/offre-model';
@@ -79,8 +80,8 @@ export class OffreService {
   }
 
   /** Priorité 2 — page publique d'une entreprise validée et de ses offres. */
-  getEntreprisePublique(id: number): Observable<{ entreprise: EntrepriseModel; offres: OffreModel[] }> {
-    return this.httpclient.get<{ entreprise: EntrepriseModel; offres: OffreModel[] }>(`${this.urlbase}/public/entreprises/${id}`);
+  getEntreprisePublique(id: number): Observable<{ entreprise: EntrepriseModel; offres: OffreModel[]; avis?: SyntheseAvis }> {
+    return this.httpclient.get<{ entreprise: EntrepriseModel; offres: OffreModel[]; avis?: SyntheseAvis }>(`${this.urlbase}/public/entreprises/${id}`);
   }
 
   getOffreById(id: number): Observable<OffreModel> {

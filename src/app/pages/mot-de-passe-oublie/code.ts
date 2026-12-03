@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { MotDePasseService } from '../../services/Auth/mot-de-passe-service';
@@ -10,20 +11,19 @@ import { EtatReinitialisation, lireReinitialisation, majReinitialisation, oublie
 /** Mot de passe oublié — étape 2 : le code à 6 chiffres reçu par email. */
 @Component({
   selector: 'app-mdp-code',
-  imports: [RouterLink, AuthLayout, SaisieCode],
+  imports: [TPipe, RouterLink, AuthLayout, SaisieCode],
   template: `
     <app-auth-layout surtitre="Mot de passe oublié" accroche="Vérifions que c'est bien vous." [arguments]="arguments">
       @if (etat(); as e) {
-      <span class="auth-etape">Étape 2 sur 3</span>
+      <span class="auth-etape">{{ 'Étape 2 sur 3' | t }}</span>
       <div class="auth-icone" aria-hidden="true"><i class="ri-mail-send-line"></i></div>
-      <h2 class="auth-titre">Saisissez le code</h2>
+      <h2 class="auth-titre">{{ 'Saisissez le code' | t }}</h2>
       <p class="auth-sous-titre">
-        Si un compte existe avec <strong class="text-nowrap">{{ e.email_masque }}</strong>, un code à 6 chiffres vient d'y être envoyé.
-        Pensez à regarder dans les courriers indésirables.
+        {{ 'Si un compte existe avec' | t }} <strong class="text-nowrap">{{ e.email_masque }}</strong>{{ ', un code à 6 chiffres vient d\\'y être envoyé. Pensez à regarder dans les courriers indésirables.' | t }}
       </p>
 
       @if (erreur()) {
-      <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() }}</span></div>
+      <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() | t }}</span></div>
       }
 
       <form (ngSubmit)="valider()" novalidate>
@@ -32,30 +32,30 @@ import { EtatReinitialisation, lireReinitialisation, majReinitialisation, oublie
 
         <p class="auth-minuterie" [class.alerte]="secondesAvantExpiration() <= 60" aria-live="polite">
           @if (expire()) {
-          <i class="ri-time-line"></i> Ce code a expiré. Demandez-en un nouveau.
+          <i class="ri-time-line"></i> {{ 'Ce code a expiré. Demandez-en un nouveau.' | t }}
           } @else {
-          <i class="ri-time-line"></i> Le code expire dans <strong>{{ duree(secondesAvantExpiration()) }}</strong>
+          <i class="ri-time-line"></i> {{ 'Le code expire dans' | t }} <strong>{{ duree(secondesAvantExpiration()) }}</strong>
           }
         </p>
 
         <button type="submit" class="auth-bouton" [disabled]="!code() || enCours() || expire()">
           @if (enCours()) {
-          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Vérification…
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Vérification…' | t }}
           } @else {
-          Vérifier le code <i class="ri-arrow-right-line"></i>
+          {{ 'Vérifier le code' | t }} <i class="ri-arrow-right-line"></i>
           }
         </button>
       </form>
 
       <div class="auth-renvoi">
-        <span>Rien reçu ?</span>
+        <span>{{ 'Rien reçu ?' | t }}</span>
         @if (secondesAvantRenvoi() > 0) {
-        <span class="attente">Nouveau code possible dans {{ secondesAvantRenvoi() }} s</span>
+        <span class="attente">{{ 'Nouveau code possible dans' | t }} {{ secondesAvantRenvoi() }} s</span>
         } @else {
-        <button type="button" class="auth-lien-bouton" (click)="renvoyer()" [disabled]="renvoiEnCours()">Renvoyer un code</button>
+        <button type="button" class="auth-lien-bouton" (click)="renvoyer()" [disabled]="renvoiEnCours()">{{ 'Renvoyer un code' | t }}</button>
         }
       </div>
-      <p class="auth-mention">Mauvaise adresse ? <a routerLink="/mot-de-passe-oublie" [queryParams]="{ espace: e.espace }" class="auth-lien">Modifier l'email</a></p>
+      <p class="auth-mention">{{ 'Mauvaise adresse ?' | t }} <a routerLink="/mot-de-passe-oublie" [queryParams]="{ espace: e.espace }" class="auth-lien">{{ 'Modifier l\\'email' | t }}</a></p>
       }
     </app-auth-layout>
   `,

@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { DatePipe, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -13,22 +14,22 @@ import { Seo } from '../../shared/seo';
  */
 @Component({
   selector: 'app-verifier',
-  imports: [FormsModule, RouterLink, DatePipe, EntetePublique],
+  imports: [TPipe, FormsModule, RouterLink, DatePipe, EntetePublique],
   template: `
     <div class="page-publique">
       <app-entete-publique />
       <main class="container py-4 py-md-5" style="max-width: 640px">
-        <h1 class="gs-titre-page">Vérifier une attestation</h1>
+        <h1 class="gs-titre-page">{{ 'Vérifier une attestation' | t }}</h1>
         <div class="gs-trait"></div>
-        <p class="gs-sous-titre">Attestation de stage, certificat de travail ou attestation de mission : saisissez le code imprimé en bas du document (12 caractères, par exemple ABCD-2345-EFGH).</p>
+        <p class="gs-sous-titre">{{ 'Attestation de stage, certificat de travail ou attestation de mission : saisissez le code imprimé en bas du document (12 caractères, par exemple ABCD-2345-EFGH).' | t }}</p>
 
         <form class="gs-carte p-3 p-md-4 mb-3 d-flex flex-wrap gap-2" (ngSubmit)="verifier()">
-          <label class="visually-hidden" for="code">Code de vérification</label>
+          <label class="visually-hidden" for="code">{{ 'Code de vérification' | t }}</label>
           <input id="code" name="code" class="form-control form-control-lg flex-grow-1 code" [(ngModel)]="saisie"
-            placeholder="ABCD-2345-EFGH" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            [placeholder]="'ABCD-2345-EFGH' | t" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false">
           <button type="submit" class="btn btn-primary btn-lg" [disabled]="chargement() || !saisie.trim()">
             @if (chargement()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
-            Vérifier
+            {{ 'Vérifier' | t }}
           </button>
         </form>
 
@@ -37,19 +38,19 @@ import { Seo } from '../../shared/seo';
           <p class="etat"><i class="ri-shield-check-fill"></i> Document authentique : {{ r.document }}</p>
           <dl class="fiche">
             <dt>{{ r.nature === 'emploi' ? 'Salarié(e)' : r.nature === 'mission' ? 'Prestataire' : 'Stagiaire' }}</dt><dd><strong>{{ r.stagiaire }}</strong></dd>
-            <dt>Entreprise</dt><dd><a [routerLink]="['/entreprises', r.entreprise_id]">{{ r.entreprise }}</a></dd>
+            <dt>{{ 'Entreprise' | t }}</dt><dd><a [routerLink]="['/entreprises', r.entreprise_id]">{{ r.entreprise }}</a></dd>
             <dt>{{ r.nature === 'emploi' ? 'Poste' : r.nature === 'mission' ? 'Mission' : r.type === 'alternance' ? 'Alternance' : 'Stage' }}</dt>
             <dd>{{ r.intitule }}@if (r.type_contrat) { · {{ r.type_contrat }} }</dd>
-            <dt>Période</dt><dd>du {{ r.date_debut | date: 'd MMMM y' }} au {{ r.date_fin | date: 'd MMMM y' }}</dd>
-            <dt>Délivrée le</dt><dd>{{ r.emise_le | date: 'd MMMM y' }}</dd>
-            <dt>Code</dt><dd class="code">{{ r.code }}</dd>
+            <dt>{{ 'Période' | t }}</dt><dd>{{ 'du' | t }} {{ r.date_debut | date: 'd MMMM y' }} {{ 'au' | t }} {{ r.date_fin | date: 'd MMMM y' }}</dd>
+            <dt>{{ 'Délivrée le' | t }}</dt><dd>{{ r.emise_le | date: 'd MMMM y' }}</dd>
+            <dt>{{ 'Code' | t }}</dt><dd class="code">{{ r.code }}</dd>
           </dl>
-          <p class="aide mb-0 mt-3">Vérifiez que ces informations correspondent au document qui vous a été remis.</p>
+          <p class="aide mb-0 mt-3">{{ 'Vérifiez que ces informations correspondent au document qui vous a été remis.' | t }}</p>
         </section>
         } @else if (inconnu()) {
         <section class="gs-carte p-3 p-md-4 invalide" role="alert">
-          <p class="etat mb-1"><i class="ri-error-warning-fill"></i> Aucun document ne correspond à ce code</p>
-          <p class="mb-0">Vérifiez la saisie. Si le code est exact, le document n'a pas été délivré par {{ parametres.p().nom_plateforme }}.</p>
+          <p class="etat mb-1"><i class="ri-error-warning-fill"></i> {{ 'Aucun document ne correspond à ce code' | t }}</p>
+          <p class="mb-0">{{ 'Vérifiez la saisie. Si le code est exact, le document n\\'a pas été délivré par' | t }} {{ parametres.p().nom_plateforme }}.</p>
         </section>
         }
       </main>
@@ -64,7 +65,7 @@ import { Seo } from '../../shared/seo';
     .fiche { display: grid; grid-template-columns: 120px 1fr; gap: .45rem 1rem; margin: 0; }
     .fiche dt { color: var(--gs-texte-doux); font-weight: 500; }
     .fiche dd { margin: 0; }
-    .fiche a { color: var(--gs-primaire); font-weight: 600; }
+    .fiche a { color: var(--gs-primaire-texte); font-weight: 600; }
     .aide { color: var(--gs-texte-doux); font-size: .88rem; }
   `,
 })

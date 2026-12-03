@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
@@ -20,24 +21,24 @@ function confirmationIdentique(groupe: AbstractControl): ValidationErrors | null
 /** Mot de passe oublié — étape 3 : nouveau mot de passe + confirmation. */
 @Component({
   selector: 'app-mdp-nouveau',
-  imports: [ReactiveFormsModule, RouterLink, AuthLayout],
+  imports: [TPipe, ReactiveFormsModule, RouterLink, AuthLayout],
   template: `
     <app-auth-layout surtitre="Mot de passe oublié" accroche="Dernière étape : un nouveau mot de passe." [arguments]="arguments">
-      <span class="auth-etape">Étape 3 sur 3</span>
-      <h2 class="auth-titre">Nouveau mot de passe</h2>
-      <p class="auth-sous-titre">Choisissez un mot de passe d'au moins 8 caractères, différent de l'ancien.</p>
+      <span class="auth-etape">{{ 'Étape 3 sur 3' | t }}</span>
+      <h2 class="auth-titre">{{ 'Nouveau mot de passe' | t }}</h2>
+      <p class="auth-sous-titre">{{ 'Choisissez un mot de passe d\\'au moins 8 caractères, différent de l\\'ancien.' | t }}</p>
 
       @if (erreur()) {
-      <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() }}</span></div>
+      <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() | t }}</span></div>
       }
 
       <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
         <div class="auth-champ">
-          <label for="nouveau">Nouveau mot de passe</label>
+          <label for="nouveau">{{ 'Nouveau mot de passe' | t }}</label>
           <div class="auth-saisie" [class.invalide]="invalide('password')">
             <i class="ri-lock-2-line" aria-hidden="true"></i>
             <input id="nouveau" [type]="afficher ? 'text' : 'password'" formControlName="password"
-              placeholder="8 caractères minimum" autocomplete="new-password" (input)="erreur.set(null)">
+              [placeholder]="'8 caractères minimum' | t" autocomplete="new-password" (input)="erreur.set(null)">
             <button type="button" class="auth-oeil" (click)="afficher = !afficher"
               [attr.aria-label]="afficher ? 'Masquer les mots de passe' : 'Afficher les mots de passe'">
               <i [class]="afficher ? 'ri-eye-off-line' : 'ri-eye-line'"></i>
@@ -49,17 +50,17 @@ function confirmationIdentique(groupe: AbstractControl): ValidationErrors | null
             <small>{{ force().libelle }}</small>
           </div>
           } @else if (invalide('password')) {
-          <div class="auth-erreur"><i class="ri-error-warning-line"></i> 8 caractères minimum.</div>
+          <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ '8 caractères minimum.' | t }}</div>
           }
         </div>
 
         <div class="auth-champ">
-          <label for="confirmation">Confirmer le mot de passe</label>
+          <label for="confirmation">{{ 'Confirmer le mot de passe' | t }}</label>
           <div class="auth-saisie" [class.invalide]="confirmationInvalide()">
             <i class="ri-lock-password-line" aria-hidden="true"></i>
             <input id="confirmation" [type]="afficher ? 'text' : 'password'" formControlName="password_confirmation"
-              placeholder="Saisissez-le une seconde fois" autocomplete="new-password" (input)="erreur.set(null)">
-            @if (confirmationOk()) { <i class="ri-checkbox-circle-fill confirme" aria-label="Identiques"></i> }
+              [placeholder]="'Saisissez-le une seconde fois' | t" autocomplete="new-password" (input)="erreur.set(null)">
+            @if (confirmationOk()) { <i class="ri-checkbox-circle-fill confirme" [aria-label]="'Identiques' | t"></i> }
           </div>
           @if (confirmationInvalide()) {
           <div class="auth-erreur"><i class="ri-error-warning-line"></i>
@@ -69,13 +70,13 @@ function confirmationIdentique(groupe: AbstractControl): ValidationErrors | null
 
         <button type="submit" class="auth-bouton" [disabled]="enCours()">
           @if (enCours()) {
-          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Enregistrement…
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Enregistrement…' | t }}
           } @else {
-          Enregistrer et me connecter <i class="ri-arrow-right-line"></i>
+          {{ 'Enregistrer et me connecter' | t }} <i class="ri-arrow-right-line"></i>
           }
         </button>
       </form>
-      <p class="auth-mention"><a [routerLink]="PAGE_CONNEXION[espaceOrigine]" class="auth-lien" (click)="annuler()">Annuler</a></p>
+      <p class="auth-mention"><a [routerLink]="PAGE_CONNEXION[espaceOrigine]" class="auth-lien" (click)="annuler()">{{ 'Annuler' | t }}</a></p>
     </app-auth-layout>
   `,
   styles: `.confirme { position: absolute; left: auto; right: .95rem; color: #3d9a2b; font-size: 1.15rem; }`,

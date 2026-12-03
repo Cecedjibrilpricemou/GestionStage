@@ -1,18 +1,18 @@
 <app-auth-layout surtitre="Entreprises" accroche="Recrutez les talents de demain, simplement."
   [arguments]="arguments" theme="pro">
 
-  <h2 class="auth-titre auth-large">Inscrire mon entreprise</h2>
-  <p class="auth-sous-titre">Gratuit. Déjà inscrit ? <a routerLink="/pro/connexion">Se connecter à l'espace pro</a></p>
+  <h2 class="auth-titre auth-large">{{ 'Inscrire mon entreprise' | t }}</h2>
+  <p class="auth-sous-titre">{{ 'Gratuit. Déjà inscrit ?' | t }} <a routerLink="/pro/connexion">{{ 'Se connecter à l\'espace pro' | t }}</a></p>
 
-  <ol class="auth-progression" aria-label="Étapes de l'inscription">
+  <ol class="auth-progression" [aria-label]="'Étapes de l\'inscription' | t">
     @for (libelle of ETAPES; track libelle; let i = $index) {
     <li [class.actif]="i === etape()" [class.fait]="i < etape()" [attr.aria-current]="i === etape() ? 'step' : null">
-      {{ i + 1 }}. {{ libelle }}</li>
+      {{ i + 1 }}. {{ libelle | t }}</li>
     }
   </ol>
 
   @if (erreur()) {
-  <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() }}</span></div>
+  <div class="auth-alerte erreur" role="alert"><i class="ri-error-warning-line"></i><span>{{ erreur() | t }}</span></div>
   }
 
   <form [formGroup]="formulaire" (ngSubmit)="onsubmit()" novalidate>
@@ -20,122 +20,133 @@
     <!-- 1. Entreprise -->
     @if (etape() === 0) {
     <div formGroupName="entreprise">
-      <p class="auth-section">Votre entreprise</p>
+      <p class="auth-section">{{ 'Votre entreprise' | t }}</p>
 
       <div class="auth-champ">
-        <label for="nom">Nom de l'entreprise (raison sociale)</label>
+        <label for="nom">{{ 'Nom de l\'entreprise (raison sociale)' | t }}</label>
         <div class="auth-saisie" [class.invalide]="invalide('entreprise', 'nom_entreprise')">
           <i class="ri-building-4-line" aria-hidden="true"></i>
-          <input id="nom" type="text" formControlName="nom_entreprise" placeholder="Ex : Kaloum Digital SARL" autocomplete="organization">
+          <input id="nom" type="text" formControlName="nom_entreprise" [placeholder]="'Ex : Kaloum Digital SARL' | t" autocomplete="organization">
         </div>
-        @if (invalide('entreprise', 'nom_entreprise')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Le nom est obligatoire.</div> }
+        @if (invalide('entreprise', 'nom_entreprise')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Le nom est obligatoire.' | t }}</div> }
       </div>
 
       <div class="row g-3 mb-3">
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="forme">Forme juridique</label>
+            <label for="forme">{{ 'Forme juridique' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('entreprise', 'forme_juridique')">
               <i class="ri-scales-3-line" aria-hidden="true"></i>
               <select id="forme" formControlName="forme_juridique">
-                <option value="" disabled>Choisir…</option>
-                @for (f of FORMES; track f.code) { <option [value]="f.code">{{ f.libelle }}</option> }
+                <option value="" disabled>{{ 'Choisir…' | t }}</option>
+                @for (f of FORMES; track f.code) { <option [value]="f.code">{{ f.libelle | t }}</option> }
               </select>
             </div>
-            @if (invalide('entreprise', 'forme_juridique')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+            @if (invalide('entreprise', 'forme_juridique')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Obligatoire.' | t }}</div> }
           </div>
         </div>
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="secteur">Secteur d'activité</label>
+            <label for="secteur">{{ 'Secteur d\'activité' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('entreprise', 'secteur_activite')">
               <i class="ri-store-2-line" aria-hidden="true"></i>
-              <input id="secteur" type="text" formControlName="secteur_activite" list="liste-secteurs" placeholder="Ex : Informatique">
+              <input id="secteur" type="text" formControlName="secteur_activite" list="liste-secteurs" [placeholder]="'Ex : Informatique' | t">
               <datalist id="liste-secteurs">@for (s of SECTEURS; track s) { <option [value]="s"></option> }</datalist>
             </div>
-            @if (invalide('entreprise', 'secteur_activite')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+            @if (invalide('entreprise', 'secteur_activite')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Obligatoire.' | t }}</div> }
           </div>
         </div>
       </div>
 
       @if (forme()) {
-      <p class="auth-section mt-4">Identifiants légaux</p>
+      <p class="auth-section mt-4">{{ 'Identifiants légaux' | t }}</p>
       <div class="row g-3 mb-3">
         @if (requis().rccm) {
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="rccm">Numéro RCCM</label>
+            <label for="rccm">{{ 'Numéro RCCM' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('entreprise', 'rccm')">
               <i class="ri-file-list-3-line" aria-hidden="true"></i>
-              <input id="rccm" type="text" formControlName="rccm" placeholder="Numéro du registre du commerce">
+              <input id="rccm" type="text" formControlName="rccm" [placeholder]="'Numéro du registre du commerce' | t">
             </div>
-            @if (invalide('entreprise', 'rccm')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Numéro RCCM obligatoire et valide.</div> }
+            @if (invalide('entreprise', 'rccm')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Numéro RCCM obligatoire et valide.' | t }}</div> }
           </div>
         </div>
         }
         @if (requis().agrement) {
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="agrement">Numéro d'agrément</label>
+            <label for="agrement">{{ 'Numéro d\'agrément' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('entreprise', 'numero_agrement')">
               <i class="ri-award-line" aria-hidden="true"></i>
-              <input id="agrement" type="text" formControlName="numero_agrement" placeholder="Numéro du récépissé ou de l'agrément">
+              <input id="agrement" type="text" formControlName="numero_agrement" [placeholder]="'Numéro du récépissé ou de l\'agrément' | t">
             </div>
-            @if (invalide('entreprise', 'numero_agrement')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire pour une ONG ou une association.</div> }
+            @if (invalide('entreprise', 'numero_agrement')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Obligatoire pour une ONG ou une association.' | t }}</div> }
           </div>
         </div>
         }
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="nif">NIF @if (!requis().nif) { <small class="fw-normal">facultatif</small> }</label>
+            <label for="nif">{{ 'NIF' | t }} @if (!requis().nif) { <small class="fw-normal">{{ 'facultatif' | t }}</small> }</label>
             <div class="auth-saisie" [class.invalide]="invalide('entreprise', 'nif')">
               <i class="ri-hashtag" aria-hidden="true"></i>
-              <input id="nif" type="text" formControlName="nif" placeholder="Numéro d'identification fiscale">
+              <input id="nif" type="text" formControlName="nif" [placeholder]="'Numéro d\'identification fiscale' | t">
             </div>
-            @if (invalide('entreprise', 'nif')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> NIF obligatoire et valide.</div> }
+            @if (invalide('entreprise', 'nif')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'NIF obligatoire et valide.' | t }}</div> }
           </div>
         </div>
       </div>
       }
 
-      <p class="auth-section mt-4">Siège et contact</p>
+      <p class="auth-section mt-4">{{ 'Siège et contact' | t }}</p>
       <div class="auth-champ">
-        <label for="adresse">Adresse du siège</label>
+        <label for="adresse">{{ 'Adresse du siège' | t }}</label>
         <div class="auth-saisie" [class.invalide]="invalide('entreprise', 'adresse_siege')">
           <i class="ri-road-map-line" aria-hidden="true"></i>
-          <input id="adresse" type="text" formControlName="adresse_siege" placeholder="Rue, quartier, commune" autocomplete="street-address">
+          <input id="adresse" type="text" formControlName="adresse_siege" [placeholder]="'Rue, quartier, commune' | t" autocomplete="street-address">
         </div>
-        @if (invalide('entreprise', 'adresse_siege')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+        @if (invalide('entreprise', 'adresse_siege')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Obligatoire.' | t }}</div> }
+      </div>
+      <div class="auth-champ">
+        <label for="pays">{{ 'Pays du siège' | t }}</label>
+        <div class="auth-saisie" [class.invalide]="invalide('entreprise', 'pays')">
+          <i class="ri-earth-line" aria-hidden="true"></i>
+          <select id="pays" formControlName="pays" autocomplete="country-name">
+            <option value="" disabled>{{ 'Choisir…' | t }}</option>
+            @for (p of PAYS; track p) { <option [value]="p">{{ p }}</option> }
+          </select>
+        </div>
+        @if (invalide('entreprise', 'pays')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Indiquez le pays du siège.' | t }}</div> }
       </div>
       <div class="row g-3 mb-3">
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="ville">Ville</label>
+            <label for="ville">{{ 'Ville' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('entreprise', 'localisation')">
               <i class="ri-map-pin-line" aria-hidden="true"></i>
-              <input id="ville" type="text" formControlName="localisation" placeholder="Ex : Dakar" autocomplete="address-level2">
+              <input id="ville" type="text" formControlName="localisation" [placeholder]="'Ex : Dakar' | t" autocomplete="address-level2">
             </div>
-            @if (invalide('entreprise', 'localisation')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+            @if (invalide('entreprise', 'localisation')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Obligatoire.' | t }}</div> }
           </div>
         </div>
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="contact">Téléphone de l'entreprise</label>
+            <label for="contact">{{ 'Téléphone de l\'entreprise' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('entreprise', 'contact')">
               <i class="ri-phone-line" aria-hidden="true"></i>
-              <input id="contact" type="tel" formControlName="contact" placeholder="Indicatif et numéro, ex. +221 77 000 00 00" autocomplete="tel">
+              <input id="contact" type="tel" formControlName="contact" [placeholder]="'Indicatif et numéro, ex. +221 77 000 00 00' | t" autocomplete="tel">
             </div>
-            @if (invalide('entreprise', 'contact')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Numéro invalide (chiffres, + et espaces).</div> }
+            @if (invalide('entreprise', 'contact')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Numéro invalide (chiffres, + et espaces).' | t }}</div> }
           </div>
         </div>
       </div>
       <div class="auth-champ">
-        <label for="site">Site web <small class="fw-normal">facultatif</small></label>
+        <label for="site">{{ 'Site web' | t }} <small class="fw-normal">{{ 'facultatif' | t }}</small></label>
         <div class="auth-saisie" [class.invalide]="invalide('entreprise', 'site_web')">
           <i class="ri-global-line" aria-hidden="true"></i>
-          <input id="site" type="url" formControlName="site_web" placeholder="https://www.entreprise.gn" autocomplete="url">
+          <input id="site" type="url" formControlName="site_web" [placeholder]="'https://www.entreprise.gn' | t" autocomplete="url">
         </div>
-        @if (invalide('entreprise', 'site_web')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Lien invalide (https://…).</div> }
+        @if (invalide('entreprise', 'site_web')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Lien invalide (https://…).' | t }}</div> }
       </div>
     </div>
     }
@@ -143,67 +154,67 @@
     <!-- 2. Responsable du compte -->
     @if (etape() === 1) {
     <div formGroupName="responsable">
-      <p class="auth-section">Responsable du compte</p>
+      <p class="auth-section">{{ 'Responsable du compte' | t }}</p>
       <div class="row g-3 mb-3">
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="prenom">Prénom</label>
+            <label for="prenom">{{ 'Prénom' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('responsable', 'resp_prenom')">
               <i class="ri-user-3-line" aria-hidden="true"></i>
               <input id="prenom" type="text" formControlName="resp_prenom" autocomplete="given-name">
             </div>
-            @if (invalide('responsable', 'resp_prenom')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+            @if (invalide('responsable', 'resp_prenom')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Obligatoire.' | t }}</div> }
           </div>
         </div>
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="nomresp">Nom</label>
+            <label for="nomresp">{{ 'Nom' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('responsable', 'resp_nom')">
               <i class="ri-user-3-line" aria-hidden="true"></i>
               <input id="nomresp" type="text" formControlName="resp_nom" autocomplete="family-name">
             </div>
-            @if (invalide('responsable', 'resp_nom')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+            @if (invalide('responsable', 'resp_nom')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Obligatoire.' | t }}</div> }
           </div>
         </div>
       </div>
       <div class="auth-champ">
-        <label for="fonction">Fonction</label>
+        <label for="fonction">{{ 'Fonction' | t }}</label>
         <div class="auth-saisie" [class.invalide]="invalide('responsable', 'resp_fonction')">
           <i class="ri-briefcase-line" aria-hidden="true"></i>
-          <input id="fonction" type="text" formControlName="resp_fonction" placeholder="Ex : Directrice des ressources humaines" autocomplete="organization-title">
+          <input id="fonction" type="text" formControlName="resp_fonction" [placeholder]="'Ex : Directrice des ressources humaines' | t" autocomplete="organization-title">
         </div>
-        @if (invalide('responsable', 'resp_fonction')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Obligatoire.</div> }
+        @if (invalide('responsable', 'resp_fonction')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Obligatoire.' | t }}</div> }
       </div>
       <div class="row g-3 mb-3">
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="respemail">Email du responsable</label>
+            <label for="respemail">{{ 'Email du responsable' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('responsable', 'resp_email')">
               <i class="ri-mail-line" aria-hidden="true"></i>
-              <input id="respemail" type="email" formControlName="resp_email" placeholder="prenom.nom@entreprise.gn" autocomplete="email">
+              <input id="respemail" type="email" formControlName="resp_email" [placeholder]="'prenom.nom@entreprise.gn' | t" autocomplete="email">
             </div>
-            @if (invalide('responsable', 'resp_email')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Email invalide.</div> }
+            @if (invalide('responsable', 'resp_email')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Email invalide.' | t }}</div> }
           </div>
         </div>
         <div class="col-sm-6">
           <div class="auth-champ mb-0">
-            <label for="resptel">Téléphone du responsable</label>
+            <label for="resptel">{{ 'Téléphone du responsable' | t }}</label>
             <div class="auth-saisie" [class.invalide]="invalide('responsable', 'resp_telephone')">
               <i class="ri-smartphone-line" aria-hidden="true"></i>
-              <input id="resptel" type="tel" formControlName="resp_telephone" placeholder="Indicatif et numéro, ex. +221 77 000 00 00" autocomplete="tel">
+              <input id="resptel" type="tel" formControlName="resp_telephone" [placeholder]="'Indicatif et numéro, ex. +221 77 000 00 00' | t" autocomplete="tel">
             </div>
-            @if (invalide('responsable', 'resp_telephone')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Numéro invalide.</div> }
+            @if (invalide('responsable', 'resp_telephone')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Numéro invalide.' | t }}</div> }
           </div>
         </div>
       </div>
       <label class="auth-case">
         <input type="checkbox" formControlName="resp_representant_legal">
-        <span><strong>Je suis le représentant légal de l'entreprise</strong>
-          <small>Gérant, directeur général, président… Sinon, un mandat ou une attestation d'emploi vous sera demandé.</small></span>
+        <span><strong>{{ 'Je suis le représentant légal de l\'entreprise' | t }}</strong>
+          <small>{{ 'Gérant, directeur général, président… Sinon, un mandat ou une attestation d\'emploi vous sera demandé.' | t }}</small></span>
       </label>
       @if (!representant()) {
       <div class="auth-alerte info mb-3"><i class="ri-information-line"></i>
-        <span>Vous déposerez un <strong>mandat signé</strong> (ou une attestation d'emploi) du représentant légal dans votre dossier.</span></div>
+        <span>{{ 'Vous déposerez un' | t }} <strong>{{ 'mandat signé' | t }}</strong> {{ '(ou une attestation d\'emploi) du représentant légal dans votre dossier.' | t }}</span></div>
       }
     </div>
     }
@@ -211,22 +222,22 @@
     <!-- 3. Accès -->
     @if (etape() === 2) {
     <div formGroupName="acces">
-      <p class="auth-section">Accès à l'espace professionnel</p>
+      <p class="auth-section">{{ 'Accès à l\'espace professionnel' | t }}</p>
       <div class="auth-champ">
-        <label for="email">Email de connexion</label>
+        <label for="email">{{ 'Email de connexion' | t }}</label>
         <div class="auth-saisie" [class.invalide]="invalide('acces', 'email')">
           <i class="ri-mail-line" aria-hidden="true"></i>
-          <input id="email" type="email" formControlName="email" placeholder="rh@entreprise.gn" autocomplete="email">
+          <input id="email" type="email" formControlName="email" [placeholder]="'rh@entreprise.gn' | t" autocomplete="email">
         </div>
-        @if (invalide('acces', 'email')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> Email invalide.</div> }
-        <div class="auth-aide">Un code à 6 chiffres y sera envoyé. De préférence une adresse au nom de domaine de l'entreprise.</div>
+        @if (invalide('acces', 'email')) { <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ 'Email invalide.' | t }}</div> }
+        <div class="auth-aide">{{ 'Un code à 6 chiffres y sera envoyé. De préférence une adresse au nom de domaine de l\'entreprise.' | t }}</div>
       </div>
       <div class="auth-champ">
-        <label for="password">Mot de passe</label>
+        <label for="password">{{ 'Mot de passe' | t }}</label>
         <div class="auth-saisie" [class.invalide]="invalide('acces', 'password')">
           <i class="ri-lock-2-line" aria-hidden="true"></i>
           <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password"
-            placeholder="8 caractères minimum" autocomplete="new-password">
+            [placeholder]="'8 caractères minimum' | t" autocomplete="new-password">
           <button type="button" class="auth-oeil" (click)="showPassword = !showPassword"
             [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
             <i [class]="showPassword ? 'ri-eye-off-line' : 'ri-eye-line'"></i>
@@ -235,49 +246,49 @@
         @if (force().niveau) {
         <div class="auth-force" [attr.data-niveau]="force().niveau" aria-live="polite">
           <div class="auth-force-barres" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-          <small>{{ force().libelle }}</small>
+          <small>{{ force().libelle | t }}</small>
         </div>
         } @else if (invalide('acces', 'password')) {
-        <div class="auth-erreur"><i class="ri-error-warning-line"></i> 8 caractères minimum.</div>
+        <div class="auth-erreur"><i class="ri-error-warning-line"></i> {{ '8 caractères minimum.' | t }}</div>
         }
       </div>
       <div class="auth-alerte info mb-3"><i class="ri-shield-check-line"></i>
-        <span>Après la vérification de votre email, vous déposerez vos pièces (RCCM, NIF, pièce d'identité…) puis notre équipe validera votre compte.</span></div>
+        <span>{{ 'Après la vérification de votre email, vous déposerez vos pièces (RCCM, NIF, pièce d\'identité…) puis notre équipe validera votre compte.' | t }}</span></div>
     </div>
     }
 
     @if (etape() === 2) {
     <label class="auth-case" [class.invalide]="invalide('acces', 'cgu')">
       <input type="checkbox" formControlName="cgu">
-      <span>J'accepte les <a routerLink="/conditions" target="_blank">conditions d'utilisation</a>
-        et la <a routerLink="/confidentialite" target="_blank">politique de confidentialité</a>.
-        <small>Vous pourrez télécharger vos données ou supprimer votre compte à tout moment.</small></span>
+      <span>{{ 'J\'accepte les' | t }} <a routerLink="/conditions" target="_blank">{{ 'conditions d\'utilisation' | t }}</a>
+        {{ 'et la' | t }} <a routerLink="/confidentialite" target="_blank">{{ 'politique de confidentialité' | t }}</a>.
+        <small>{{ 'Vous pourrez télécharger vos données ou supprimer votre compte à tout moment.' | t }}</small></span>
     </label>
-    @if (invalide('acces', 'cgu')) { <div class="auth-erreur mb-3"><i class="ri-error-warning-line"></i> Cochez la case pour créer votre compte.</div> }
+    @if (invalide('acces', 'cgu')) { <div class="auth-erreur mb-3"><i class="ri-error-warning-line"></i> {{ 'Cochez la case pour créer votre compte.' | t }}</div> }
     }
 
     <div class="auth-navigation">
       @if (etape() > 0) {
       <button type="button" class="auth-bouton secondaire" (click)="precedent()" [disabled]="envoiEnCours()">
-        <i class="ri-arrow-left-line"></i> Retour</button>
+        <i class="ri-arrow-left-line"></i> {{ 'Retour' | t }}</button>
       }
       <button type="submit" class="auth-bouton" [disabled]="envoiEnCours()">
         @if (envoiEnCours()) {
-        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Envoi…
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Envoi…' | t }}
         } @else if (etape() < 2) {
-        Continuer <i class="ri-arrow-right-line"></i>
+        {{ 'Continuer' | t }} <i class="ri-arrow-right-line"></i>
         } @else {
-        Créer mon compte <i class="ri-arrow-right-line"></i>
+        {{ 'Créer mon compte' | t }} <i class="ri-arrow-right-line"></i>
         }
       </button>
     </div>
   </form>
 
   @if (etape() === 0) {
-  <div class="auth-separateur">Vous cherchez un stage ou un emploi ?</div>
+  <div class="auth-separateur">{{ 'Vous cherchez un stage ou un emploi ?' | t }}</div>
   <a routerLink="/InscriptionEtudiant" class="auth-raccourci">
     <i class="ri-user-3-line"></i>
-    <span class="flex-grow-1"><strong>Créer un compte candidat</strong><small>Étudiant, jeune diplômé ou professionnel</small></span>
+    <span class="flex-grow-1"><strong>{{ 'Créer un compte candidat' | t }}</strong><small>{{ 'Étudiant, jeune diplômé ou professionnel' | t }}</small></span>
     <i class="ri-arrow-right-s-line"></i>
   </a>
   }

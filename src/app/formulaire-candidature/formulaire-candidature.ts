@@ -1,3 +1,4 @@
+import { TPipe } from '../shared/preferences/traduction';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -38,7 +39,7 @@ import { LieuOffrePipe } from '../shared/lieu-offre';
  */
 @Component({
   selector: 'app-formulaire-candidature',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, EntetePublique, LieuOffrePipe],
+  imports: [TPipe, ReactiveFormsModule, RouterLink, DatePipe, EntetePublique, LieuOffrePipe],
   templateUrl: './formulaire-candidature.html',
   styleUrl: './formulaire-candidature.css',
 })

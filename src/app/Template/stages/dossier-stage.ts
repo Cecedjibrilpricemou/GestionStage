@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -8,6 +9,8 @@ import { enregistrerFichier } from '../../services/candidature/candidature-servi
 import { messageErreurApi } from '../../shared/statut-candidature';
 import { infoTypeOffre } from '../../shared/type-offre';
 import { DEVISES, libelleDevise } from '../../shared/lieu-offre';
+import { AvisService, STATUTS_AVIS } from '../../services/avis/avis-service';
+import { Etoiles } from '../../shared/etoiles/etoiles';
 
 const LIBELLES_CHAMPS: Record<string, string> = {
   type_contrat: 'type de contrat', date_debut: 'date de début', date_fin: 'date de fin', lieu: 'lieu', missions: 'missions',
@@ -23,7 +26,7 @@ const LIBELLES_CHAMPS: Record<string, string> = {
  */
 @Component({
   selector: 'app-dossier-stage',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, DecimalPipe],
+  imports: [TPipe, ReactiveFormsModule, RouterLink, DatePipe, DecimalPipe, Etoiles],
   templateUrl: './dossier-stage.html',
   styleUrl: './dossier-stage.css',
 })
@@ -32,6 +35,7 @@ export class DossierStage implements OnInit {
   private stageService = inject(StageService);
   private notifications = inject(NotificationService);
   private fb = inject(FormBuilder);
+  private avisService = inject(AvisService);
 
   readonly statuts = STATUTS_STAGE;
   readonly infoTypeOffre = infoTypeOffre;
@@ -116,6 +120,22 @@ export class DossierStage implements OnInit {
     recommande: [null as boolean | null, Validators.required],
   });
   readonly motif = this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(500)]);
+
+  // ----- Point 15 : avis sur l'entreprise
+  readonly statutsAvis = STATUTS_AVIS;
+  readonly noteAvis = signal<number | null>(null);
+  readonly criteresAvis = signal<Record<string, number | null>>({});
+  readonly commentaireAvis = this.fb.nonNullable.control('', [Validators.required, Validators.minLength(20), Validators.maxLength(2000)]);
+  readonly avisEnvoye = signal(false); // tentative d'envoi (affiche les erreurs)
+  readonly modifierAvis = signal(false);
+  readonly reponseAvis = this.fb.nonNullable.control('', [Validators.required, Validators.minLength(5), Validators.maxLength(1000)]);
+  readonly listeCriteresAvis = computed(() => Object.entries(this.dossier()?.criteres_avis ?? {}));
+  /** Le formulaire d'avis s'affiche : aucun avis, avis refusé, ou correction demandée d'un avis en attente */
+  readonly formulaireAvis = computed(() => {
+    const d = this.dossier();
+    if (!d?.peut_donner_avis) return false;
+    return !d.avis || d.avis.statut === 'refuse' || this.modifierAvis();
+  });
 
   private id = 0;
 
@@ -236,6 +256,50 @@ export class DossierStage implements OnInit {
     return `/verifier/${this.dossier()?.attestation_code ?? ''}`;
   }
 
+  // ------------------------------------------------------------ avis (point 15)
+
+  noterCritere(cle: string, note: number | null): void {
+    this.criteresAvis.update((c) => ({ ...c, [cle]: note }));
+  }
+
+  envoyerAvis(): void {
+    this.avisEnvoye.set(true);
+    const criteres = this.criteresAvis();
+    const complet = this.listeCriteresAvis().every(([cle]) => !!criteres[cle]);
+    if (!this.noteAvis() || !complet || this.commentaireAvis.invalid) {
+      this.commentaireAvis.markAsTouched();
+      this.notifications.avertissement('Donnez une note globale, notez chaque critère et décrivez votre expérience (20 caractères minimum).');
+      return;
+    }
+    this.enCours.set('avis');
+    this.avisService.deposer(this.id, {
+      note: this.noteAvis()!, criteres: criteres as Record<string, number>, commentaire: this.commentaireAvis.value.trim(),
+    }).subscribe({
+      next: (r) => { this.notifications.succes(r.message); this.modifierAvis.set(false); this.recharger(); },
+      error: (e) => { this.enCours.set(null); this.notifications.erreur(messageErreurApi(e, 'Votre avis n’a pas pu être envoyé.')); },
+    });
+  }
+
+  repondreAvis(): void {
+    const avis = this.dossier()?.avis;
+    if (!avis || this.reponseAvis.invalid) {
+      this.reponseAvis.markAsTouched();
+      return;
+    }
+    this.enCours.set('reponse-avis');
+    this.avisService.repondre(avis.id, this.reponseAvis.value.trim()).subscribe({
+      next: (r) => { this.notifications.succes(r.message); this.reponseAvis.reset(); this.recharger(); },
+      error: (e) => { this.enCours.set(null); this.notifications.erreur(messageErreurApi(e, 'Votre réponse n’a pas pu être publiée.')); },
+    });
+  }
+
+  private recharger(): void {
+    this.stageService.lire(this.id).subscribe({
+      next: (d) => { this.enCours.set(null); this.appliquer(d); },
+      error: () => this.enCours.set(null),
+    });
+  }
+
   // ------------------------------------------------------------ annulation
 
   annuler(): void {
@@ -267,6 +331,12 @@ export class DossierStage implements OnInit {
 
   private appliquer(d: Dossier): void {
     this.dossier.set(d);
+    // Avis : on reprend la saisie précédente (correction après refus)
+    if (d.avis && d.role === 'etudiant') {
+      this.noteAvis.set(d.avis.note);
+      this.criteresAvis.set({ ...d.avis.criteres });
+      this.commentaireAvis.setValue(d.avis.commentaire);
+    }
     const c = d.convention;
     this.conventionForm.reset({
       ...c,

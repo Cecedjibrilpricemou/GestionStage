@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/preferences/traduction';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,6 +10,7 @@ import {
   ACTIONS_KYC, DossierKyc, FORMES_JURIDIQUES, identifiantsRequis, LIBELLES_CHAMPS, PieceKyc, STATUTS_PIECE, tailleLisible,
 } from '../../models/kyc/kyc-model';
 import { ETAPES_DOSSIER, etapeDuStatut, ouvrirFichier } from '../../shared/kyc/kyc-commun';
+import { PAYS } from '../../shared/profil-candidat';
 
 const TELEPHONE = /^\+?[0-9 ]{8,20}$/;
 const IDENTIFIANT = /^[A-Za-z0-9][A-Za-z0-9./\- ]{3,58}$/;
@@ -25,7 +27,7 @@ import { MesDonnees } from '../../shared/mes-donnees/mes-donnees';
  */
 @Component({
   selector: 'app-dossier-entreprise',
-  imports: [DatePipe, ReactiveFormsModule, MesDonnees],
+  imports: [TPipe, DatePipe, ReactiveFormsModule, MesDonnees],
   templateUrl: './dossier-entreprise.html',
   styleUrl: '../../shared/kyc/kyc.css',
 })
@@ -38,6 +40,7 @@ export class DossierEntreprise implements OnInit {
 
   readonly ETAPES = ETAPES_DOSSIER;
   readonly FORMES = FORMES_JURIDIQUES;
+  readonly PAYS = PAYS;
   readonly ACTIONS = ACTIONS_KYC;
   readonly STATUTS_PIECE = STATUTS_PIECE;
   readonly taille = tailleLisible;
@@ -68,6 +71,7 @@ export class DossierEntreprise implements OnInit {
     forme_juridique: ['', Validators.required],
     secteur_activite: ['', Validators.required],
     localisation: ['', Validators.required],
+    pays: ['', Validators.required],
     adresse_siege: ['', Validators.required],
     contact: ['', [Validators.required, Validators.pattern(TELEPHONE)]],
     site_web: ['', Validators.pattern(/^https?:\/\/.+\..+/)],
@@ -154,7 +158,7 @@ export class DossierEntreprise implements OnInit {
     const e = this.dossier()!.entreprise;
     this.form.reset({
       nom_entreprise: e.nom_entreprise ?? '', forme_juridique: e.forme_juridique ?? '', secteur_activite: e.secteur_activite ?? '',
-      localisation: e.localisation ?? '', adresse_siege: e.adresse_siege ?? '', contact: e.contact ?? '', site_web: e.site_web ?? '',
+      localisation: e.localisation ?? '', pays: e.pays ?? '', adresse_siege: e.adresse_siege ?? '', contact: e.contact ?? '', site_web: e.site_web ?? '',
       rccm: e.rccm ?? '', nif: e.nif ?? '', numero_agrement: e.numero_agrement ?? '', resp_prenom: e.resp_prenom ?? '',
       resp_nom: e.resp_nom ?? '', resp_fonction: e.resp_fonction ?? '', resp_email: e.resp_email ?? '',
       resp_telephone: e.resp_telephone ?? '', resp_representant_legal: e.resp_representant_legal ?? true,
