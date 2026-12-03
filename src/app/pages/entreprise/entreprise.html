@@ -276,7 +276,7 @@
         @if (envoiEnCours()) {
         <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Envoi…' | t }}
         } @else if (etape() < 2) {
-        Continuer <i class="ri-arrow-right-line"></i>
+        {{ 'Continuer' | t }} <i class="ri-arrow-right-line"></i>
         } @else {
         {{ 'Créer mon compte' | t }} <i class="ri-arrow-right-line"></i>
         }

@@ -314,7 +314,7 @@
         @if (envoiEnCours()) {
         <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Création du compte…' | t }}
         } @else if (etape() < 2) {
-        Suivant <i class="ri-arrow-right-line"></i>
+        {{ 'Suivant' | t }} <i class="ri-arrow-right-line"></i>
         } @else {
         {{ profil().bouton }} <i class="ri-arrow-right-line"></i>
         }

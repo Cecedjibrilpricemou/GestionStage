@@ -43,3 +43,10 @@ Thumbs.db
 
 # Sauvegardes locales avant modifications
 /_sauvegarde*
+
+# Tests navigateur (Playwright)
+/playwright-report
+/test-results
+/blob-report
+/tmp-playwright.txt
+/tmp-api

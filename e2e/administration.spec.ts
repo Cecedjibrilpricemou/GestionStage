@@ -1,0 +1,71 @@
+import { expect, test } from '@playwright/test';
+import { connecter, simuler } from './outils';
+
+/** Point 13 — espace admin : accès protégé, tableau de bord d'impact, modération des avis. */
+test.describe('Administration', () => {
+  test('sans session : renvoi vers la connexion du back-office', async ({ page }) => {
+    await simuler(page);
+    await page.goto('/admin/impact');
+    await expect(page).toHaveURL(/back-office\/connexion\?returnUrl=%2Fadmin%2Fimpact/);
+  });
+
+  test('un candidat ne peut pas ouvrir l\'administration', async ({ page }) => {
+    await connecter(page, 'etudiant');
+    await simuler(page);
+    await page.goto('/admin/impact');
+    await expect(page).toHaveURL(/unauthorized/);
+  });
+
+  test('tableau de bord d\'impact', async ({ page }) => {
+    await connecter(page, 'admin');
+    const periodes: string[] = [];
+    await simuler(page, {
+      'GET /api/admin/impact': (route) => {
+        periodes.push(new URL(route.request().url()).searchParams.get('periode') ?? '');
+        return {
+          periode: '365', genere_le: '2026-12-03T08:00:00Z',
+          chiffres: { candidats_inscrits: 120, entreprises_validees: 14, offres_publiees: 48, candidatures: 300, placements: 37,
+            taux_acceptation: 12.3, delai_moyen_jours: 9.5, dossiers_termines: 21, satisfaction: 4.2, avis_publies: 18 },
+          placements_par_nature: { stage: 25, emploi: 10, mission: 2 },
+          placements_par_pays: { 'Guinée': 30, 'Sénégal': 7 },
+          placements_par_filiere: { Informatique: 20, Comptabilité: 17 },
+          placements_par_profil: { etudiant: 25, diplome: 12 },
+          placements_par_genre: { 'Féminin': 18, 'Masculin': 19 },
+          offres_par_type: { stage: 30, emploi: 18 },
+          evolution: Array.from({ length: 12 }, (_, i) => ({ mois: `2026-${String(i + 1).padStart(2, '0')}`, inscrits: i * 3, candidatures: i * 8, placements: i })),
+        };
+      },
+    });
+    await page.goto('/admin/impact');
+    await expect(page.getByRole('heading', { name: /Impact de la plateforme/ })).toBeVisible();
+    await expect(page.locator('.tuile.principale')).toContainText('37');
+    await expect(page.getByText('9,5 j')).toBeVisible();
+    await expect(page.getByText('Guinée')).toBeVisible();
+
+    await page.getByRole('button', { name: '30 jours' }).click();
+    await expect.poll(() => periodes).toContain('30');
+  });
+
+  test('modération : publier un avis', async ({ page }) => {
+    await connecter(page, 'admin');
+    let decision: Record<string, unknown> | null = null;
+    await simuler(page, {
+      'GET /api/admin/avis': {
+        avis: [{ id: 5, note: 4, criteres: { encadrement: 4, apprentissage: 4, ambiance: 5, engagements: 3 }, commentaire: 'Expérience positive.',
+          auteur: 'Stagiaire · 2026', poste: 'Stage développeur Angular', publie_le: null, reponse: null, repondu_le: null,
+          statut: 'en_attente', motif_refus: null, cree_le: '2026-12-01T08:00:00Z', entreprise: { id: 7, nom: 'Atelier Numérique Test' }, ecrit_par: 'Awa Test' }],
+        en_attente: 1,
+        criteres: { encadrement: 'Encadrement', apprentissage: 'Apprentissage', ambiance: 'Ambiance de travail', engagements: 'Respect des engagements' },
+      },
+      'PUT /api/admin/avis/5': (route) => {
+        decision = route.request().postDataJSON();
+        return { message: 'Avis publié.' };
+      },
+    });
+    await page.goto('/admin/avis');
+    await expect(page.getByText('Expérience positive.')).toBeVisible();
+    await page.getByRole('button', { name: 'Publier' }).click();
+    await expect(page.getByText('Expérience positive.')).toHaveCount(0);
+    expect(decision).toEqual({ decision: 'publier' });
+  });
+});

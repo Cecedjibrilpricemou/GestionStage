@@ -495,4 +495,8 @@ export const EN: Record<string, string> = {
   "Impact": "Impact",
   "Pays du siège": "Head office country",
   "Indiquez le pays du siège.": "Please state the head office country.",
+  "Passer en mode clair": "Switch to light mode",
+  "Passer en mode sombre": "Switch to dark mode",
+  "Continuer": "Continue",
+  "Suivant": "Next",
 };
