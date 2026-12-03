@@ -479,4 +479,17 @@ export const EN: Record<string, string> = {
   "Vos accès": "Your sign-in",
   "Responsable": "Manager",
   "Accès": "Access",
+  // ----- Point 15 : avis sur les entreprises -----
+  "Avis": "Reviews",
+  "Avis des stagiaires et salariés": "Reviews from interns and employees",
+  "Aucun avis publié pour le moment.": "No reviews published yet.",
+  "avis vérifiés": "verified reviews",
+  "avis vérifié": "verified review",
+  "Encadrement": "Supervision",
+  "Apprentissage": "Learning",
+  "Ambiance de travail": "Work environment",
+  "Respect des engagements": "Commitments kept",
+  "Réponse de l'entreprise": "Company's reply",
+  "Stagiaire": "Intern",
+  "Salarié": "Employee",
 };

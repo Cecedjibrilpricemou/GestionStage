@@ -42,6 +42,47 @@
     </section>
     }
 
+    <!-- Point 15 : avis des stagiaires et salariés (publiés après vérification) -->
+    @if (avis(); as a) {
+    <section class="gs-carte p-3 p-md-4 mb-4" aria-labelledby="titre-avis">
+      <h2 id="titre-avis" class="h5 fw-semibold text-primary mb-3">{{ 'Avis des stagiaires et salariés' | t }}</h2>
+      @if (a.nombre === 0) {
+        <p class="aide mb-0">{{ 'Aucun avis publié pour le moment.' | t }}</p>
+      } @else {
+        <div class="avis-synthese mb-3">
+          <div class="avis-moyenne">
+            <strong>{{ a.moyenne | number: '1.1-1' }}</strong><span>/5</span>
+            <app-etoiles [valeur]="a.moyenne" />
+            <small>{{ a.nombre }} {{ (a.nombre > 1 ? 'avis vérifiés' : 'avis vérifié') | t }}</small>
+          </div>
+          <ul class="avis-barres">
+            @for (c of criteresAvis(); track c[0]) {
+            <li>
+              <span>{{ c[1] | t }}</span>
+              <span class="barre" aria-hidden="true"><span [style.width.%]="((a.moyennes[c[0]] ?? 0) / 5) * 100"></span></span>
+              <strong>{{ a.moyennes[c[0]] ?? '—' }}</strong>
+            </li>
+            }
+          </ul>
+        </div>
+        @for (x of a.liste; track x.id) {
+        <article class="avis">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <app-etoiles [valeur]="x.note" />
+            <strong>{{ auteur(x.auteur) }}</strong>
+            @if (x.poste) { <span class="aide">· {{ x.poste }}</span> }
+            @if (x.publie_le) { <span class="aide ms-auto small">{{ x.publie_le | date: 'MMM yyyy' }}</span> }
+          </div>
+          <p class="mb-2 avis-texte">{{ x.commentaire }}</p>
+          @if (x.reponse) {
+          <div class="avis-reponse"><strong>{{ 'Réponse de l\'entreprise' | t }}</strong><p class="mb-0">{{ x.reponse }}</p></div>
+          }
+        </article>
+        }
+      }
+    </section>
+    }
+
     <h2 class="h5 fw-semibold text-primary mb-3">
       {{ 'Offres de l\'entreprise' | t }}
       <span class="compte">{{ nbOuvertes() }} ouverte{{ nbOuvertes() > 1 ? 's' : '' }}</span>

@@ -298,6 +298,81 @@
       }
     </section>
     }
+
+    <!-- Point 15 : avis sur l'entreprise -->
+    @if (d.statut === 'evalue' && !entreprise()) {
+    <section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-avis">
+      <h5 id="titre-avis" class="fw-semibold text-primary mb-1"><i class="ri-star-smile-line me-1"></i>Votre avis sur {{ d.entreprise.nom }}</h5>
+      <p class="aide mb-3">Il aide les prochains candidats. Il est publié après vérification par notre équipe, sans votre nom
+        (« {{ nature() === 'emploi' ? 'Salarié' : nature() === 'mission' ? 'Freelance' : 'Stagiaire' }} · année »).</p>
+
+      @if (d.avis && !formulaireAvis()) {
+        <p class="mb-2"><span class="badge {{ statutsAvis[d.avis.statut].badge }}"><i [class]="statutsAvis[d.avis.statut].icone + ' me-1'"></i>{{ statutsAvis[d.avis.statut].libelle }}</span></p>
+        <div class="d-flex align-items-center gap-2 mb-2"><app-etoiles [valeur]="d.avis.note" /><strong>{{ d.avis.note }}/5</strong></div>
+        <p class="avis-texte mb-2">{{ d.avis.commentaire }}</p>
+        @if (d.avis.reponse) {
+          <div class="avis-reponse"><strong>Réponse de l'entreprise</strong><p class="mb-0">{{ d.avis.reponse }}</p></div>
+        }
+        @if (d.avis.statut === 'en_attente') {
+          <button type="button" class="btn btn-light border btn-sm" (click)="modifierAvis.set(true)"><i class="ri-edit-line me-1"></i>Modifier mon avis</button>
+        }
+      }
+
+      @if (formulaireAvis()) {
+        @if (d.avis?.statut === 'refuse') {
+          <div class="alert alert-danger py-2 small"><strong>Votre avis n'a pas été publié.</strong> {{ d.avis?.motif_refus }} Corrigez-le puis renvoyez-le.</div>
+        }
+        <form (ngSubmit)="envoyerAvis()" novalidate>
+          <div class="mb-3">
+            <span class="form-label d-block">Note globale *</span>
+            <app-etoiles [saisie]="true" libelle="Note globale" [(valeur)]="noteAvis" />
+            @if (avisEnvoye() && !noteAvis()) { <div class="text-danger small">Choisissez une note.</div> }
+          </div>
+          <div class="avis-criteres mb-3">
+            @for (c of listeCriteresAvis(); track c[0]) {
+              <div class="avis-critere">
+                <span>{{ c[1] }} *</span>
+                <app-etoiles [saisie]="true" [libelle]="c[1]" [valeur]="criteresAvis()[c[0]] ?? null" (valeurChange)="noterCritere(c[0], $event)" />
+              </div>
+            }
+          </div>
+          <label class="form-label" for="avis-texte">Votre expérience *</label>
+          <textarea id="avis-texte" class="form-control mb-1" rows="4" maxlength="2000" [formControl]="commentaireAvis"
+            placeholder="Accueil, encadrement, ce que vous avez appris, conseils aux futurs candidats… Évitez les noms de personnes."
+            [class.is-invalid]="commentaireAvis.invalid && commentaireAvis.touched"></textarea>
+          <div class="aide small mb-3">{{ commentaireAvis.value.length }} / 2000 · 20 caractères minimum</div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary" [disabled]="enCours() === 'avis'">
+              @if (enCours() === 'avis') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i class="ri-send-plane-line me-1"></i> }
+              Envoyer mon avis
+            </button>
+            @if (modifierAvis()) { <button type="button" class="btn btn-light border" (click)="modifierAvis.set(false)">Annuler</button> }
+          </div>
+        </form>
+      }
+    </section>
+    }
+
+    @if (entreprise() && d.avis) {
+    <section class="gs-carte p-3 p-md-4 mb-3" aria-labelledby="titre-avis-ent">
+      <h5 id="titre-avis-ent" class="fw-semibold text-primary mb-2"><i class="ri-star-smile-line me-1"></i>Avis publié sur votre entreprise</h5>
+      <div class="d-flex align-items-center gap-2 mb-1"><app-etoiles [valeur]="d.avis.note" /><strong>{{ d.avis.note }}/5</strong>
+        <span class="aide small">· {{ d.avis.auteur }}</span></div>
+      <p class="avis-texte mb-3">{{ d.avis.commentaire }}</p>
+      @if (d.avis.reponse) {
+        <div class="avis-reponse"><strong>Votre réponse</strong><p class="mb-0">{{ d.avis.reponse }}</p></div>
+      } @else {
+        <label class="form-label" for="avis-rep">Répondre publiquement (une seule fois) *</label>
+        <textarea id="avis-rep" class="form-control mb-2" rows="3" maxlength="1000" [formControl]="reponseAvis"
+          placeholder="Remerciez, apportez votre point de vue, restez courtois."
+          [class.is-invalid]="reponseAvis.invalid && reponseAvis.touched"></textarea>
+        <button type="button" class="btn btn-primary btn-sm" (click)="repondreAvis()" [disabled]="enCours() === 'reponse-avis'">
+          @if (enCours() === 'reponse-avis') { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> } @else { <i class="ri-reply-line me-1"></i> }
+          Publier ma réponse
+        </button>
+      }
+    </section>
+    }
   </div>
 
   <!-- Colonne : contacts, attestation, annulation -->

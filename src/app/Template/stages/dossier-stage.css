@@ -55,3 +55,11 @@
 
 .attestation { border: 1px solid rgba(129, 216, 111, .6); }
 .attestation .code { font-family: monospace; font-size: 1.15rem; font-weight: 700; letter-spacing: .08em; color: var(--gs-primaire-texte); }
+
+/* Point 15 : avis sur l'entreprise */
+.avis-criteres { display: grid; gap: .4rem; }
+.avis-critere { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+                padding: .35rem .75rem; border: 1px solid var(--gs-bordure); border-radius: 10px; background: var(--gs-surface-douce); }
+.avis-critere :is(app-etoiles) { font-size: .8rem; }
+.avis-texte { white-space: pre-line; }
+.avis-reponse { margin: 0 0 .75rem; padding: .6rem .9rem; border-left: 3px solid var(--gs-accent); background: var(--gs-surface-douce); border-radius: 0 10px 10px 0; }
